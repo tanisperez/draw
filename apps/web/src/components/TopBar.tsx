@@ -87,7 +87,7 @@ function FileMenu() {
           <MenuItem label="Nuevo desde plantilla…" onSelect={() => useUi.setState({ templatesOpen: true })} />
           <MenuItem label="Abrir…" keys={[MOD, 'O']} onSelect={() => void openFile()} />
           <MenuItem label="Abrir ejemplo" onSelect={openSample} />
-          <MenuItem label="Generar desde Kubernetes o Compose…" onSelect={() => useUi.setState({ generateOpen: true })} />
+          <MenuItem label="Generar desde Kubernetes, Compose o Terraform…" onSelect={() => useUi.setState({ generateOpen: true })} />
           <DropdownMenu.Separator className="menu-separator" />
           <MenuItem label="Guardar" keys={[MOD, 'S']} onSelect={() => void saveFile()} />
           <MenuItem label="Guardar como…" keys={[SHIFT, MOD, 'S']} onSelect={() => void saveFile(true)} />

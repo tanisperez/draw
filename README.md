@@ -86,6 +86,8 @@ npm run draw -- render diagram.draw.yaml -o diagram.png --theme dark --legend bo
 npm run draw -- render diagram.draw.yaml -o diagram.svg
 npm run draw -- layout diagram.draw.yaml --in shop-api
 npm run draw -- import legacy.drawio -o legacy.draw.yaml
+npm run draw -- import ./k8s          # Kubernetes or OpenShift manifests
+npm run draw -- import ./infra        # Terraform .tf files
 ```
 
 `render` also writes `.drawio` and `.mmd` (Mermaid). `draw mcp` starts an MCP server over stdio with five tools: `render_diagram` (returns a PNG to look at), `validate_diagram`, `apply_patch` (small operations such as `add_node` or `update_edge`, written to the file), `list_components` and `import_source`. The repository's `.mcp.json` registers it for Claude Code.

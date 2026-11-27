@@ -1,6 +1,6 @@
 import { useMemo, useState, type DragEvent } from 'react'
 import { Dialog } from 'radix-ui'
-import { diagramBounds, generateFromCompose, generateFromKubernetes, isCompose, mergeGenerated, type ManifestOptions } from '@draw/core'
+import { diagramBounds, generateFromCompose, generateFromKubernetes, generateFromTerraform, isCompose, isTerraform, mergeGenerated, type ManifestOptions } from '@draw/core'
 import { layoutDiagram } from '../layout.ts'
 import { useEditor } from '../store.ts'
 import { useUi } from '../ui.ts'
@@ -22,7 +22,7 @@ export function GenerateDialog() {
   )
 }
 
-type Source = 'kubernetes' | 'compose'
+type Source = 'kubernetes' | 'compose' | 'terraform'
 
 function GenerateBody() {
   const [text, setText] = useState('')
@@ -34,7 +34,7 @@ function GenerateBody() {
   const result = useMemo(() => {
     if (text.trim() === '') return null
     try {
-      const generated = source === 'compose' ? generateFromCompose(text) : generateFromKubernetes(text, options)
+      const generated = source === 'compose' ? generateFromCompose(text) : source === 'terraform' ? generateFromTerraform(text) : generateFromKubernetes(text, options)
       return { ...generated, merge: mergeGenerated(diagram, generated.diagram), error: null }
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) }
@@ -42,10 +42,11 @@ function GenerateBody() {
   }, [text, source, options, diagram])
 
   const load = async (files: FileList | File[]) => {
-    const texts = await Promise.all([...files].filter((f) => /\.(ya?ml)$/i.test(f.name)).map((f) => f.text()))
-    const joined = texts.join('\n---\n')
+    const texts = await Promise.all([...files].filter((f) => /\.(ya?ml|tf)$/i.test(f.name)).map((f) => f.text()))
+    const terraform = texts.length > 0 && texts.every(isTerraform)
+    const joined = texts.join(terraform ? '\n' : '\n---\n')
     setText(joined)
-    setSource(isCompose(joined) ? 'compose' : 'kubernetes')
+    setSource(terraform ? 'terraform' : isCompose(joined) ? 'compose' : 'kubernetes')
   }
   const onDrop = (event: DragEvent) => {
     event.preventDefault()
@@ -55,7 +56,7 @@ function GenerateBody() {
     const input = document.createElement('input')
     input.type = 'file'
     input.multiple = true
-    input.accept = '.yaml,.yml'
+    input.accept = '.yaml,.yml,.tf'
     input.addEventListener('change', () => input.files && void load(input.files))
     input.click()
   }
@@ -91,6 +92,7 @@ function GenerateBody() {
               [
                 ['kubernetes', 'Kubernetes'],
                 ['compose', 'docker-compose'],
+                ['terraform', 'Terraform'],
               ] as const
             ).map(([id, label]) => (
               <button key={id} type="button" className={id === source ? 'is-active' : undefined} aria-pressed={id === source} onClick={() => setSource(id)}>
@@ -104,8 +106,14 @@ function GenerateBody() {
             onDragOver={(e) => e.preventDefault()}
             onDrop={onDrop}
             spellCheck={false}
-            aria-label="Manifiestos"
-            placeholder={source === 'compose' ? 'Pega aquí un docker-compose.yaml o suéltalo encima' : 'Pega aquí tus manifiestos YAML (Deployment, Service, Route...) o suelta los archivos encima'}
+            aria-label="Código de infraestructura"
+            placeholder={
+              source === 'compose'
+                ? 'Pega aquí un docker-compose.yaml o suéltalo encima'
+                : source === 'terraform'
+                  ? 'Pega aquí tus archivos .tf (bloques resource) o suéltalos encima'
+                  : 'Pega aquí tus manifiestos YAML (Deployment, Service, Route...) o suelta los archivos encima'
+            }
           />
           <button type="button" className="button secondary" onClick={pick}>
             Elegir archivos…

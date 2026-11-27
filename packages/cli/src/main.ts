@@ -12,7 +12,7 @@ Usage:
   draw check <file.draw.yaml>
   draw render <file.draw.yaml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
   draw layout <file.draw.yaml> [--in <container-id>] [-o <out.draw.yaml>]
-  draw import <file.drawio|manifests.yaml|docker-compose.yaml|folder> [-o <out.draw.yaml>]
+  draw import <file.drawio|manifests.yaml|docker-compose.yaml|main.tf|folder> [-o <out.draw.yaml>]
   draw mcp            MCP server over stdio (render_diagram, validate_diagram, apply_patch, list_components, import_source)
 `
 
@@ -88,11 +88,11 @@ async function main(argv: string[]): Promise<number> {
       // A folder of manifests is read as one stream of YAML documents.
       const isDir = (await stat(file)).isDirectory()
       const text = isDir
-        ? (await Promise.all((await readdir(file)).filter((f) => /\.ya?ml$/i.test(f)).sort().map((f) => readFile(join(file, f), 'utf8')))).join('\n---\n')
+        ? (await Promise.all((await readdir(file)).filter((f) => /\.(ya?ml|tf)$/i.test(f)).sort().map((f) => readFile(join(file, f), 'utf8')))).join('\n---\n')
         : await readFile(file, 'utf8')
-      const name = isDir ? `${basename(file)}.yaml` : basename(file)
+      const name = basename(file)
       const { source, report } = await importFile(text, name)
-      const target = values.output ?? file.replace(/\/$/, '').replace(/\.(drawio|xml|ya?ml)$/i, '') + '.draw.yaml'
+      const target = values.output ?? file.replace(/\/$/, '').replace(/\.(drawio|xml|ya?ml|tf)$/i, '') + '.draw.yaml'
       await writeFile(target, source)
       console.log(`${report.join('\n')}\n✓ ${target}`)
       return 0

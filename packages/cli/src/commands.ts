@@ -5,9 +5,11 @@ import {
   exportMermaid,
   generateFromCompose,
   generateFromKubernetes,
+  generateFromTerraform,
   importDrawio,
   isCompose,
   isDrawio,
+  isTerraform,
   THEMES,
   lintDiagram,
   parseDiagram,
@@ -88,19 +90,21 @@ export async function layout(diagram: Diagram, scope?: string): Promise<Diagram>
 }
 
 /**
- * Converts a draw.io file, Kubernetes manifests or a docker-compose file to
+ * Converts a draw.io file, Kubernetes manifests, a docker-compose file or Terraform to
  * Draw YAML, with a short report. Generated diagrams are arranged with ELK.
  */
 export async function importFile(text: string, fileName: string): Promise<{ source: string; report: string[] }> {
   if (!isDrawio(text) && !/\.(drawio|xml)$/i.test(fileName)) {
-    const generated = isCompose(text)
-      ? generateFromCompose(text)
+    const generated = isTerraform(text)
+      ? generateFromTerraform(text)
+      : isCompose(text)
+        ? generateFromCompose(text)
       : generateFromKubernetes(text, { groupByNamespace: true, hideSecrets: true, includeConfigMaps: true })
-    const title = fileName.replace(/\.(ya?ml)$/i, '').replace(/[^\w-]+/g, '-')
+    const title = fileName.replace(/\.(ya?ml|tf)$/i, '').replace(/[^\w-]+/g, '-')
     const arranged = await layout({ ...generated.diagram, title })
     return {
       source: serializeDiagram(arranged),
-      report: [`✓ ${generated.resources} resources → ${arranged.nodes.length} nodes, ${arranged.edges.length} edges`, ...(generated.skipped ? [`  ${generated.skipped} skipped (Secrets and unknown kinds)`] : [])],
+      report: [`✓ ${generated.resources} resources → ${arranged.nodes.length} nodes, ${arranged.edges.length} edges`, ...(generated.skipped ? [`  ${generated.skipped} skipped (Secrets and unknown kinds or resource types)`] : [])],
     }
   }
   const { diagram, report } = await importDrawio(text, fileName)
