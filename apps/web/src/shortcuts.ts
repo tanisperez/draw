@@ -39,6 +39,19 @@ export function useShortcuts() {
       } else if (mod && key === 'y') {
         event.preventDefault()
         editor.redo()
+      } else if (mod && key === 'd') {
+        event.preventDefault()
+        editor.duplicate()
+      } else if (mod && key === 'a') {
+        event.preventDefault()
+        editor.selectAll()
+      } else if (event.key === 'Escape') {
+        editor.select({ nodes: [], edges: [] })
+      } else if (!mod && event.key.startsWith('Arrow')) {
+        event.preventDefault()
+        const step = event.shiftKey ? 32 : 8
+        const [dx, dy] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key] ?? [0, 0]
+        editor.nudge(dx, dy)
       } else if (event.altKey && !mod && event.code === 'KeyL') {
         event.preventDefault()
         void editor.autolayout()
@@ -47,7 +60,32 @@ export function useShortcuts() {
         editor.deleteSelection()
       }
     }
+    // Native clipboard events: no permission prompt, and text pastes from other apps work too.
+    const onCopy = (event: ClipboardEvent) => {
+      if (isTyping(event.target)) return
+      const text = useEditor.getState().copySelection()
+      if (!text) return
+      event.preventDefault()
+      event.clipboardData?.setData('text/plain', text)
+    }
+    const onCut = (event: ClipboardEvent) => {
+      onCopy(event)
+      if (event.defaultPrevented) useEditor.getState().deleteSelection()
+    }
+    const onPaste = (event: ClipboardEvent) => {
+      if (isTyping(event.target)) return
+      const text = event.clipboardData?.getData('text/plain')
+      if (text && useEditor.getState().paste(text)) event.preventDefault()
+    }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('copy', onCopy)
+    window.addEventListener('cut', onCut)
+    window.addEventListener('paste', onPaste)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('copy', onCopy)
+      window.removeEventListener('cut', onCut)
+      window.removeEventListener('paste', onPaste)
+    }
   }, [])
 }

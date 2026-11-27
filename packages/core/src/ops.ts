@@ -1,3 +1,4 @@
+import { absoluteBox } from './geometry.ts'
 import type { Diagram, DiagramEdge, DiagramNode } from './schema.ts'
 
 /**
@@ -71,4 +72,48 @@ export function removeEdges(diagram: Diagram, indexes: Iterable<number>): Diagra
 /** Keys set to `undefined` by a patch are removed, so they do not show up in the YAML. */
 function dropUndefined<T extends object>(value: T): T {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T
+}
+
+/**
+ * The selected nodes, everything nested in them and the edges among them, as a
+ * standalone diagram. Nodes whose container is not copied get absolute coordinates.
+ */
+export function extractFragment(diagram: Diagram, ids: Iterable<string>): Diagram {
+  const keep = withDescendants(diagram, ids)
+  const nodes = diagram.nodes
+    .filter((n) => keep.has(n.id))
+    .map((n) => {
+      if (n.in === undefined || keep.has(n.in)) return n
+      const box = absoluteBox(diagram, n.id)!
+      const { in: _parent, ...rest } = n
+      return { ...rest, x: box.x, y: box.y }
+    })
+  const edges = diagram.edges.filter((e) => keep.has(e.from) && keep.has(e.to))
+  return { pianta: 1, nodes, edges }
+}
+
+/**
+ * Adds a fragment to the diagram, renaming ids that are taken and moving the
+ * top-level pasted nodes by `offset`. Returns the new diagram and the new ids.
+ */
+export function insertFragment(diagram: Diagram, fragment: Diagram, offset: { x: number; y: number }): { diagram: Diagram; ids: string[] } {
+  let next = diagram
+  const rename = new Map<string, string>()
+  for (const node of fragment.nodes) {
+    const id = uniqueId(next, node.id)
+    rename.set(node.id, id)
+    // Reserve the id at once so two pasted nodes never get the same one.
+    next = { ...next, nodes: [...next.nodes, { id, type: node.type }] }
+  }
+  const pasted = fragment.nodes.map((node) => {
+    const parent = node.in !== undefined ? rename.get(node.in) : undefined
+    const moved = parent === undefined ? { x: (node.x ?? 0) + offset.x, y: (node.y ?? 0) + offset.y } : {}
+    const { in: _parent, ...rest } = node
+    return { ...rest, ...moved, id: rename.get(node.id)!, ...(parent !== undefined ? { in: parent } : {}) }
+  })
+  const edges = fragment.edges.map((e) => ({ ...e, from: rename.get(e.from)!, to: rename.get(e.to)! }))
+  return {
+    diagram: { ...diagram, nodes: [...diagram.nodes, ...pasted], edges: [...diagram.edges, ...edges] },
+    ids: pasted.map((n) => n.id),
+  }
 }

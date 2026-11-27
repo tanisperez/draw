@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addEdge, parseDiagram, removeNodes, sampleDiagram, uniqueId, updateEdge, updateNode, type Diagram } from './index.ts'
+import { addEdge, extractFragment, insertFragment, parseDiagram, removeNodes, sampleDiagram, uniqueId, updateEdge, updateNode, type Diagram } from './index.ts'
 
 function sample(): Diagram {
   const result = parseDiagram(sampleDiagram)
@@ -30,5 +30,33 @@ describe('ops', () => {
     const after = updateEdge(addEdge(before, { from: 'pagos', to: 'kafka' }), 4, { kind: 'event' })
     expect(after.edges[4]).toEqual({ from: 'pagos', to: 'kafka', kind: 'event' })
     expect(before.edges).toHaveLength(4)
+  })
+})
+
+describe('fragments', () => {
+  it('copies a nested node with absolute coordinates and pastes it with a new id', () => {
+    const d = sample()
+    const fragment = extractFragment(d, ['pedidos'])
+    expect(fragment.nodes).toEqual([{ id: 'pedidos', type: 'app.microservice', label: 'Pedidos', sub: 'orders-svc', layer: 'red', x: 320, y: 96 }])
+    const { diagram, ids } = insertFragment(d, fragment, { x: 24, y: 24 })
+    expect(ids).toEqual(['pedidos-2'])
+    expect(diagram.nodes.at(-1)).toMatchObject({ id: 'pedidos-2', x: 344, y: 120 })
+  })
+
+  it('keeps containers, their children and inner edges together', () => {
+    const d = sample()
+    const fragment = extractFragment(d, ['shop-api'])
+    expect(fragment.nodes.map((n) => n.id)).toEqual(['shop-api', 'pedidos', 'pagos'])
+    expect(fragment.edges).toEqual([])
+    const { diagram } = insertFragment(d, fragment, { x: 0, y: 400 })
+    const copy = diagram.nodes.filter((n) => n.id.endsWith('-2'))
+    expect(copy.map((n) => [n.id, n.in])).toEqual([['shop-api-2', undefined], ['pedidos-2', 'shop-api-2'], ['pagos-2', 'shop-api-2']])
+    expect(copy[1]).toMatchObject({ x: 40, y: 56 })
+  })
+
+  it('renames edges with their nodes', () => {
+    const d = sample()
+    const { diagram } = insertFragment(d, extractFragment(d, ['pedidos', 'postgres']), { x: 0, y: 0 })
+    expect(diagram.edges.at(-1)).toMatchObject({ from: 'pedidos-2', to: 'postgres-2', label: 'SQL' })
   })
 })

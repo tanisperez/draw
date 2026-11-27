@@ -18,7 +18,7 @@ import { hasUnsavedChanges, openText } from '../document.ts'
 import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
 import { EdgeMarkers, PiantaEdge } from './PiantaEdge.tsx'
-import { edgeIndex, toFlowEdges, toFlowNodes, type PiantaEdge as PiantaEdgeType, type PiantaNode } from './toFlow.ts'
+import { edgeId, edgeIndex, toFlowEdges, toFlowNodes, type PiantaEdge as PiantaEdgeType, type PiantaNode } from './toFlow.ts'
 
 const nodeTypes = { component: ComponentNode, container: ContainerNode }
 const edgeTypes = { pianta: PiantaEdge }
@@ -44,12 +44,19 @@ export function Canvas() {
   const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection, view))
   const [edges, setEdges] = useState<PiantaEdgeType[]>(() => toFlowEdges(diagram, useEditor.getState().selection, view))
   // Resync when the model or the view changes (code panel, inspector, undo), adjusting state during render.
-  const [synced, setSynced] = useState({ diagram, view })
+  const selection = useEditor((s) => s.selection)
+  const [synced, setSynced] = useState({ diagram, view, selection })
   if (synced.diagram !== diagram || synced.view !== view) {
-    const selection = useEditor.getState().selection
-    setSynced({ diagram, view })
+    setSynced({ diagram, view, selection })
     setNodes(toFlowNodes(diagram, selection, view))
     setEdges(toFlowEdges(diagram, selection, view))
+  } else if (synced.selection !== selection) {
+    // Selection set from outside the canvas (select all, paste, palette): only flip the flags.
+    setSynced({ diagram, view, selection })
+    const selectedNodes = new Set(selection.nodes)
+    const selectedEdges = new Set(selection.edges.map(edgeId))
+    setNodes((current) => current.map((n) => (selectedNodes.has(n.id) === Boolean(n.selected) ? n : { ...n, selected: selectedNodes.has(n.id) })))
+    setEdges((current) => current.map((e) => (selectedEdges.has(e.id) === Boolean(e.selected) ? e : { ...e, selected: selectedEdges.has(e.id) })))
   }
 
   const onNodesChange: OnNodesChange<PiantaNode> = (changes) => setNodes((current) => changes.applyTo(current))

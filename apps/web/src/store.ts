@@ -3,6 +3,8 @@ import { layoutDiagram } from './layout.ts'
 import {
   addEdge,
   addNode,
+  extractFragment,
+  insertFragment,
   componentInfo,
   containerAt,
   absoluteBox,
@@ -80,6 +82,14 @@ interface EditorState {
   moveNodes: (moves: { id: string; x: number; y: number }[]) => void
   deleteSelection: () => void
   remove: (nodeIds: string[], edgeIndexes: number[]) => void
+  /** YAML of the selected nodes (with their contents and inner edges), or null when nothing is selected. */
+  copySelection: () => string | null
+  /** Pastes a Pianta YAML fragment; returns false when the text is not one. */
+  paste: (text: string) => boolean
+  duplicate: () => void
+  selectAll: () => void
+  /** Moves the selected nodes by the given amount. */
+  nudge: (dx: number, dy: number) => void
   setView: (view: ViewId) => void
   requestFit: () => void
   /** Arranges the diagram, or only the contents of the selected container, with ELK. */
@@ -90,6 +100,8 @@ const initial = parseDiagram(sampleDiagram)
 if (!initial.ok) throw new Error('The sample diagram must be valid')
 
 const emptySelection: Selection = { nodes: [], edges: [] }
+let lastPasted = ''
+let pasteCount = 0
 const emptyDiagram: Diagram = { pianta: 1, nodes: [], edges: [] }
 
 /** Source of a new, empty document. */
@@ -254,6 +266,44 @@ export const useEditor = create<EditorState>()((set, get) => {
       // Edge indexes refer to the current list, so edges are removed before nodes.
       const next = removeNodes(removeEdges(get().diagram, edgeIndexes), nodeIds)
       commit(next, { selection: emptySelection })
+    },
+
+    copySelection: () => {
+      const { diagram, selection } = get()
+      if (selection.nodes.length === 0) return null
+      return serializeDiagram(extractFragment(diagram, selection.nodes))
+    },
+
+    paste: (text) => {
+      const parsed = parseDiagram(text)
+      if (!parsed.ok || parsed.diagram.nodes.length === 0) return false
+      // Pasting the same text again steps further, so copies never pile up on one spot.
+      pasteCount = text === lastPasted ? pasteCount + 1 : 1
+      lastPasted = text
+      const step = 24 * pasteCount
+      const { diagram, ids } = insertFragment(get().diagram, parsed.diagram, { x: step, y: step })
+      commit(diagram, { selection: { nodes: ids, edges: [] } })
+      return true
+    },
+
+    duplicate: () => {
+      const text = get().copySelection()
+      if (text) get().paste(text)
+    },
+
+    selectAll: () => set({ selection: { nodes: get().diagram.nodes.map((n) => n.id), edges: get().diagram.edges.map((_, i) => i) } }),
+
+    nudge: (dx, dy) => {
+      const { diagram, selection } = get()
+      if (selection.nodes.length === 0) return
+      const moving = new Set(selection.nodes)
+      let next = diagram
+      for (const node of diagram.nodes) {
+        // Children move with their container.
+        if (!moving.has(node.id) || (node.in !== undefined && moving.has(node.in))) continue
+        next = updateNode(next, node.id, { x: (node.x ?? 0) + dx, y: (node.y ?? 0) + dy })
+      }
+      commit(next, { coalesceKey: 'nudge' })
     },
 
     setView: (view) => set({ view }),
