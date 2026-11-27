@@ -87,6 +87,15 @@ async function tokenClient(): Promise<TokenClient> {
 }
 
 /**
+ * Loads Google's script ahead of time. The consent popup must open within the
+ * click that asks for it; loading the script then could take long enough for
+ * the browser to block the popup.
+ */
+export function preloadDriveAuth(): void {
+  if (driveConfig.clientId) void tokenClient().catch(() => undefined)
+}
+
+/**
  * A valid access token. `interactive` shows Google's consent or account picker;
  * otherwise only a silent renewal is tried.
  */
