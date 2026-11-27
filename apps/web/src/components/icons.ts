@@ -16,4 +16,8 @@ export const icons = {
   comment: 'M5 5h14v10h-8l-4 4v-4H5z',
   code: 'M8.5 7L3.5 12l5 5 M15.5 7l5 5-5 5',
   close: 'M6 6l12 12 M18 6L6 18',
+  plus: 'M12 5v14 M5 12h14',
+  minus: 'M5 12h14',
+  layout: 'M4 5h6v5H4z M14 14h6v5h-6z M14 5h6v5h-6z M10 7.5h4 M17 10v4',
+  command: 'M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z',
 }

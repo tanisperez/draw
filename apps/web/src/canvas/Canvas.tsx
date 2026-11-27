@@ -13,6 +13,7 @@ import {
 } from '@xyflow/react'
 import { useEditor } from '../store.ts'
 import { COMPONENT_MIME } from './dnd.ts'
+import { CanvasToolbar } from './CanvasToolbar.tsx'
 import { hasUnsavedChanges, openText } from '../document.ts'
 import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
@@ -21,30 +22,34 @@ import { edgeIndex, toFlowEdges, toFlowNodes, type PiantaEdge as PiantaEdgeType,
 
 const nodeTypes = { component: ComponentNode, container: ContainerNode }
 const edgeTypes = { pianta: PiantaEdge }
-const fitOptions = { padding: 0.15, maxZoom: 1.25 }
+const fitOptions = { padding: '8%' as const, maxZoom: 1.25 }
 
 export function Canvas() {
   const diagram = useEditor((s) => s.diagram)
   const locked = useEditor((s) => s.issues.length > 0)
   const { screenToFlowPosition, fitView } = useReactFlow()
   const documentVersion = useEditor((s) => s.documentVersion)
+  const fitRequest = useEditor((s) => s.fitRequest)
+  const view = useEditor((s) => s.view)
   useEffect(() => {
-    if (documentVersion === 0) return
-    // Wait a frame so React Flow has measured the new nodes.
-    const frame = requestAnimationFrame(() => void fitView(fitOptions))
+    if (documentVersion === 0 && fitRequest === 0) return
+    // Wait two frames so React Flow has rendered and measured the new positions.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => void fitView({ ...fitOptions, duration: 200 }))
+    })
     return () => cancelAnimationFrame(frame)
-  }, [documentVersion, fitView])
+  }, [documentVersion, fitRequest, fitView])
 
   // Local copy so dragging stays smooth; the model is updated when a drag ends.
-  const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection))
-  const [edges, setEdges] = useState<PiantaEdgeType[]>(() => toFlowEdges(diagram, useEditor.getState().selection))
-  // Resync when the model changes (code panel, inspector, undo), adjusting state during render.
-  const [syncedDiagram, setSyncedDiagram] = useState(diagram)
-  if (syncedDiagram !== diagram) {
+  const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection, view))
+  const [edges, setEdges] = useState<PiantaEdgeType[]>(() => toFlowEdges(diagram, useEditor.getState().selection, view))
+  // Resync when the model or the view changes (code panel, inspector, undo), adjusting state during render.
+  const [synced, setSynced] = useState({ diagram, view })
+  if (synced.diagram !== diagram || synced.view !== view) {
     const selection = useEditor.getState().selection
-    setSyncedDiagram(diagram)
-    setNodes(toFlowNodes(diagram, selection))
-    setEdges(toFlowEdges(diagram, selection))
+    setSynced({ diagram, view })
+    setNodes(toFlowNodes(diagram, selection, view))
+    setEdges(toFlowEdges(diagram, selection, view))
   }
 
   const onNodesChange: OnNodesChange<PiantaNode> = (changes) => setNodes((current) => changes.applyTo(current))
@@ -114,6 +119,7 @@ export function Canvas() {
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1.6} color="var(--grid-dot)" />
       </ReactFlow>
+      <CanvasToolbar />
     </div>
   )
 }

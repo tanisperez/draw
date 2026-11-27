@@ -2,12 +2,15 @@ import { useState, type DragEvent } from 'react'
 import { CATEGORIES, catalog, categoryName, cssPaint, iconMarkup, type ComponentInfo } from '@pianta/core'
 import { COMPONENT_MIME } from '../canvas/dnd.ts'
 import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'
+import { useUi } from '../ui.ts'
+
+const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
 function matches(item: ComponentInfo, query: string): boolean {
   const q = query.trim().toLowerCase()
-  return q === '' || [item.name, item.id, categoryName(item.category)].some((text) => text.toLowerCase().includes(q))
+  return q === '' || [item.name, item.id, categoryName(item.category), ...item.keywords].some((text) => text.toLowerCase().includes(q))
 }
 
 export function Library() {
@@ -35,6 +38,10 @@ export function Library() {
       <label className="search">
         <Icon d={icons.search} size={14} />
         <input type="search" placeholder="Buscar componente" aria-label="Buscar componente" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <button type="button" className="keys palette-hint" title="Abrir la paleta de comandos" onClick={() => useUi.setState({ paletteOpen: true })}>
+          <kbd>{MOD}</kbd>
+          <kbd>K</kbd>
+        </button>
       </label>
       {items.length === 0 && <p className="empty">Ningún componente coincide con «{query}».</p>}
       {CATEGORIES.map((category) => {

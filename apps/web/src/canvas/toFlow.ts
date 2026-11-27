@@ -1,6 +1,6 @@
 import type { Edge, Node } from '@xyflow/react'
 import { isContainer, nodeSize, type Diagram, type DiagramEdge, type DiagramNode } from '@pianta/core'
-import type { Selection } from '../store.ts'
+import { VIEWS, type Selection, type ViewId } from '../store.ts'
 
 export type PiantaNodeData = { node: DiagramNode }
 export type PiantaEdgeData = { edge: DiagramEdge; index: number }
@@ -22,8 +22,18 @@ function parentsFirst(nodes: DiagramNode[]): DiagramNode[] {
   return [...nodes].sort((a, b) => depth(a) - depth(b))
 }
 
-export function toFlowNodes(diagram: Diagram, selection: Selection): PiantaNode[] {
+/** Edge kinds shown by a view, or null for all. */
+function viewKinds(view: ViewId): Set<string> | null {
+  const kinds = VIEWS[view].kinds
+  return kinds ? new Set<string>(kinds) : null
+}
+
+export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId = 'all'): PiantaNode[] {
   const selected = new Set(selection.nodes)
+  const kinds = viewKinds(view)
+  // In a view, components that take part in none of its connections fade out.
+  const active = new Set<string>()
+  if (kinds) for (const e of diagram.edges) if (kinds.has(e.kind ?? 'neutral')) active.add(e.from).add(e.to)
   return parentsFirst(diagram.nodes).map((node) => {
     const container = isContainer(node.type)
     const size = nodeSize(node)
@@ -36,19 +46,22 @@ export function toFlowNodes(diagram: Diagram, selection: Selection): PiantaNode[
       parentId: node.in,
       selected: selected.has(node.id),
       zIndex: container ? 0 : 1,
+      className: kinds && !container && !active.has(node.id) ? 'is-dimmed' : undefined,
       data: { node },
     }
   })
 }
 
-export function toFlowEdges(diagram: Diagram, selection: Selection): PiantaEdge[] {
+export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId = 'all'): PiantaEdge[] {
   const selected = new Set(selection.edges)
+  const kinds = viewKinds(view)
   return diagram.edges.map((edge, index) => ({
     id: edgeId(index),
     type: 'pianta',
     source: edge.from,
     target: edge.to,
     selected: selected.has(index),
+    className: kinds && !kinds.has(edge.kind ?? 'neutral') ? 'is-dimmed' : undefined,
     data: { edge, index },
   }))
 }

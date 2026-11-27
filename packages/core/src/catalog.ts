@@ -41,6 +41,8 @@ export interface ComponentInfo {
   container?: ContainerStyle
   /** Default size, in px. */
   size: { w: number; h: number }
+  /** Product names and synonyms that find this component in search. */
+  keywords: string[]
 }
 
 export const NODE_SIZE = { w: 192, h: 64 }
@@ -85,6 +87,39 @@ const CONTAINERS: Record<string, ContainerStyle> = {
   group: 'group',
 }
 
+const KEYWORDS: Record<string, string[]> = {
+  'k8s.route': ['ingress', 'openshift'],
+  'k8s.cluster': ['openshift', 'eks', 'gke', 'aks'],
+  'app.api': ['rest', 'grpc', 'graphql'],
+  'app.function': ['lambda', 'serverless', 'cloud functions'],
+  'app.webapp': ['spa', 'frontend', 'react'],
+  'data.database': ['postgres', 'postgresql', 'mysql', 'oracle', 'sql server', 'sql'],
+  'data.docdb': ['mongodb', 'dynamodb', 'couchdb', 'firestore'],
+  'data.cache': ['redis', 'memcached', 'valkey'],
+  'data.bucket': ['s3', 'gcs', 'minio', 'blob'],
+  'data.warehouse': ['snowflake', 'bigquery', 'redshift'],
+  'data.search': ['elasticsearch', 'opensearch', 'solr'],
+  'net.gateway': ['kong', 'apigee', 'api gateway'],
+  'net.lb': ['haproxy', 'alb', 'nlb', 'balanceador'],
+  'net.cdn': ['cloudflare', 'cloudfront', 'akamai'],
+  'net.proxy': ['nginx', 'envoy', 'traefik'],
+  'net.mesh': ['istio', 'linkerd'],
+  'msg.queue': ['rabbitmq', 'sqs', 'activemq', 'kafka', 'cola de kafka'],
+  'msg.topic': ['kafka', 'kafka topic', 'sns', 'pubsub', 'pub/sub'],
+  'msg.stream': ['kafka', 'kinesis', 'pulsar', 'redpanda'],
+  'msg.eventbus': ['eventbridge', 'nats'],
+  'sec.identity': ['keycloak', 'okta', 'auth0', 'oidc', 'sso', 'entra'],
+  'sec.kms': ['vault', 'secrets'],
+  'cloud.cloud': ['aws', 'azure', 'gcp', 'google cloud'],
+  'ops.repo': ['git', 'github', 'gitlab'],
+  'ops.pipeline': ['jenkins', 'github actions', 'gitlab ci', 'argo'],
+  'ops.metrics': ['prometheus', 'datadog'],
+  'ops.logs': ['loki', 'elk', 'splunk'],
+  'ops.traces': ['jaeger', 'tempo', 'opentelemetry'],
+  'ops.dashboard': ['grafana', 'kibana'],
+  'ops.iac': ['terraform', 'pulumi', 'helm'],
+}
+
 /** Older ids kept so existing documents still render with the right look. */
 const ALIASES: Record<string, string> = {
   'data.postgres': 'data.database',
@@ -96,12 +131,12 @@ function build(id: string, name: string): ComponentInfo {
   const container = CONTAINERS[id]
   const shape = SHAPES[id] ?? 'box'
   const size = container ? CONTAINER_SIZE : (SHAPE_SIZE[shape] ?? NODE_SIZE)
-  return { id, name, category, shape, size, ...(container ? { container } : {}) }
+  return { id, name, category, shape, size, keywords: KEYWORDS[id] ?? [], ...(container ? { container } : {}) }
 }
 
 export const catalog: ComponentInfo[] = [
   ...Object.entries(ICON_NAMES).map(([id, name]) => build(id, name)),
-  { id: 'group', name: 'Grupo', category: 'cloud', shape: 'box', container: 'group', size: CONTAINER_SIZE },
+  { id: 'group', name: 'Grupo', category: 'cloud', shape: 'box', container: 'group', size: CONTAINER_SIZE, keywords: ['agrupar'] },
 ]
 
 const byId = new Map(catalog.map((c) => [c.id, c]))
@@ -111,7 +146,7 @@ export function componentInfo(type: string): ComponentInfo {
   if (known) return known
   const prefix = type.split('.')[0]
   const category = (CATEGORIES.some((c) => c.id === prefix) ? prefix : 'cloud') as CategoryId
-  return { id: type, name: type, category, shape: 'box', size: NODE_SIZE }
+  return { id: type, name: type, category, shape: 'box', size: NODE_SIZE, keywords: [] }
 }
 
 /** Icon artwork for a type, falling back to a plain square. */

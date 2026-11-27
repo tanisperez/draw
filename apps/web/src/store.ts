@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { layoutDiagram } from './layout.ts'
 import {
   addEdge,
   addNode,
@@ -20,8 +21,19 @@ import {
   type DiagramEdge,
   type DiagramIssue,
   type DiagramNode,
+  type EdgeKind,
   type Point,
 } from '@pianta/core'
+
+/** Views from the "Un modelo, varias vistas" board: each shows the connections of some meanings. */
+export const VIEWS = {
+  all: { label: 'Vista general', kinds: null },
+  network: { label: 'Red', kinds: ['sync', 'network'] },
+  data: { label: 'Datos', kinds: ['data', 'event'] },
+  security: { label: 'Seguridad', kinds: ['security'] },
+  observability: { label: 'Observabilidad', kinds: ['observability'] },
+} as const satisfies Record<string, { label: string; kinds: readonly EdgeKind[] | null }>
+export type ViewId = keyof typeof VIEWS
 
 export interface Selection {
   nodes: string[]
@@ -45,6 +57,10 @@ interface EditorState {
   lastEdit: { key: string; at: number } | null
   /** Increases every time a different document is loaded, so the canvas can refit the view. */
   documentVersion: number
+  /** Increases when the canvas should fit the whole diagram in view. */
+  fitRequest: number
+  view: ViewId
+  layingOut: boolean
 
   /** Replaces the source from the code panel and re-parses it. */
   setSource: (source: string) => void
@@ -64,6 +80,10 @@ interface EditorState {
   moveNodes: (moves: { id: string; x: number; y: number }[]) => void
   deleteSelection: () => void
   remove: (nodeIds: string[], edgeIndexes: number[]) => void
+  setView: (view: ViewId) => void
+  requestFit: () => void
+  /** Arranges the diagram, or only the contents of the selected container, with ELK. */
+  autolayout: () => Promise<void>
 }
 
 const initial = parseDiagram(sampleDiagram)
@@ -104,6 +124,9 @@ export const useEditor = create<EditorState>()((set, get) => {
     future: [],
     lastEdit: null,
     documentVersion: 0,
+    fitRequest: 0,
+    view: 'all',
+    layingOut: false,
 
     setSource: (source) => {
       const result = parseDiagram(source)
@@ -231,6 +254,26 @@ export const useEditor = create<EditorState>()((set, get) => {
       // Edge indexes refer to the current list, so edges are removed before nodes.
       const next = removeNodes(removeEdges(get().diagram, edgeIndexes), nodeIds)
       commit(next, { selection: emptySelection })
+    },
+
+    setView: (view) => set({ view }),
+    requestFit: () => set({ fitRequest: get().fitRequest + 1 }),
+
+    autolayout: async () => {
+      const { diagram, selection, issues, layingOut } = get()
+      if (issues.length > 0 || layingOut || diagram.nodes.length === 0) return
+      const selected = selection.nodes.length === 1 ? diagram.nodes.find((n) => n.id === selection.nodes[0]) : undefined
+      const scope = selected && isContainer(selected.type) ? selected.id : undefined
+      set({ layingOut: true })
+      try {
+        const next = await layoutDiagram(diagram, scope)
+        // Skip the result if the diagram changed while ELK was working.
+        if (get().diagram !== diagram) return
+        commit(next)
+        if (!scope) get().requestFit()
+      } finally {
+        set({ layingOut: false })
+      }
     },
   }
 })
