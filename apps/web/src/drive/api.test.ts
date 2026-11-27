@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DRAW_MIME, createFile, multipartBody, saveDecision, updateFile, type DriveFile } from './api.ts'
 
-const file = (version: string): DriveFile => ({ id: 'f1', name: 'a.draw.yaml', modifiedTime: '2026-11-27T10:00:00Z', version })
+const file = (headRevisionId: string, version = '9'): DriveFile => ({ id: 'f1', name: 'a.draw.yaml', modifiedTime: '2026-11-27T10:00:00Z', version, headRevisionId })
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -13,10 +13,15 @@ describe('multipartBody', () => {
 })
 
 describe('saveDecision', () => {
-  it('uploads over the version this copy started from, and stops on a newer one', () => {
-    expect(saveDecision('7', file('7'))).toBe('upload')
-    expect(saveDecision('7', file('9'))).toBe('conflict')
-    expect(saveDecision(null, file('9'))).toBe('upload')
+  it('uploads over the revision this copy started from, and stops on another one', () => {
+    expect(saveDecision('r7', file('r7'))).toBe('upload')
+    expect(saveDecision('r7', file('r8'))).toBe('conflict')
+    expect(saveDecision(null, file('r8'))).toBe('upload')
+  })
+
+  it('ignores version bumps that do not change the content', () => {
+    // Drive raised the version (internal processing) but the content revision is the same.
+    expect(saveDecision('r7', file('r7', '42'))).toBe('upload')
   })
 })
 

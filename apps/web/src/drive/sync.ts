@@ -17,7 +17,7 @@ const fileName = (title: string | undefined) => `${(title ?? 'sin-titulo').repla
 
 function link(file: DriveFile, source: string) {
   useDocument.setState({
-    drive: { id: file.id, name: file.name, version: file.version },
+    drive: { id: file.id, name: file.name, revision: file.headRevisionId ?? '' },
     driveStatus: 'saved',
     driveError: null,
     fileHandle: null,
@@ -74,7 +74,7 @@ export async function saveToDrive(as = false): Promise<void> {
   try {
     const token = await accessToken(true)
     if (drive && !as) {
-      await upload(token, drive.id, drive.version, source, true)
+      await upload(token, drive.id, drive.revision, source, true)
       return
     }
     useDocument.setState({ driveStatus: 'saving' })
@@ -85,10 +85,10 @@ export async function saveToDrive(as = false): Promise<void> {
 }
 
 /** Overwrites the Drive file unless someone saved a newer version meanwhile. */
-async function upload(token: string, id: string, baseVersion: string, source: string, interactive: boolean): Promise<void> {
+async function upload(token: string, id: string, baseRevision: string | undefined, source: string, interactive: boolean): Promise<void> {
   useDocument.setState({ driveStatus: 'saving', driveError: null })
   const remote = await getMetadata(token, id)
-  if (saveDecision(baseVersion, remote) === 'conflict') {
+  if (saveDecision(baseRevision ?? null, remote) === 'conflict') {
     useDocument.setState({ driveStatus: 'conflict' })
     useUi.setState({ driveConflict: remote })
     return
@@ -143,7 +143,7 @@ export function startDriveAutosave(): () => void {
     }
     try {
       const token = await accessToken(false)
-      await upload(token, drive.id, drive.version, source, false)
+      await upload(token, drive.id, drive.revision, source, false)
     } catch (error) {
       useDocument.setState({ driveStatus: 'reconnect', driveError: message(error) })
     }

@@ -10,8 +10,8 @@ import { sourceFromFile } from './export.ts'
 export interface DriveLink {
   id: string
   name: string
-  /** Drive version this copy last read or wrote; a newer one in Drive means a conflict. */
-  version: string
+  /** Content revision this copy last read or wrote; another one in Drive means a conflict. */
+  revision: string
 }
 
 export type DriveStatus = 'idle' | 'saving' | 'saved' | 'offline' | 'conflict' | 'reconnect' | 'error'

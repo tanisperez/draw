@@ -6,14 +6,16 @@
 export const DRAW_MIME = 'application/x-draw+yaml'
 const API = 'https://www.googleapis.com/drive/v3'
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3'
-const FIELDS = 'id,name,modifiedTime,version,size,parents,webViewLink'
+const FIELDS = 'id,name,modifiedTime,version,headRevisionId,size,parents,webViewLink'
 
 export interface DriveFile {
   id: string
   name: string
   modifiedTime: string
-  /** Increases on every change in Drive; used to detect someone else's save. */
+  /** Increases on any change in Drive, including internal ones; not used for conflicts. */
   version: string
+  /** Id of the current content revision: changes only when the content does. */
+  headRevisionId?: string
   size?: string
   parents?: string[]
   webViewLink?: string
@@ -95,11 +97,13 @@ export async function listDiagrams(token: string): Promise<DriveFile[]> {
 export type SaveDecision = 'upload' | 'conflict'
 
 /**
- * Whether a save can overwrite the file: only when Drive still has the version
- * this copy started from. Anything newer was saved elsewhere (another device or
- * person), as in the "Conflicto con la versión de Drive" board.
+ * Whether a save can overwrite the file: only when Drive still has the content
+ * revision this copy started from. Another revision was saved elsewhere (another
+ * device or person), as in the "Conflicto con la versión de Drive" board.
+ * The file's `version` is not used: Drive bumps it for internal changes too,
+ * which would report conflicts that are not there.
  */
-export function saveDecision(baseVersion: string | null, remote: DriveFile): SaveDecision {
-  if (baseVersion === null) return 'upload'
-  return Number(remote.version) > Number(baseVersion) ? 'conflict' : 'upload'
+export function saveDecision(baseRevision: string | null, remote: DriveFile): SaveDecision {
+  if (!baseRevision || !remote.headRevisionId) return 'upload'
+  return remote.headRevisionId === baseRevision ? 'upload' : 'conflict'
 }
