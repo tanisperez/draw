@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from 'node:fs/promises'
-import { basename, extname } from 'node:path'
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { basename, extname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { parseDiagram, serializeDiagram } from '@pianta/core'
 import { check, importFile, layout, render, type RenderOptions } from './commands.ts'
@@ -12,7 +12,7 @@ Usage:
   pianta check <file.pianta.yaml>
   pianta render <file.pianta.yaml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
   pianta layout <file.pianta.yaml> [--in <container-id>] [-o <out.pianta.yaml>]
-  pianta import <file.drawio> [-o <out.pianta.yaml>]
+  pianta import <file.drawio|manifests.yaml|docker-compose.yaml|folder> [-o <out.pianta.yaml>]
   pianta mcp            MCP server over stdio (render_diagram, validate_diagram, apply_patch, list_components, import_source)
 `
 
@@ -85,8 +85,14 @@ async function main(argv: string[]): Promise<number> {
       return 0
     }
     case 'import': {
-      const { source, report } = await importFile(await readFile(file, 'utf8'), basename(file))
-      const target = values.output ?? file.replace(/\.(drawio|xml)$/i, '') + '.pianta.yaml'
+      // A folder of manifests is read as one stream of YAML documents.
+      const isDir = (await stat(file)).isDirectory()
+      const text = isDir
+        ? (await Promise.all((await readdir(file)).filter((f) => /\.ya?ml$/i.test(f)).sort().map((f) => readFile(join(file, f), 'utf8')))).join('\n---\n')
+        : await readFile(file, 'utf8')
+      const name = isDir ? `${basename(file)}.yaml` : basename(file)
+      const { source, report } = await importFile(text, name)
+      const target = values.output ?? file.replace(/\/$/, '').replace(/\.(drawio|xml|ya?ml)$/i, '') + '.pianta.yaml'
       await writeFile(target, source)
       console.log(`${report.join('\n')}\n✓ ${target}`)
       return 0

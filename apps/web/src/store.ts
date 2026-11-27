@@ -71,6 +71,8 @@ interface EditorState {
   load: (source: string) => void
   setTitle: (title: string | undefined) => void
   setLegend: (legend: Diagram['legend']) => void
+  /** Replaces the whole diagram as one undoable edit (generators, imports into the current document). */
+  replaceDiagram: (diagram: Diagram) => void
   undo: () => void
   redo: () => void
   select: (selection: Selection) => void
@@ -170,6 +172,8 @@ export const useEditor = create<EditorState>()((set, get) => {
       if (result.ok) set({ ...reset, diagram: result.diagram, issues: [] })
       else set({ ...reset, diagram: emptyDiagram, issues: result.issues })
     },
+
+    replaceDiagram: (diagram) => commit(diagram),
 
     setLegend: (legend) => {
       const { legend: _old, ...rest } = get().diagram

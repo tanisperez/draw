@@ -3,7 +3,11 @@ import {
   applyLayout,
   exportDrawio,
   exportMermaid,
+  generateFromCompose,
+  generateFromKubernetes,
   importDrawio,
+  isCompose,
+  isDrawio,
   THEMES,
   lintDiagram,
   parseDiagram,
@@ -83,8 +87,22 @@ export async function layout(diagram: Diagram, scope?: string): Promise<Diagram>
   return applyLayout(diagram, result as unknown as LayoutGraph, scope)
 }
 
-/** Converts a draw.io file to Pianta YAML, with its migration report. */
+/**
+ * Converts a draw.io file, Kubernetes manifests or a docker-compose file to
+ * Pianta YAML, with a short report. Generated diagrams are arranged with ELK.
+ */
 export async function importFile(text: string, fileName: string): Promise<{ source: string; report: string[] }> {
+  if (!isDrawio(text) && !/\.(drawio|xml)$/i.test(fileName)) {
+    const generated = isCompose(text)
+      ? generateFromCompose(text)
+      : generateFromKubernetes(text, { groupByNamespace: true, hideSecrets: true, includeConfigMaps: true })
+    const title = fileName.replace(/\.(ya?ml)$/i, '').replace(/[^\w-]+/g, '-')
+    const arranged = await layout({ ...generated.diagram, title })
+    return {
+      source: serializeDiagram(arranged),
+      report: [`✓ ${generated.resources} resources → ${arranged.nodes.length} nodes, ${arranged.edges.length} edges`, ...(generated.skipped ? [`  ${generated.skipped} skipped (Secrets and unknown kinds)`] : [])],
+    }
+  }
   const { diagram, report } = await importDrawio(text, fileName)
   return {
     source: serializeDiagram(diagram),

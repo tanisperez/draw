@@ -1591,6 +1591,51 @@ kbd {
   }
 }
 
+/* Generate from code */
+.generate-dialog {
+  width: min(820px, calc(100vw - 32px));
+}
+.generate-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  padding: var(--modal-padding);
+  overflow: auto;
+}
+.generate-input {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.generate-input textarea {
+  width: 100%;
+  min-height: 300px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  resize: vertical;
+  outline: none;
+}
+.generate-input textarea:focus {
+  border-color: var(--accent);
+  border-style: solid;
+}
+.generate-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .generate-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Responsive layout. Kept last so it overrides the base rules above. */
 @media (max-width: 1180px) {
   .editor {

@@ -9,6 +9,7 @@ import { ImportDialog } from './ImportDialog.tsx'
 import { ShareDialog } from './ShareDialog.tsx'
 import { TemplateGallery } from './TemplateGallery.tsx'
 import { HistoryDialog } from './HistoryDialog.tsx'
+import { GenerateDialog } from './GenerateDialog.tsx'
 import { useUi } from '../ui.ts'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -64,6 +65,7 @@ export function TopBar() {
         <ImportDialog />
         <TemplateGallery />
         <HistoryDialog />
+        <GenerateDialog />
         <CommandPalette open={paletteOpen} onOpenChange={(open) => useUi.setState({ paletteOpen: open })} />
       </div>
     </header>
@@ -85,6 +87,7 @@ function FileMenu() {
           <MenuItem label="Nuevo desde plantilla…" onSelect={() => useUi.setState({ templatesOpen: true })} />
           <MenuItem label="Abrir…" keys={[MOD, 'O']} onSelect={() => void openFile()} />
           <MenuItem label="Abrir ejemplo" onSelect={openSample} />
+          <MenuItem label="Generar desde Kubernetes o Compose…" onSelect={() => useUi.setState({ generateOpen: true })} />
           <DropdownMenu.Separator className="menu-separator" />
           <MenuItem label="Guardar" keys={[MOD, 'S']} onSelect={() => void saveFile()} />
           <MenuItem label="Guardar como…" keys={[SHIFT, MOD, 'S']} onSelect={() => void saveFile(true)} />

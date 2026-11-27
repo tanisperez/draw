@@ -117,7 +117,7 @@ export function createServer(): McpServer {
     'import_source',
     {
       title: 'Import from another tool',
-      description: 'Converts a draw.io file (.drawio or .xml) to Pianta YAML. Returns the YAML and a migration report; writes it when "output" is given.',
+      description: 'Converts a draw.io file (.drawio or .xml), Kubernetes or OpenShift manifests, or a docker-compose file to Pianta YAML. Returns the YAML and a report; writes it when "output" is given.',
       inputSchema: { path: z.string().describe('Path to the file to import'), output: z.string().optional().describe('Where to write the .pianta.yaml') },
     },
     async ({ path, output }) => {
