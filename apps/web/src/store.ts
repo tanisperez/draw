@@ -35,7 +35,9 @@ export const useEditor = create<EditorState>()((set, get) => ({
     set(result.ok ? { source, diagram: result.diagram, issues: [] } : { source, issues: result.issues })
   },
   updateNode: (id, patch) => {
-    const { diagram } = get()
+    const { diagram, issues } = get()
+    // While the source has errors, rewriting it from the last valid diagram would lose the user's text.
+    if (issues.length > 0) return
     const next: Diagram = {
       ...diagram,
       nodes: diagram.nodes.map((node) => (node.id === id ? { ...node, ...patch } : node)),

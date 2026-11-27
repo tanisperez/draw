@@ -23,6 +23,15 @@ export function parseDiagram(source: string): ParseResult {
     }
   }
 
+  // Offset of the closest node on the path, so a missing key points at the item that lacks it.
+  const rangeStart = (path: (string | number)[]) => {
+    for (let depth = path.length; depth > 0; depth--) {
+      const node = doc.getIn(path.slice(0, depth), true) as { range?: [number, number, number] } | undefined
+      if (node?.range) return node.range[0]
+    }
+    return undefined
+  }
+
   const result = DiagramSchema.safeParse(doc.toJS())
   if (result.success) return { ok: true, diagram: result.data }
 
@@ -30,8 +39,7 @@ export function parseDiagram(source: string): ParseResult {
     ok: false,
     issues: result.error.issues.map((issue) => {
       const path = issue.path.filter((p): p is string | number => typeof p !== 'symbol')
-      const node = doc.getIn(path, true) as { range?: [number, number, number] } | undefined
-      return { message: issue.message, path, line: lineOf(node?.range?.[0]) }
+      return { message: issue.message, path, line: lineOf(rangeStart(path)) }
     }),
   }
 }

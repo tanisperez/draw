@@ -4,6 +4,8 @@ import { componentInfo } from '../canvas/catalog.ts'
 export function Inspector() {
   const node = useEditor((s) => s.diagram.nodes.find((n) => n.id === s.selectedId))
   const updateNode = useEditor((s) => s.updateNode)
+  // Editing is paused while the YAML has errors, so the text being typed is never overwritten.
+  const locked = useEditor((s) => s.issues.length > 0)
 
   return (
     <aside className="panel inspector" aria-label="Propiedades">
@@ -23,11 +25,11 @@ export function Inspector() {
           </div>
           <label className="field">
             <span>Etiqueta</span>
-            <input value={node.label ?? ''} onChange={(e) => updateNode(node.id, { label: e.target.value || undefined })} />
+            <input disabled={locked} value={node.label ?? ''} onChange={(e) => updateNode(node.id, { label: e.target.value || undefined })} />
           </label>
           <label className="field">
             <span>Subtítulo</span>
-            <input value={node.sub ?? ''} onChange={(e) => updateNode(node.id, { sub: e.target.value || undefined })} />
+            <input disabled={locked} value={node.sub ?? ''} onChange={(e) => updateNode(node.id, { sub: e.target.value || undefined })} />
           </label>
           <div className="field-row">
             <Readout label="X" value={node.x ?? 0} />

@@ -11,7 +11,7 @@ Pianta is a browser-based architecture diagram editor, an alternative to Draw.io
 
 ## Commands
 
-Run from the repository root:
+The commands run from the repository root:
 
 ```bash
 npm install

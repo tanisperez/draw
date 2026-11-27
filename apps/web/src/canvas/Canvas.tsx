@@ -14,6 +14,7 @@ export function Canvas() {
   const selectedId = useEditor((s) => s.selectedId)
   const updateNode = useEditor((s) => s.updateNode)
   const select = useEditor((s) => s.select)
+  const locked = useEditor((s) => s.issues.length > 0)
 
   // Local copy so dragging stays smooth; the model is updated when a drag ends.
   const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, selectedId))
@@ -47,6 +48,9 @@ export function Canvas() {
         onNodesChange={onNodesChange}
         onNodeDragStop={onNodeDragStop}
         onSelectionChange={onSelectionChange}
+        // Deleting is not wired to the model yet, so the key stays off to keep canvas and YAML in sync.
+        deleteKeyCode={null}
+        nodesDraggable={!locked}
         snapToGrid
         snapGrid={[8, 8]}
         fitView
