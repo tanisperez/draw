@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react'
+import { useEffect, useState, type DragEvent } from 'react'
 import {
   Background,
   BackgroundVariant,
@@ -21,11 +21,19 @@ import { edgeIndex, toFlowEdges, toFlowNodes, type PiantaEdge as PiantaEdgeType,
 
 const nodeTypes = { component: ComponentNode, container: ContainerNode }
 const edgeTypes = { pianta: PiantaEdge }
+const fitOptions = { padding: 0.15, maxZoom: 1.25 }
 
 export function Canvas() {
   const diagram = useEditor((s) => s.diagram)
   const locked = useEditor((s) => s.issues.length > 0)
-  const { screenToFlowPosition } = useReactFlow()
+  const { screenToFlowPosition, fitView } = useReactFlow()
+  const documentVersion = useEditor((s) => s.documentVersion)
+  useEffect(() => {
+    if (documentVersion === 0) return
+    // Wait a frame so React Flow has measured the new nodes.
+    const frame = requestAnimationFrame(() => void fitView(fitOptions))
+    return () => cancelAnimationFrame(frame)
+  }, [documentVersion, fitView])
 
   // Local copy so dragging stays smooth; the model is updated when a drag ends.
   const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection))
@@ -99,7 +107,7 @@ export function Canvas() {
         snapToGrid
         snapGrid={[8, 8]}
         fitView
-        fitViewOptions={{ padding: 0.15 }}
+        fitViewOptions={fitOptions}
         minZoom={0.2}
         maxZoom={4}
         proOptions={{ hideAttribution: true }}

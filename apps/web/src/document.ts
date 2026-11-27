@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createStore, get as idbGet, set as idbSet } from 'idb-keyval'
+import { sampleDiagram } from '@pianta/core'
 import { NEW_DOCUMENT, useEditor } from './store.ts'
 
 /**
@@ -91,6 +92,12 @@ export function newDocument(): void {
   if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Empezar uno nuevo?')) return
   useEditor.getState().load(NEW_DOCUMENT)
   useDocument.setState({ fileHandle: null, fileName: null, savedSource: null })
+}
+
+export function openSample(): void {
+  if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Abrir el ejemplo?')) return
+  openSource(sampleDiagram, null)
+  useDocument.setState({ savedSource: null })
 }
 
 /** Opens a text source as the current document. */

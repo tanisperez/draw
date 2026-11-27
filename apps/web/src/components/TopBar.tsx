@@ -1,6 +1,6 @@
 import { DropdownMenu } from 'radix-ui'
 import { useEditor } from '../store.ts'
-import { newDocument, openFile, saveFile, useDocument } from '../document.ts'
+import { newDocument, openFile, openSample, saveFile, useDocument } from '../document.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
@@ -69,6 +69,7 @@ function FileMenu() {
         <DropdownMenu.Content className="menu" align="start" sideOffset={6}>
           <MenuItem label="Nuevo diagrama" onSelect={newDocument} />
           <MenuItem label="Abrir…" keys={[MOD, 'O']} onSelect={() => void openFile()} />
+          <MenuItem label="Abrir ejemplo" onSelect={openSample} />
           <DropdownMenu.Separator className="menu-separator" />
           <MenuItem label="Guardar" keys={[MOD, 'S']} onSelect={() => void saveFile()} />
           <MenuItem label="Guardar como…" keys={[SHIFT, MOD, 'S']} onSelect={() => void saveFile(true)} />

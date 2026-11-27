@@ -44,6 +44,8 @@ interface EditorState {
   past: Diagram[]
   future: Diagram[]
   lastEdit: { key: string; at: number } | null
+  /** Increases every time a different document is loaded, so the canvas can refit the view. */
+  documentVersion: number
 
   /** Replaces the source from the code panel and re-parses it. */
   setSource: (source: string) => void
@@ -102,6 +104,7 @@ export const useEditor = create<EditorState>()((set, get) => {
     past: [],
     future: [],
     lastEdit: null,
+    documentVersion: 0,
 
     setSource: (source) => {
       const result = parseDiagram(source)
@@ -125,7 +128,7 @@ export const useEditor = create<EditorState>()((set, get) => {
 
     load: (source) => {
       const result = parseDiagram(source)
-      const reset = { source, past: [], future: [], lastEdit: null, selection: emptySelection }
+      const reset = { source, past: [], future: [], lastEdit: null, selection: emptySelection, documentVersion: get().documentVersion + 1 }
       if (result.ok) set({ ...reset, diagram: result.diagram, issues: [] })
       else set({ ...reset, diagram: emptyDiagram, issues: result.issues })
     },

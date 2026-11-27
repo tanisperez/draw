@@ -1,16 +1,15 @@
 import { useEditor } from '../store.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
+import { YamlEditor } from './YamlEditor.tsx'
 
 /**
  * YAML source of the diagram. Edits here update the canvas and canvas edits
- * rewrite this text. A plain textarea for now; CodeMirror 6 replaces it later.
+ * rewrite this text.
  */
 export function CodePanel() {
-  const source = useEditor((s) => s.source)
   const issues = useEditor((s) => s.issues)
   const diagram = useEditor((s) => s.diagram)
-  const setSource = useEditor((s) => s.setSource)
   const title = diagram.title ?? 'sin-titulo'
 
   return (
@@ -30,13 +29,7 @@ export function CodePanel() {
           </span>
         )}
       </header>
-      <textarea
-        className="codepanel-editor"
-        value={source}
-        onChange={(e) => setSource(e.target.value)}
-        spellCheck={false}
-        aria-label="Código YAML del diagrama"
-      />
+      <YamlEditor />
     </section>
   )
 }
