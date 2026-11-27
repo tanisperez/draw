@@ -101,11 +101,30 @@ export function preloadDriveAuth(): void {
  */
 export async function accessToken(interactive: boolean): Promise<string> {
   if (token && token.expiresAt - Date.now() > MARGIN_MS) return token.value
+  if (!interactive) {
+    // Google's renewal opens a popup, which browsers block outside a click: background
+    // work uses the token while it lasts and otherwise asks to connect again.
+    if (token && token.expiresAt > Date.now()) return token.value
+    throw new Error('La sesión de Google ha caducado.')
+  }
   const c = await tokenClient()
   return new Promise<string>((resolve, reject) => {
     pending = { resolve, reject }
     c.requestAccessToken({ prompt: interactive ? (token ? '' : 'consent') : '' })
   })
+}
+
+/**
+ * Renews the token on the user's next click when it is about to expire, so a
+ * long session never loses Drive. The click lets Google's popup open; with the
+ * consent already given it closes by itself.
+ */
+export function renewOnInteraction(): () => void {
+  const onPointerDown = () => {
+    if (token && token.expiresAt > Date.now() && token.expiresAt - Date.now() <= MARGIN_MS) void accessToken(true).catch(() => undefined)
+  }
+  window.addEventListener('pointerdown', onPointerDown, true)
+  return () => window.removeEventListener('pointerdown', onPointerDown, true)
 }
 
 export function isConnected(): boolean {

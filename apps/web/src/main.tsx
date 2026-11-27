@@ -12,7 +12,7 @@ import './styles/app.css'
 import { Root } from './Root.tsx'
 import { handleLaunchFiles, restoreDraft, startAutosave } from './document.ts'
 import { startDriveAutosave } from './drive/sync.ts'
-import { driveAvailable, preloadDriveAuth } from './drive/auth.ts'
+import { driveAvailable, preloadDriveAuth, renewOnInteraction } from './drive/auth.ts'
 import { categoryCss, decodeShareFragment } from '@draw/core'
 import { useEditor } from './store.ts'
 import { useUi } from './ui.ts'
@@ -37,6 +37,7 @@ if (shared !== undefined) {
   if (driveAvailable()) {
     startDriveAutosave()
     preloadDriveAuth()
+    renewOnInteraction()
   }
   handleLaunchFiles()
 }

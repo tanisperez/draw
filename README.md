@@ -85,7 +85,7 @@ Drive support runs entirely in the browser with Google Identity Services and the
 3. For the Picker, create an API key restricted to the Picker API and the same origins, and note the project number.
 4. Add them as repository variables `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY` and `GOOGLE_APP_ID` (Settings, Secrets and variables, Actions, Variables). For local development, copy `apps/web/.env.example` to `apps/web/.env.local`.
 
-Access tokens last one hour and a static site gets no refresh token, so the editor renews them silently while it is open. Every change is saved to the local draft first and uploaded a few seconds later; offline, uploads wait for the connection. If Drive has a newer version than the one being edited, the editor asks whether to keep this copy, use Drive's or save this one as a copy.
+Access tokens last one hour and a static site gets no refresh token. Google's renewal needs a popup, which browsers only allow during a click, so the editor renews the token on the first click in its last five minutes (the popup closes by itself). After a reload, or if the token expires without a click, the save badge asks to connect again. Every change is saved to the local draft first and uploaded a few seconds later; offline, uploads wait for the connection. If Drive has a newer version than the one being edited, the editor asks whether to keep this copy, use Drive's or save this one as a copy.
 
 ## Command line and MCP server
 
