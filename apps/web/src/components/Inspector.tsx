@@ -1,11 +1,43 @@
 import { useEditor } from '../store.ts'
-import { componentInfo } from '../canvas/catalog.ts'
+import { componentInfo, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
+
+const kinds: { value: EdgeKind; label: string }[] = [
+  { value: 'sync', label: 'Síncrona' },
+  { value: 'data', label: 'Datos' },
+  { value: 'event', label: 'Evento' },
+  { value: 'security', label: 'Seguridad' },
+  { value: 'observability', label: 'Observabilidad' },
+  { value: 'network', label: 'Red' },
+  { value: 'neutral', label: 'Neutra' },
+]
+const strokes = [
+  { value: 'solid', label: 'Continuo' },
+  { value: 'dashed', label: 'Rayas' },
+  { value: 'dotted', label: 'Puntos' },
+  { value: 'thick', label: 'Grueso' },
+  { value: 'thin', label: 'Fino' },
+] as const
+const animations = [
+  { value: 'none', label: 'Ninguna' },
+  { value: 'flow', label: 'Flujo' },
+  { value: 'packets', label: 'Paquetes' },
+  { value: 'pulse', label: 'Pulso' },
+] as const
+const routes = [
+  { value: 'straight', label: 'Recta' },
+  { value: 'orthogonal', label: 'Ortogonal' },
+  { value: 'curve', label: 'Curva' },
+] as const
 
 export function Inspector() {
-  const node = useEditor((s) => s.diagram.nodes.find((n) => n.id === s.selectedId))
-  const updateNode = useEditor((s) => s.updateNode)
+  const selection = useEditor((s) => s.selection)
+  const diagram = useEditor((s) => s.diagram)
   // Editing is paused while the YAML has errors, so the text being typed is never overwritten.
   const locked = useEditor((s) => s.issues.length > 0)
+  const count = selection.nodes.length + selection.edges.length
+  const node = selection.nodes.length === 1 && count === 1 ? diagram.nodes.find((n) => n.id === selection.nodes[0]) : undefined
+  const edgeIndex = selection.edges.length === 1 && count === 1 ? selection.edges[0] : undefined
+  const edge = edgeIndex === undefined ? undefined : diagram.edges[edgeIndex]
 
   return (
     <aside className="panel inspector" aria-label="Propiedades">
@@ -13,52 +45,134 @@ export function Inspector() {
         <span className="tab is-active" role="tab" aria-selected="true">
           Propiedades
         </span>
-        <span className="tab" role="tab" aria-selected="false">
-          Capas
-        </span>
       </div>
-      {node ? (
-        <div className="inspector-body">
-          <div className="inspector-head">
-            <strong>{node.label ?? node.id}</strong>
-            <code>{node.type}</code>
+      <fieldset className="inspector-fields" disabled={locked}>
+        {node && <NodeFields node={node} />}
+        {edge && edgeIndex !== undefined && <EdgeFields edge={edge} index={edgeIndex} />}
+        {count === 0 && <p className="empty">Selecciona un elemento del lienzo para ver sus propiedades.</p>}
+        {count > 1 && (
+          <div className="inspector-body">
+            <p className="field-note">{count} elementos seleccionados.</p>
+            <button type="button" className="button secondary" onClick={() => useEditor.getState().deleteSelection()}>
+              Eliminar selección
+            </button>
           </div>
-          <label className="field">
-            <span>Etiqueta</span>
-            <input disabled={locked} value={node.label ?? ''} onChange={(e) => updateNode(node.id, { label: e.target.value || undefined })} />
-          </label>
-          <label className="field">
-            <span>Subtítulo</span>
-            <input disabled={locked} value={node.sub ?? ''} onChange={(e) => updateNode(node.id, { sub: e.target.value || undefined })} />
-          </label>
-          <div className="field-row">
-            <Readout label="X" value={node.x ?? 0} />
-            <Readout label="Y" value={node.y ?? 0} />
-          </div>
-          <div className="field-row">
-            <Readout label="Ancho" value={node.w ?? (componentInfo(node.type).container ? 480 : 192)} />
-            <Readout label="Alto" value={node.h ?? (componentInfo(node.type).container ? 340 : 64)} />
-          </div>
-          {node.in && (
-            <p className="field-note">
-              Dentro de <code>{node.in}</code>
-            </p>
-          )}
-        </div>
-      ) : (
-        <p className="empty">Selecciona un elemento del lienzo para ver sus propiedades.</p>
-      )}
+        )}
+      </fieldset>
+      {locked && <p className="inspector-locked">Corrige el código para seguir editando.</p>}
     </aside>
   )
 }
 
-function Readout({ label, value }: { label: string; value: number }) {
+function NodeFields({ node }: { node: DiagramNode }) {
+  const update = (patch: Partial<DiagramNode>, key: string) => useEditor.getState().updateNode(node.id, patch, `${node.id}:${key}`)
+  const size = nodeSize(node)
   return (
-    <div className="readout">
+    <div className="inspector-body">
+      <div className="inspector-head">
+        <strong>{node.label ?? node.id}</strong>
+        <code>{node.type}</code>
+      </div>
+      <TextField label="Etiqueta" value={node.label} onChange={(label) => update({ label }, 'label')} />
+      <TextField label="Subtítulo" value={node.sub} onChange={(sub) => update({ sub }, 'sub')} />
+      <h3 className="section-title">Posición y tamaño</h3>
+      <div className="field-row">
+        <NumberField label="X" value={node.x ?? 0} onChange={(x) => update({ x }, 'x')} />
+        <NumberField label="Y" value={node.y ?? 0} onChange={(y) => update({ y }, 'y')} />
+      </div>
+      <div className="field-row">
+        <NumberField label="Ancho" value={size.w} min={16} onChange={(w) => update({ w }, 'w')} />
+        <NumberField label="Alto" value={size.h} min={16} onChange={(h) => update({ h }, 'h')} />
+      </div>
+      {node.in && (
+        <p className="field-note">
+          Dentro de <code>{node.in}</code>
+        </p>
+      )}
+      <TextField label="Capa" value={node.layer} onChange={(layer) => update({ layer }, 'layer')} />
+      <TextField label="Enlace" value={node.link} placeholder="https://" onChange={(link) => update({ link }, 'link')} />
+      <p className="field-note">{componentInfo(node.type).category}</p>
+    </div>
+  )
+}
+
+function EdgeFields({ edge, index }: { edge: DiagramEdge; index: number }) {
+  const diagram = useEditor((s) => s.diagram)
+  const update = (patch: Partial<DiagramEdge>, key: string) => useEditor.getState().updateEdge(index, patch, `edge:${index}:${key}`)
+  const name = (id: string) => diagram.nodes.find((n) => n.id === id)?.label ?? id
+  return (
+    <div className="inspector-body">
+      <div className="inspector-head">
+        <strong>Conexión</strong>
+        <code>
+          {name(edge.from)} {edge.both ? '↔' : '→'} {name(edge.to)}
+        </code>
+      </div>
+      <label className="field">
+        <span>Significado</span>
+        <span className={`select-with-dot kind-${edge.kind ?? 'neutral'}`}>
+          <select value={edge.kind ?? 'neutral'} onChange={(e) => update({ kind: e.target.value as EdgeKind }, 'kind')}>
+            {kinds.map((k) => (
+              <option key={k.value} value={k.value}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+        </span>
+      </label>
+      <Segmented label="Trazo" options={strokes} value={edge.style ?? 'solid'} onChange={(style) => update({ style: style === 'solid' ? undefined : style }, 'style')} />
+      <Segmented label="Animación" options={animations} value={edge.anim ?? 'none'} onChange={(anim) => update({ anim: anim === 'none' ? undefined : anim }, 'anim')} />
+      <Segmented label="Ruta" options={routes} value={edge.route ?? 'orthogonal'} onChange={(route) => update({ route: route === 'orthogonal' ? undefined : route }, 'route')} />
+      <label className="check">
+        <input type="checkbox" checked={edge.both ?? false} onChange={(e) => update({ both: e.target.checked || undefined }, 'both')} />
+        <span>Doble sentido</span>
+      </label>
+      <TextField label="Etiqueta" value={edge.label} onChange={(label) => update({ label }, 'label')} />
+    </div>
+  )
+}
+
+function TextField({ label, value, placeholder, onChange }: { label: string; value: string | undefined; placeholder?: string; onChange: (value: string | undefined) => void }) {
+  return (
+    <label className="field">
       <span>{label}</span>
-      <output>
-        {value} <small>px</small>
-      </output>
+      <input value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value === '' ? undefined : e.target.value)} />
+    </label>
+  )
+}
+
+function NumberField({ label, value, min, onChange }: { label: string; value: number; min?: number; onChange: (value: number) => void }) {
+  return (
+    <label className="field number">
+      <span>{label}</span>
+      <span className="number-input">
+        <input
+          type="number"
+          step={8}
+          min={min}
+          value={value}
+          onChange={(e) => {
+            const n = e.target.valueAsNumber
+            if (Number.isFinite(n) && (min === undefined || n >= min)) onChange(n)
+          }}
+        />
+        <small>px</small>
+      </span>
+    </label>
+  )
+}
+
+function Segmented<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
+  return (
+    <div className="field" role="group" aria-label={label}>
+      <span>{label}</span>
+      <span className="segmented wide">
+        {options.map((option) => (
+          <button key={option.value} type="button" className={option.value === value ? 'is-active' : undefined} aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+            {option.label}
+          </button>
+        ))}
+      </span>
     </div>
   )
 }

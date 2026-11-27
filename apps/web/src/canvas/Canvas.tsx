@@ -1,44 +1,70 @@
-import { useState } from 'react'
-import { Background, BackgroundVariant, ReactFlow, type OnNodeDrag, type OnNodesChange, type OnSelectionChangeFunc } from '@xyflow/react'
+import { useState, type DragEvent } from 'react'
+import {
+  Background,
+  BackgroundVariant,
+  ConnectionLineType,
+  ReactFlow,
+  useReactFlow,
+  type OnConnect,
+  type OnEdgesChange,
+  type OnNodeDrag,
+  type OnNodesChange,
+  type OnSelectionChangeFunc,
+} from '@xyflow/react'
 import { useEditor } from '../store.ts'
+import { COMPONENT_MIME } from './dnd.ts'
 import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
 import { EdgeMarkers, PiantaEdge } from './PiantaEdge.tsx'
-import { toFlowEdges, toFlowNodes, type PiantaEdge as PiantaEdgeType, type PiantaNode } from './toFlow.ts'
+import { edgeIndex, toFlowEdges, toFlowNodes, type PiantaEdge as PiantaEdgeType, type PiantaNode } from './toFlow.ts'
 
 const nodeTypes = { component: ComponentNode, container: ContainerNode }
 const edgeTypes = { pianta: PiantaEdge }
 
 export function Canvas() {
   const diagram = useEditor((s) => s.diagram)
-  const selectedId = useEditor((s) => s.selectedId)
-  const updateNode = useEditor((s) => s.updateNode)
-  const select = useEditor((s) => s.select)
   const locked = useEditor((s) => s.issues.length > 0)
+  const { screenToFlowPosition } = useReactFlow()
 
   // Local copy so dragging stays smooth; the model is updated when a drag ends.
-  const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, selectedId))
-  const [edges, setEdges] = useState<PiantaEdgeType[]>(() => toFlowEdges(diagram))
-  // Resync when the model changes (code panel or inspector), adjusting state during render.
+  const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection))
+  const [edges, setEdges] = useState<PiantaEdgeType[]>(() => toFlowEdges(diagram, useEditor.getState().selection))
+  // Resync when the model changes (code panel, inspector, undo), adjusting state during render.
   const [syncedDiagram, setSyncedDiagram] = useState(diagram)
   if (syncedDiagram !== diagram) {
+    const selection = useEditor.getState().selection
     setSyncedDiagram(diagram)
-    setNodes(toFlowNodes(diagram, selectedId))
-    setEdges(toFlowEdges(diagram))
+    setNodes(toFlowNodes(diagram, selection))
+    setEdges(toFlowEdges(diagram, selection))
   }
 
   const onNodesChange: OnNodesChange<PiantaNode> = (changes) => setNodes((current) => changes.applyTo(current))
+  const onEdgesChange: OnEdgesChange<PiantaEdgeType> = (changes) => setEdges((current) => changes.applyTo(current))
+
   const onNodeDragStop: OnNodeDrag<PiantaNode> = (_event, _node, dragged) => {
-    for (const node of dragged) {
-      updateNode(node.id, { x: Math.round(node.position.x), y: Math.round(node.position.y) })
-    }
+    useEditor.getState().moveNodes(dragged.map((n) => ({ id: n.id, x: n.position.x, y: n.position.y })))
   }
-  const onSelectionChange: OnSelectionChangeFunc<PiantaNode, PiantaEdgeType> = ({ nodes: selected }) => {
-    select(selected[0]?.id ?? null)
+  const onSelectionChange: OnSelectionChangeFunc<PiantaNode, PiantaEdgeType> = ({ nodes: n, edges: e }) => {
+    useEditor.getState().select({ nodes: n.map((x) => x.id), edges: e.map((x) => edgeIndex(x.id)) })
+  }
+  const onConnect: OnConnect = ({ source, target }) => useEditor.getState().connect(source, target)
+
+  const onDragOver = (event: DragEvent) => {
+    if (!event.dataTransfer.types.includes(COMPONENT_MIME)) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'copy'
+  }
+  const onDrop = (event: DragEvent) => {
+    const type = event.dataTransfer.getData(COMPONENT_MIME)
+    if (!type) return
+    event.preventDefault()
+    const at = screenToFlowPosition({ x: event.clientX, y: event.clientY })
+    // The pointer holds the component by its center.
+    useEditor.getState().addComponent(type, { x: at.x - 96, y: at.y - 32 })
   }
 
   return (
-    <>
+    <div className="canvas-host" onDragOver={onDragOver} onDrop={onDrop}>
       <EdgeMarkers />
       <ReactFlow<PiantaNode, PiantaEdgeType>
         nodes={nodes}
@@ -46,11 +72,15 @@ export function Canvas() {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
         onNodeDragStop={onNodeDragStop}
         onSelectionChange={onSelectionChange}
-        // Deleting is not wired to the model yet, so the key stays off to keep canvas and YAML in sync.
+        onConnect={onConnect}
+        connectionLineType={ConnectionLineType.SmoothStep}
+        // Deleting goes through the editor shortcuts so the model stays the source of truth.
         deleteKeyCode={null}
         nodesDraggable={!locked}
+        nodesConnectable={!locked}
         snapToGrid
         snapGrid={[8, 8]}
         fitView
@@ -61,6 +91,6 @@ export function Canvas() {
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1.6} color="var(--grid-dot)" />
       </ReactFlow>
-    </>
+    </div>
   )
 }

@@ -24,3 +24,10 @@ const byId = new Map(catalog.map((c) => [c.id, c]))
 export function componentInfo(type: string): ComponentInfo {
   return byId.get(type) ?? { id: type, name: type, category: 'Otros', icon: 'M5 5h14v14H5z' }
 }
+
+export const NODE_SIZE = { w: 192, h: 64 }
+export const CONTAINER_SIZE = { w: 480, h: 340 }
+
+export function isContainer(type: string): boolean {
+  return componentInfo(type).container === true
+}

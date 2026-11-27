@@ -1,3 +1,6 @@
 export * from './schema.ts'
 export * from './yaml.ts'
 export { sampleDiagram } from './sample.ts'
+export * from './ops.ts'
+export * from './catalog.ts'
+export * from './geometry.ts'

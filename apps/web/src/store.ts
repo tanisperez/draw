@@ -1,12 +1,38 @@
 import { create } from 'zustand'
 import {
+  addEdge,
+  addNode,
+  componentInfo,
+  containerAt,
+  absoluteBox,
+  CONTAINER_SIZE,
+  isContainer,
   parseDiagram,
+  removeEdges,
+  removeNodes,
+  reparent,
   sampleDiagram,
   serializeDiagram,
+  uniqueId,
+  updateEdge,
+  updateNode,
+  withDescendants,
   type Diagram,
+  type DiagramEdge,
   type DiagramIssue,
   type DiagramNode,
+  type Point,
 } from '@pianta/core'
+
+export interface Selection {
+  nodes: string[]
+  /** Indexes into `diagram.edges`. */
+  edges: number[]
+}
+
+const HISTORY_LIMIT = 200
+/** Edits with the same key closer than this are merged into one undo step (typing). */
+const COALESCE_MS = 800
 
 interface EditorState {
   /** YAML text shown in the code panel. */
@@ -14,35 +40,200 @@ interface EditorState {
   /** Last valid diagram. It stays on screen while the source has errors. */
   diagram: Diagram
   issues: DiagramIssue[]
-  selectedId: string | null
+  selection: Selection
+  past: Diagram[]
+  future: Diagram[]
+  lastEdit: { key: string; at: number } | null
+
   /** Replaces the source from the code panel and re-parses it. */
   setSource: (source: string) => void
-  /** Applies a change made on the canvas or the inspector and rewrites the source. */
-  updateNode: (id: string, patch: Partial<DiagramNode>) => void
-  select: (id: string | null) => void
+  /** Loads a whole new document, clearing history. */
+  load: (source: string) => boolean
+  undo: () => void
+  redo: () => void
+  select: (selection: Selection) => void
+
+  updateNode: (id: string, patch: Partial<DiagramNode>, coalesceKey?: string) => void
+  updateEdge: (index: number, patch: Partial<DiagramEdge>, coalesceKey?: string) => void
+  /** Adds a library component with its top left corner at `at` (diagram coordinates). */
+  addComponent: (type: string, at: Point) => void
+  connect: (from: string, to: string) => void
+  /** Applies a drag: new positions, then nests each moved node in the container under its center. */
+  moveNodes: (moves: { id: string; x: number; y: number }[]) => void
+  deleteSelection: () => void
+  remove: (nodeIds: string[], edgeIndexes: number[]) => void
 }
 
 const initial = parseDiagram(sampleDiagram)
 if (!initial.ok) throw new Error('The sample diagram must be valid')
 
-export const useEditor = create<EditorState>()((set, get) => ({
-  source: sampleDiagram,
-  diagram: initial.diagram,
-  issues: [],
-  selectedId: null,
-  setSource: (source) => {
-    const result = parseDiagram(source)
-    set(result.ok ? { source, diagram: result.diagram, issues: [] } : { source, issues: result.issues })
-  },
-  updateNode: (id, patch) => {
-    const { diagram, issues } = get()
-    // While the source has errors, rewriting it from the last valid diagram would lose the user's text.
-    if (issues.length > 0) return
-    const next: Diagram = {
-      ...diagram,
-      nodes: diagram.nodes.map((node) => (node.id === id ? { ...node, ...patch } : node)),
-    }
-    set({ diagram: next, source: serializeDiagram(next), issues: [] })
-  },
-  select: (selectedId) => set({ selectedId }),
-}))
+const emptySelection: Selection = { nodes: [], edges: [] }
+
+export const useEditor = create<EditorState>()((set, get) => {
+  /**
+   * Records `next` as the new diagram. Ignored while the source has errors:
+   * rewriting the text from the last valid diagram would lose what is being typed.
+   */
+  function commit(next: Diagram, options: { coalesceKey?: string; selection?: Selection } = {}) {
+    const state = get()
+    if (state.issues.length > 0 || next === state.diagram) return
+    const now = Date.now()
+    const merge = options.coalesceKey !== undefined && state.lastEdit?.key === options.coalesceKey && now - state.lastEdit.at < COALESCE_MS
+    set({
+      diagram: next,
+      source: serializeDiagram(next),
+      past: merge ? state.past : [...state.past, state.diagram].slice(-HISTORY_LIMIT),
+      future: [],
+      lastEdit: options.coalesceKey !== undefined ? { key: options.coalesceKey, at: now } : null,
+      selection: options.selection ?? clampSelection(state.selection, next),
+    })
+  }
+
+  return {
+    source: sampleDiagram,
+    diagram: initial.diagram,
+    issues: [],
+    selection: emptySelection,
+    past: [],
+    future: [],
+    lastEdit: null,
+
+    setSource: (source) => {
+      const result = parseDiagram(source)
+      const state = get()
+      if (!result.ok) {
+        set({ source, issues: result.issues })
+        return
+      }
+      const now = Date.now()
+      const merge = state.lastEdit?.key === 'source' && now - state.lastEdit.at < COALESCE_MS
+      set({
+        source,
+        diagram: result.diagram,
+        issues: [],
+        past: merge ? state.past : [...state.past, state.diagram].slice(-HISTORY_LIMIT),
+        future: [],
+        lastEdit: { key: 'source', at: now },
+        selection: clampSelection(state.selection, result.diagram),
+      })
+    },
+
+    load: (source) => {
+      const result = parseDiagram(source)
+      if (!result.ok) return false
+      set({ source, diagram: result.diagram, issues: [], past: [], future: [], lastEdit: null, selection: emptySelection })
+      return true
+    },
+
+    undo: () => {
+      const { past, future, diagram, selection } = get()
+      const previous = past.at(-1)
+      if (!previous) return
+      set({
+        diagram: previous,
+        source: serializeDiagram(previous),
+        issues: [],
+        past: past.slice(0, -1),
+        future: [diagram, ...future],
+        lastEdit: null,
+        selection: clampSelection(selection, previous),
+      })
+    },
+
+    redo: () => {
+      const { past, future, diagram, selection } = get()
+      const next = future[0]
+      if (!next) return
+      set({
+        diagram: next,
+        source: serializeDiagram(next),
+        issues: [],
+        past: [...past, diagram],
+        future: future.slice(1),
+        lastEdit: null,
+        selection: clampSelection(selection, next),
+      })
+    },
+
+    select: (selection) => {
+      const current = get().selection
+      if (sameSelection(current, selection)) return
+      set({ selection })
+    },
+
+    updateNode: (id, patch, coalesceKey) => commit(updateNode(get().diagram, id, patch), { coalesceKey }),
+    updateEdge: (index, patch, coalesceKey) => commit(updateEdge(get().diagram, index, patch), { coalesceKey }),
+
+    addComponent: (type, at) => {
+      const { diagram } = get()
+      const info = componentInfo(type)
+      const id = uniqueId(diagram, info.name)
+      const size = isContainer(type) ? { ...CONTAINER_SIZE } : {}
+      const parent = containerAt(diagram, { x: at.x + 8, y: at.y + 8 })
+      const origin = parent ? absoluteBox(diagram, parent)! : { x: 0, y: 0 }
+      const node: DiagramNode = {
+        id,
+        type,
+        label: info.name,
+        ...(parent ? { in: parent } : {}),
+        x: snap(at.x - origin.x),
+        y: snap(at.y - origin.y),
+        ...size,
+      }
+      commit(addNode(diagram, node), { selection: { nodes: [id], edges: [] } })
+    },
+
+    connect: (from, to) => {
+      const { diagram } = get()
+      if (from === to) return
+      const exists = diagram.edges.some((e) => e.from === from && e.to === to)
+      if (exists) return
+      const next = addEdge(diagram, { from, to, kind: 'sync' })
+      commit(next, { selection: { nodes: [], edges: [next.edges.length - 1] } })
+    },
+
+    moveNodes: (moves) => {
+      let next = get().diagram
+      for (const move of moves) next = updateNode(next, move.id, { x: snap(move.x), y: snap(move.y) })
+      const moved = withDescendants(next, moves.map((m) => m.id))
+      for (const move of moves) {
+        const node = next.nodes.find((n) => n.id === move.id)
+        // Only the outermost dragged nodes are re-nested; children travel with their container.
+        if (!node || (node.in !== undefined && moves.some((m) => m.id === node.in))) continue
+        const box = absoluteBox(next, move.id)!
+        const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 }
+        next = reparent(next, move.id, containerAt(next, center, moved))
+      }
+      commit(next)
+    },
+
+    deleteSelection: () => {
+      const { selection } = get()
+      get().remove(selection.nodes, selection.edges)
+    },
+
+    remove: (nodeIds, edgeIndexes) => {
+      if (nodeIds.length === 0 && edgeIndexes.length === 0) return
+      // Edge indexes refer to the current list, so edges are removed before nodes.
+      const next = removeNodes(removeEdges(get().diagram, edgeIndexes), nodeIds)
+      commit(next, { selection: emptySelection })
+    },
+  }
+})
+
+function snap(value: number): number {
+  return Math.round(value / 8) * 8
+}
+
+function sameSelection(a: Selection, b: Selection): boolean {
+  return a.nodes.join('\0') === b.nodes.join('\0') && a.edges.join(',') === b.edges.join(',')
+}
+
+function clampSelection(selection: Selection, diagram: Diagram): Selection {
+  const ids = new Set(diagram.nodes.map((n) => n.id))
+  return {
+    nodes: selection.nodes.filter((id) => ids.has(id)),
+    edges: selection.edges.filter((i) => i < diagram.edges.length),
+  }
+}
+

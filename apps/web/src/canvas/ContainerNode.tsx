@@ -1,5 +1,5 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react'
-import { componentInfo } from './catalog.ts'
+import { componentInfo } from '@pianta/core'
 import type { PiantaNode } from './toFlow.ts'
 
 /** A container such as a namespace: dashed frame with its label in the top left corner. */

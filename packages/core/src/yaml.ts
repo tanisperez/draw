@@ -44,7 +44,23 @@ export function parseDiagram(source: string): ParseResult {
   }
 }
 
-/** Serializes a diagram to YAML. */
+const NODE_KEYS = ['id', 'type', 'label', 'sub', 'in', 'layer', 'link', 'x', 'y', 'w', 'h'] as const
+const EDGE_KEYS = ['from', 'to', 'kind', 'both', 'style', 'anim', 'route', 'label'] as const
+
+/** Copies the given keys in a fixed order, so edits never reshuffle the YAML. */
+function ordered<T extends object>(value: T, keys: readonly (keyof T)[]): T {
+  const out: Partial<T> = {}
+  for (const key of keys) if (value[key] !== undefined) out[key] = value[key]
+  return out as T
+}
+
+/** Serializes a diagram to YAML with a stable key order. */
 export function serializeDiagram(diagram: Diagram): string {
-  return stringify(diagram, { lineWidth: 0 })
+  const clean: Diagram = {
+    pianta: diagram.pianta,
+    ...(diagram.title !== undefined ? { title: diagram.title } : {}),
+    nodes: diagram.nodes.map((n) => ordered(n, NODE_KEYS)),
+    edges: diagram.edges.map((e) => ordered(e, EDGE_KEYS)),
+  }
+  return stringify(clean, { lineWidth: 0 })
 }

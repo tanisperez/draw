@@ -766,6 +766,121 @@ kbd {
   white-space: nowrap;
 }
 
+/* Inspector controls */
+.inspector-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.inspector-fields:disabled {
+  opacity: 0.55;
+}
+.inspector-locked {
+  margin: 0 14px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--warning-subtle);
+  color: var(--warning);
+  font-size: 12px;
+}
+.section-title {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.number-input {
+  position: relative;
+  display: flex;
+}
+.field .number-input input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 28px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  -moz-appearance: textfield;
+}
+.number-input input::-webkit-inner-spin-button,
+.number-input input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.number-input small {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--fg-subtle);
+  pointer-events: none;
+}
+.select-with-dot {
+  position: relative;
+  display: flex;
+}
+.select-with-dot::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--edge);
+  pointer-events: none;
+}
+.select-with-dot select {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--input-padding-x) 0 26px;
+  background: var(--raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+  color: var(--fg);
+}
+.segmented.wide {
+  display: flex;
+}
+.segmented.wide button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.segmented.wide button:hover:not(.is-active):not(:disabled) {
+  color: var(--fg);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.inspector-body .button {
+  align-self: flex-start;
+}
+
+.canvas-host {
+  position: absolute;
+  inset: 0;
+}
+.react-flow__connectionline path,
+.react-flow__connection-path {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
 /* Responsive layout. Kept last so it overrides the base rules above. */
 @media (max-width: 1180px) {
   .editor {

@@ -4,6 +4,8 @@ import { icons } from './icons.ts'
 
 export function TopBar() {
   const title = useEditor((s) => s.diagram.title ?? 'sin-titulo')
+  const canUndo = useEditor((s) => s.past.length > 0)
+  const canRedo = useEditor((s) => s.future.length > 0)
   return (
     <header className="topbar">
       <div className="topbar-doc">
@@ -22,10 +24,10 @@ export function TopBar() {
         </span>
       </div>
       <div className="topbar-history">
-        <button type="button" className="icon-button" aria-label="Deshacer" disabled>
+        <button type="button" className="icon-button" aria-label="Deshacer" title="Deshacer (Ctrl+Z)" disabled={!canUndo} onClick={() => useEditor.getState().undo()}>
           <Icon d={icons.undo} />
         </button>
-        <button type="button" className="icon-button" aria-label="Rehacer" disabled>
+        <button type="button" className="icon-button" aria-label="Rehacer" title="Rehacer (Ctrl+Mayús+Z)" disabled={!canRedo} onClick={() => useEditor.getState().redo()}>
           <Icon d={icons.redo} />
         </button>
       </div>
