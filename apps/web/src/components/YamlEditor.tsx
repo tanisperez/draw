@@ -7,6 +7,7 @@ import { yaml } from '@codemirror/lang-yaml'
 import { linter, lintGutter, type Diagnostic } from '@codemirror/lint'
 import { tags } from '@lezer/highlight'
 import { useEditor } from '../store.ts'
+import { issueMessage } from '../issues.ts'
 
 /** Marks transactions that mirror the store, so they are not sent back to it. */
 const externalSync = Annotation.define<boolean>()
@@ -44,7 +45,7 @@ const issuesLinter = linter(
     if (view.state.doc.toString() !== source) return []
     return issues.map((issue): Diagnostic => {
       const line = view.state.doc.line(Math.min(Math.max(issue.line ?? 1, 1), view.state.doc.lines))
-      return { from: line.from, to: line.to, severity: 'error', message: issue.message }
+      return { from: line.from, to: line.to, severity: 'error', message: issueMessage(issue) }
     })
   },
   { delay: 150 },

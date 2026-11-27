@@ -27,7 +27,7 @@ describe('parseDiagram', () => {
     const result = parseDiagram(source)
     expect(result.ok).toBe(false)
     if (result.ok) return
-    expect(result.issues).toEqual([{ message: 'unknown node "missing"', path: ['edges', 0, 'to'], line: 7 }])
+    expect(result.issues).toEqual([{ message: 'unknown node "missing"', code: 'schema', path: ['edges', 0, 'to'], line: 7 }])
   })
 
   it('points a missing key at the item that lacks it', () => {

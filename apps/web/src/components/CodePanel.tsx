@@ -1,4 +1,5 @@
 import { useEditor } from '../store.ts'
+import { issueMessage } from '../issues.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 import { YamlEditor } from './YamlEditor.tsx'
@@ -25,7 +26,7 @@ export function CodePanel() {
         ) : (
           <span className="status error" role="status">
             {issues[0].line ? `Línea ${issues[0].line}: ` : ''}
-            {issues[0].message}
+            {issueMessage(issues[0])}
           </span>
         )}
       </header>

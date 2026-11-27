@@ -3,6 +3,8 @@ import { DiagramSchema, type Diagram } from './schema.ts'
 
 export interface DiagramIssue {
   message: string
+  /** The YAML parser's error code (BAD_INDENT, MISSING_CHAR...) or "schema" for a validation error. */
+  code?: string
   /** 1-based line in the source, when it can be located. */
   line?: number
   path: (string | number)[]
@@ -30,7 +32,7 @@ export function parseDiagram(source: string): ParseResult {
   if (doc.errors.length > 0) {
     return {
       ok: false,
-      issues: doc.errors.map((e) => ({ message: e.message, line: lineOf(e.pos[0]), path: [] })),
+      issues: doc.errors.map((e) => ({ message: e.message, code: e.code, line: lineOf(e.pos[0]), path: [] })),
     }
   }
 
@@ -50,7 +52,7 @@ export function parseDiagram(source: string): ParseResult {
     ok: false,
     issues: result.error.issues.map((issue) => {
       const path = issue.path.filter((p): p is string | number => typeof p !== 'symbol')
-      return { message: issue.message, path, line: lineOf(rangeStart(path)) }
+      return { message: issue.message, code: 'schema', path, line: lineOf(rangeStart(path)) }
     }),
   }
 }
