@@ -34,7 +34,7 @@ export function createServer(): McpServer {
       inputSchema: {
         ...input,
         format: z.enum(['png', 'svg']).default('png'),
-        theme: z.enum(['light', 'dark']).default('light'),
+        theme: z.enum(['light', 'dark', 'blueprint', 'print']).default('light'),
       },
     },
     async (args) => {

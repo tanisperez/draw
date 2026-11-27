@@ -120,3 +120,50 @@ export function categoryCss(): string {
     }).join('')
   return `:root{${vars(lightCategory)}}@media (prefers-color-scheme: dark){:root{${vars(darkCategory)}}}`
 }
+
+const uniformCategories = (paint: CategoryPaint) =>
+  Object.fromEntries(CATEGORIES.map((c) => [c.id, paint])) as Record<CategoryId, CategoryPaint>
+
+/** "Plano": a blueprint look for technical documents, white lines on deep blue. */
+export const blueprintPaint: Paint = {
+  bg: '#16406f',
+  surface: '#1b4a7e',
+  raised: '#1a4678',
+  border: '#5f8cc4',
+  borderStrong: '#9dbbe2',
+  borderHover: '#9dbbe2',
+  fg: '#ffffff',
+  fgMuted: '#cfe0f5',
+  fgSubtle: '#9dbbe2',
+  accent: '#ffffff',
+  accentSubtle: '#24568f',
+  gridDot: '#24568f',
+  edge: { sync: '#ffffff', data: '#b9f0d1', event: '#ffe19c', security: '#ffc0c0', observability: '#b3edf1', network: '#cfe5ff', neutral: '#d6e2f0' },
+  category: uniformCategories({ stroke: '#ffffff', tile: '#24568f', border: '#9dbbe2' }),
+}
+
+/** "Impresión": black and white, no color, for paper. Meanings stay apart by stroke style only. */
+export const printPaint: Paint = {
+  bg: '#ffffff',
+  surface: '#f2f2f2',
+  raised: '#ffffff',
+  border: '#c4c4c4',
+  borderStrong: '#8a8a8a',
+  borderHover: '#8a8a8a',
+  fg: '#000000',
+  fgMuted: '#3d3d3d',
+  fgSubtle: '#6b6b6b',
+  accent: '#000000',
+  accentSubtle: '#eeeeee',
+  gridDot: '#dddddd',
+  edge: { sync: '#000000', data: '#000000', event: '#000000', security: '#000000', observability: '#000000', network: '#000000', neutral: '#5c5c5c' },
+  category: uniformCategories({ stroke: '#000000', tile: '#efefef', border: '#5c5c5c' }),
+}
+
+export const THEMES = {
+  light: { label: 'Claro', paint: lightPaint },
+  dark: { label: 'Oscuro', paint: darkPaint },
+  blueprint: { label: 'Plano', paint: blueprintPaint },
+  print: { label: 'Impresión', paint: printPaint },
+} as const
+export type ThemeId = keyof typeof THEMES

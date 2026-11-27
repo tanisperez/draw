@@ -1,10 +1,10 @@
-import { darkPaint, extractEmbeddedSource, lightPaint, renderSvg, type Diagram } from '@pianta/core'
+import { THEMES, extractEmbeddedSource, renderSvg, type Diagram, type ThemeId } from '@pianta/core'
 import geist400 from '@fontsource/geist/files/geist-latin-400-normal.woff2?url'
 import geist600 from '@fontsource/geist/files/geist-latin-600-normal.woff2?url'
 import geistMono400 from '@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url'
 
 export interface ExportOptions {
-  theme: 'light' | 'dark'
+  theme: ThemeId
   transparent: boolean
   embed: boolean
   animations: boolean
@@ -15,7 +15,7 @@ export interface ExportOptions {
 
 export function exportSvg(diagram: Diagram, source: string, options: ExportOptions): string {
   return renderSvg(diagram, {
-    paint: options.theme === 'dark' ? darkPaint : lightPaint,
+    paint: THEMES[options.theme].paint,
     background: !options.transparent,
     animations: options.animations,
     embedSource: options.embed ? source : undefined,

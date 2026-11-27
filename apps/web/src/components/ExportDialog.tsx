@@ -3,7 +3,7 @@ import { Dialog } from 'radix-ui'
 import { useEditor } from '../store.ts'
 import { download } from '../document.ts'
 import { exportSvg, svgToPng } from '../export.ts'
-import { exportDrawio, exportMermaid } from '@pianta/core'
+import { THEMES, exportDrawio, exportMermaid, type ThemeId } from '@pianta/core'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
@@ -35,7 +35,7 @@ function ExportBody({ onDone }: { onDone: () => void }) {
   const [scale, setScale] = useState(2)
   const [onlySelection, setOnlySelection] = useState(false)
   const [withLegend, setWithLegend] = useState(diagram.legend !== undefined)
-  const [options, setOptions] = useState<{ theme: 'light' | 'dark'; transparent: boolean; embed: boolean; animations: boolean }>(() => ({
+  const [options, setOptions] = useState<{ theme: ThemeId; transparent: boolean; embed: boolean; animations: boolean }>(() => ({
     theme: prefersDark() ? 'dark' : 'light',
     transparent: false,
     embed: true,
@@ -119,7 +119,7 @@ function ExportBody({ onDone }: { onDone: () => void }) {
             </p>
           )}
           {format === 'png' && <Choice label="Escala" value={String(scale)} options={[['1', '1×'], ['2', '2×'], ['4', '4×']]} onChange={(v) => setScale(Number(v))} />}
-          {!isText && <Choice label="Tema de exportación" value={options.theme} options={[['light', 'Claro'], ['dark', 'Oscuro']]} onChange={(v) => set('theme', v)} />}
+          {!isText && <Choice label="Tema de exportación" value={options.theme} options={(Object.keys(THEMES) as ThemeId[]).map((id) => [id, THEMES[id].label])} onChange={(v) => set('theme', v)} />}
           {!isText && (
             <>
               <label className="check">

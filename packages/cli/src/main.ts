@@ -10,7 +10,7 @@ const HELP = `pianta: architecture diagrams as code
 
 Usage:
   pianta check <file.pianta.yaml>
-  pianta render <file.pianta.yaml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
+  pianta render <file.pianta.yaml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
   pianta layout <file.pianta.yaml> [--in <container-id>] [-o <out.pianta.yaml>]
   pianta import <file.drawio> [-o <out.pianta.yaml>]
   pianta mcp            MCP server over stdio (render_diagram, validate_diagram, apply_patch, list_components, import_source)
@@ -70,7 +70,7 @@ async function main(argv: string[]): Promise<number> {
         return 2
       }
       const { source, diagram } = await readDiagram(file)
-      const theme = values.theme === 'dark' ? 'dark' : 'light'
+      const theme = (['light', 'dark', 'blueprint', 'print'] as const).find((t) => t === values.theme) ?? 'light'
       const legend = values.legend === 'top-right' || values.legend === 'bottom-left' ? values.legend : undefined
       const result = render(diagram, source, { format, theme, scale: Number(values.scale) || 2, embed: !values['no-embed'], legend })
       await writeFile(out, result)

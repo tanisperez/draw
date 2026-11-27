@@ -1,11 +1,10 @@
 import elkModule from 'elkjs/lib/elk.bundled.js'
 import {
   applyLayout,
-  darkPaint,
   exportDrawio,
   exportMermaid,
   importDrawio,
-  lightPaint,
+  THEMES,
   lintDiagram,
   parseDiagram,
   renderSvg,
@@ -13,6 +12,7 @@ import {
   toLayoutGraph,
   type Diagram,
   type LayoutGraph,
+  type ThemeId,
 } from '@pianta/core'
 import { svgToPng } from './png.ts'
 
@@ -55,7 +55,7 @@ export function check(source: string): CheckReport {
 
 export interface RenderOptions {
   format: 'svg' | 'png' | 'drawio' | 'mermaid'
-  theme: 'light' | 'dark'
+  theme: ThemeId
   scale: number
   embed: boolean
   legend?: 'bottom-left' | 'top-right'
@@ -66,7 +66,7 @@ export function render(diagram: Diagram, source: string, options: RenderOptions)
   if (options.format === 'drawio') return exportDrawio(diagram)
   if (options.format === 'mermaid') return exportMermaid(diagram)
   const svg = renderSvg(diagram, {
-    paint: options.theme === 'dark' ? darkPaint : lightPaint,
+    paint: THEMES[options.theme].paint,
     embedSource: options.embed && options.format === 'svg' ? source : undefined,
     animations: options.format === 'svg',
     legend: options.legend ?? diagram.legend,
