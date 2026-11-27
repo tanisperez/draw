@@ -1,5 +1,5 @@
 import { useEditor } from '../store.ts'
-import { useUi } from '../ui.ts'
+import { setPanelOpen, useUi } from '../ui.ts'
 import { CommentsPanel } from './CommentsPanel.tsx'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
@@ -52,6 +52,9 @@ export function Inspector() {
   const edgeIndex = selection.edges.length === 1 && count === 1 ? selection.edges[0] : undefined
   const edge = edgeIndex === undefined ? undefined : diagram.edges[edgeIndex]
 
+  const open = useUi((s) => s.inspectorOpen)
+  if (!open) return <FoldedInspector openThreads={openThreads} />
+
   return (
     <aside className="panel inspector" aria-label="Propiedades">
       <div className="tabs" role="tablist">
@@ -61,6 +64,9 @@ export function Inspector() {
         <button type="button" className={tab === 'comments' ? 'tab is-active' : 'tab'} role="tab" aria-selected={tab === 'comments'} onClick={() => useUi.setState({ inspectorTab: 'comments' })}>
           Comentarios
           {openThreads > 0 && <span className="tab-count">{openThreads}</span>}
+        </button>
+        <button type="button" className="icon-button panel-fold" aria-label="Plegar el panel de propiedades" title="Plegar (Alt+2)" onClick={() => setPanelOpen('inspector', false)}>
+          <Icon d={icons.foldRight} />
         </button>
       </div>
       {tab === 'comments' ? (
@@ -115,6 +121,28 @@ function DiagramFields() {
       <StepsFields />
       <p className="field-note">Selecciona un elemento del lienzo para ver sus propiedades.</p>
     </div>
+  )
+}
+
+/** The inspector folded to a strip on the right: one button per tab, which unfolds it there. */
+function FoldedInspector({ openThreads }: { openThreads: number }) {
+  const show = (tab: 'properties' | 'comments') => {
+    useUi.setState({ inspectorTab: tab })
+    setPanelOpen('inspector', true)
+  }
+  return (
+    <aside className="panel inspector is-folded" aria-label="Propiedades (plegado)">
+      <button type="button" className="tool" aria-label="Desplegar el panel de propiedades" title="Desplegar (Alt+2)" onClick={() => setPanelOpen('inspector', true)}>
+        <Icon d={icons.foldLeft} size={18} />
+      </button>
+      <button type="button" className="tool" aria-label="Propiedades" title="Propiedades" onClick={() => show('properties')}>
+        <Icon d={icons.sliders} size={18} />
+      </button>
+      <button type="button" className="tool folded-comments" aria-label={`Comentarios${openThreads ? ` (${openThreads} abiertos)` : ''}`} title="Comentarios" onClick={() => show('comments')}>
+        <Icon d={icons.comment} size={18} />
+        {openThreads > 0 && <span className="tab-count">{openThreads}</span>}
+      </button>
+    </aside>
   )
 }
 

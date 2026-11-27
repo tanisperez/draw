@@ -14,7 +14,7 @@ export function CommentBadge({ id }: { id: string }) {
       onClick={(event) => {
         event.stopPropagation()
         useEditor.getState().select({ nodes: [id], edges: [] })
-        useUi.setState({ inspectorTab: 'comments' })
+        useUi.setState({ inspectorTab: 'comments', inspectorOpen: true })
       }}
     >
       {open}

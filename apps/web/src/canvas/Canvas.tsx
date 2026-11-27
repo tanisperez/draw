@@ -137,6 +137,8 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
         onNodeDragStop={onNodeDragStop}
         onSelectionChange={onSelectionChange}
         onConnect={onConnect}
+        onNodeDoubleClick={(_event, node) => !locked && useUi.setState({ editingNode: node.id })}
+        zoomOnDoubleClick={false}
         onReconnect={onReconnect}
         edgesReconnectable={!locked}
         connectionLineType={ConnectionLineType.SmoothStep}

@@ -6,9 +6,12 @@ import { icons } from '../components/icons.ts'
 import type { DrawNode } from './toFlow.ts'
 import { Resizer } from './Resizer.tsx'
 import { CommentBadge } from './CommentBadge.tsx'
+import { LabelEditor } from './LabelEditor.tsx'
+import { useUi } from '../ui.ts'
 
 /** A container such as a namespace, drawn by the core renderer. Collapsed, it shows a summary card. */
 export function ContainerNode({ id, data, width = 480, height = 340, selected }: NodeProps<DrawNode>) {
+  const editing = useUi((s) => s.editingNode === id)
   const { node, summary } = data
   const label = node.label ?? node.id
   const collapsed = node.collapsed === true
@@ -39,6 +42,7 @@ export function ContainerNode({ id, data, width = 480, height = 340, selected }:
       >
         <Icon d={icons.chevronDown} size={14} />
       </button>
+      {editing && <LabelEditor node={node} container />}
       <CommentBadge id={id} />
       <Handle type="source" position={Position.Right} className="draw-handle" />
     </>

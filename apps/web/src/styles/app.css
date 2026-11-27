@@ -40,8 +40,8 @@ kbd {
 /* Editor layout, from the "Editor" boards of the design (1600 x 1000). */
 .editor {
   display: grid;
-  /* The library width is set by dragging its edge (--library-width on .editor). */
-  grid-template-columns: 48px var(--library-width, 248px) minmax(0, 1fr) 296px;
+  /* Panel widths come from the resize handles and the fold buttons (--library-col, --inspector-col). */
+  grid-template-columns: 48px var(--library-col, 248px) minmax(0, 1fr) var(--inspector-col, 296px);
   grid-template-rows: 48px minmax(0, 1fr) 220px 36px;
   grid-template-areas:
     'top top top top'
@@ -1974,13 +1974,9 @@ kbd {
   padding-bottom: 10px;
 }
 
-/* Library resize handle, on the library's right edge */
-.library-resizer {
-  /* Shares the library's grid area and straddles its right border, easy to grab. */
-  grid-area: library;
-  justify-self: end;
+/* Panel resize handles, straddling the inner border of each side panel */
+.panel-resizer {
   position: relative;
-  right: -4px;
   z-index: 8;
   width: 8px;
   padding: 0;
@@ -1989,7 +1985,17 @@ kbd {
   cursor: col-resize;
   touch-action: none;
 }
-.library-resizer::after {
+.resizer-left {
+  grid-area: library;
+  justify-self: end;
+  right: -4px;
+}
+.resizer-right {
+  grid-area: inspector;
+  justify-self: start;
+  left: -4px;
+}
+.panel-resizer::after {
   content: '';
   position: absolute;
   top: 0;
@@ -1999,9 +2005,9 @@ kbd {
   background: transparent;
   transition: background 120ms;
 }
-.library-resizer:hover::after,
-.library-resizer:focus-visible::after,
-.library-resizer.is-dragging::after {
+.panel-resizer:hover::after,
+.panel-resizer:focus-visible::after,
+.panel-resizer.is-dragging::after {
   background: var(--accent);
 }
 .code-toggle {
@@ -2028,6 +2034,61 @@ kbd {
   color: var(--danger);
 }
 
+/* In-place title editing */
+.label-editor {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  z-index: 3;
+  height: 30px;
+  padding: 0 8px;
+  transform: translateY(-50%);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+  font: 600 13px var(--font-sans);
+  color: var(--fg);
+  outline: none;
+}
+.label-editor.is-container {
+  top: 6px;
+  right: auto;
+  width: min(280px, calc(100% - 16px));
+  transform: none;
+  font: 12px var(--font-mono);
+}
+
+/* Folding the side panels */
+.panel-fold {
+  align-self: center;
+  margin-left: auto;
+  margin-right: 6px;
+}
+.inspector.is-folded {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+  overflow: visible;
+}
+.folded-comments {
+  position: relative;
+}
+.folded-comments .tab-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+}
+.toolrail-divider {
+  width: 20px;
+  height: 1px;
+  margin: 2px 0;
+  background: var(--border);
+}
+
 /* Responsive layout. Kept last so it overrides the base rules above. */
 /* The code panel is hidden unless the user opens it. */
 .editor.code-hidden {
@@ -2039,7 +2100,7 @@ kbd {
 
 @media (max-width: 1180px) {
   .editor {
-    grid-template-columns: 48px min(var(--library-width, 220px), 320px) minmax(0, 1fr) 260px;
+    grid-template-columns: 48px min(var(--library-col, 220px), 320px) minmax(0, 1fr) min(var(--inspector-col, 260px), 320px);
   }
 }
 
@@ -2057,7 +2118,7 @@ kbd {
     grid-template-rows: 48px minmax(0, 1fr) 0 36px;
   }
   .library,
-  .library-resizer,
+  .panel-resizer,
   .inspector,
   .topbar-history,
   .statusbar-detail,

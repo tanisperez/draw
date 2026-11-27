@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useEditor } from './store.ts'
 import { openFile, saveFile, useDocument } from './document.ts'
 import { saveToDrive } from './drive/sync.ts'
-import { setCodeOpen, useUi } from './ui.ts'
+import { setCodeOpen, togglePanel, useUi } from './ui.ts'
 
 /** Text fields, menus and dialogs keep their own keys; canvas shortcuts stay out of them. */
 function isTyping(target: EventTarget | null): boolean {
@@ -55,6 +55,9 @@ export function useShortcuts() {
       } else if (mod && key === 'a') {
         event.preventDefault()
         editor.selectAll()
+      } else if (!mod && (event.key === 'F2' || event.key === 'Enter') && editor.selection.nodes.length === 1 && editor.issues.length === 0) {
+        event.preventDefault()
+        useUi.setState({ editingNode: editor.selection.nodes[0] })
       } else if (event.key === 'Escape') {
         editor.select({ nodes: [], edges: [] })
       } else if (!mod && event.key.startsWith('Arrow')) {
@@ -62,6 +65,9 @@ export function useShortcuts() {
         const step = event.shiftKey ? 32 : 8
         const [dx, dy] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key] ?? [0, 0]
         editor.nudge(dx, dy)
+      } else if (event.altKey && !mod && (event.code === 'Digit1' || event.code === 'Digit2')) {
+        event.preventDefault()
+        togglePanel(event.code === 'Digit1' ? 'library' : 'inspector')
       } else if (event.altKey && !mod && event.code === 'KeyY') {
         event.preventDefault()
         setCodeOpen(!useUi.getState().codeOpen)

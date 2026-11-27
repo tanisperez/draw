@@ -1,4 +1,4 @@
-import { useUi, type Tool } from '../ui.ts'
+import { togglePanel, useUi, type Tool } from '../ui.ts'
 import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
@@ -19,9 +19,22 @@ const upcoming = [
 export function ToolRail() {
   const tool = useUi((s) => s.tool)
   const inspectorTab = useUi((s) => s.inspectorTab)
+  const inspectorOpen = useUi((s) => s.inspectorOpen)
   const add = useAddAtCenter()
+  const libraryOpen = useUi((s) => s.libraryOpen)
   return (
     <nav className="toolrail" aria-label="Herramientas">
+      <button
+        type="button"
+        className={libraryOpen ? 'tool is-active' : 'tool'}
+        aria-label="Biblioteca"
+        aria-pressed={libraryOpen}
+        title={`${libraryOpen ? 'Plegar' : 'Desplegar'} la biblioteca (Alt+1)`}
+        onClick={() => togglePanel('library')}
+      >
+        <Icon d={icons.library} size={18} />
+      </button>
+      <span className="toolrail-divider" />
       {modes.map((mode) => (
         <button
           key={mode.id}
@@ -49,11 +62,15 @@ export function ToolRail() {
       </button>
       <button
         type="button"
-        className={inspectorTab === 'comments' ? 'tool is-active' : 'tool'}
+        className={inspectorOpen && inspectorTab === 'comments' ? 'tool is-active' : 'tool'}
         aria-label="Comentarios"
-        aria-pressed={inspectorTab === 'comments'}
+        aria-pressed={inspectorOpen && inspectorTab === 'comments'}
         title="Comentarios"
-        onClick={() => useUi.setState({ inspectorTab: inspectorTab === 'comments' ? 'properties' : 'comments' })}
+        onClick={() => {
+          const showing = inspectorOpen && inspectorTab === 'comments'
+          useUi.setState({ inspectorTab: showing ? 'properties' : 'comments' })
+          if (!inspectorOpen) togglePanel('inspector')
+        }}
       >
         <Icon d={icons.comment} size={18} />
       </button>
