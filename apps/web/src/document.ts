@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createStore, get as idbGet, set as idbSet } from 'idb-keyval'
 import { importDrawio, isDrawio, sampleDiagram } from '@pianta/core'
 import { useUi } from './ui.ts'
+import { recordVersion } from './history.ts'
 import { NEW_DOCUMENT, useEditor } from './store.ts'
 import { sourceFromFile } from './export.ts'
 
@@ -61,12 +62,18 @@ export async function restoreDraft(): Promise<void> {
 /** Keeps the draft in IndexedDB in step with every change. */
 export function startAutosave(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined
+  // A different document starts a version of its own instead of merging into the last one.
+  let milestone = false
   const save = async () => {
     const { source } = useEditor.getState()
     const { fileHandle, fileName, savedSource } = useDocument.getState()
     try {
       await idbSet(DRAFT_KEY, { source, fileHandle, fileName, savedSource } satisfies StoredDraft, db)
       useDocument.setState({ draft: 'saved' })
+      const { diagram, issues } = useEditor.getState()
+      // Only valid documents go into the history.
+      if (issues.length === 0) await recordVersion(source, diagram.title ?? 'sin-titulo', milestone)
+      milestone = false
     } catch {
       useDocument.setState({ draft: 'error' })
     }
@@ -79,6 +86,7 @@ export function startAutosave(): () => void {
   // Save once at start too, so a document loaded before autosave began is kept.
   schedule()
   const unsubEditor = useEditor.subscribe((state, prev) => {
+    if (state.documentVersion !== prev.documentVersion) milestone = true
     if (state.source !== prev.source) schedule()
   })
   const unsubDocument = useDocument.subscribe((state, prev) => {

@@ -1510,6 +1510,87 @@ kbd {
   height: 100%;
 }
 
+/* Version history */
+.history-dialog {
+  width: min(820px, calc(100vw - 32px));
+}
+.history-body {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+  padding: var(--modal-padding);
+  overflow: hidden;
+}
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 420px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.history-item:hover {
+  background: var(--hover);
+}
+.history-item.is-active {
+  background: var(--accent-subtle);
+}
+.history-when {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.history-summary {
+  font-size: 12.5px;
+  color: var(--fg);
+}
+.history-meta {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-subtle);
+}
+.history-added {
+  color: var(--success);
+}
+.history-removed {
+  color: var(--danger);
+}
+.history-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.history-preview .template-thumb {
+  height: 340px;
+  border: 1px solid var(--border);
+}
+@media (max-width: 640px) {
+  .history-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .history-preview .template-thumb {
+    height: 200px;
+  }
+}
+
 /* Responsive layout. Kept last so it overrides the base rules above. */
 @media (max-width: 1180px) {
   .editor {

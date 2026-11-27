@@ -27,6 +27,11 @@ export function useShortcuts() {
         useUi.setState((ui) => ({ paletteOpen: !ui.paletteOpen }))
         return
       }
+      if (mod && event.altKey && event.code === 'KeyH') {
+        event.preventDefault()
+        useUi.setState({ historyOpen: true })
+        return
+      }
       if (mod && key === 'o') {
         event.preventDefault()
         void openFile()

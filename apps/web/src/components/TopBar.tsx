@@ -8,6 +8,7 @@ import { CommandPalette } from './CommandPalette.tsx'
 import { ImportDialog } from './ImportDialog.tsx'
 import { ShareDialog } from './ShareDialog.tsx'
 import { TemplateGallery } from './TemplateGallery.tsx'
+import { HistoryDialog } from './HistoryDialog.tsx'
 import { useUi } from '../ui.ts'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -62,6 +63,7 @@ export function TopBar() {
         <ExportDialog open={exportOpen} onOpenChange={(open) => useUi.setState({ exportOpen: open })} />
         <ImportDialog />
         <TemplateGallery />
+        <HistoryDialog />
         <CommandPalette open={paletteOpen} onOpenChange={(open) => useUi.setState({ paletteOpen: open })} />
       </div>
     </header>
@@ -86,6 +88,8 @@ function FileMenu() {
           <DropdownMenu.Separator className="menu-separator" />
           <MenuItem label="Guardar" keys={[MOD, 'S']} onSelect={() => void saveFile()} />
           <MenuItem label="Guardar como…" keys={[SHIFT, MOD, 'S']} onSelect={() => void saveFile(true)} />
+          <DropdownMenu.Separator className="menu-separator" />
+          <MenuItem label="Historial de versiones" keys={[isMac ? '⌥' : 'Alt', MOD, 'H']} onSelect={() => useUi.setState({ historyOpen: true })} />
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

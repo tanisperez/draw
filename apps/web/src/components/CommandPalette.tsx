@@ -84,6 +84,7 @@ function PaletteBody({ close }: { close: () => void }) {
       { key: 'a:saveas', group: 'Acciones', title: 'Guardar como…', keys: [SHIFT, MOD, 'S'], run: () => void saveFile(true) },
       { key: 'a:export', group: 'Acciones', title: 'Exportar…', run: () => useUi.setState({ exportOpen: true }) },
       { key: 'a:share', group: 'Acciones', title: 'Compartir…', detail: 'enlace con el diagrama dentro', run: () => useUi.setState({ shareOpen: true }) },
+      { key: 'a:history', group: 'Acciones', title: 'Historial de versiones', keys: [ALT, MOD, 'H'], run: () => useUi.setState({ historyOpen: true }) },
       { key: 'a:undo', group: 'Acciones', title: 'Deshacer', keys: [MOD, 'Z'], run: editor.undo },
       { key: 'a:redo', group: 'Acciones', title: 'Rehacer', keys: [SHIFT, MOD, 'Z'], run: editor.redo },
       ...(Object.keys(VIEWS) as ViewId[]).map((id) => ({ key: `v:${id}`, group: 'Acciones', title: `Vista: ${VIEWS[id].label}`, run: () => editor.setView(id) })),
