@@ -14,9 +14,11 @@ interface UiState {
   templatesOpen: boolean
   historyOpen: boolean
   generateOpen: boolean
+  /** Step being presented, or null when not presenting. */
+  presenting: number | null
   /** Read-only view of a diagram opened from a share link. */
   viewer: boolean
 }
 
 /** Open dialogs, kept apart from the document state. */
-export const useUi = create<UiState>()(() => ({ tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, viewer: false }))
+export const useUi = create<UiState>()(() => ({ tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, viewer: false }))

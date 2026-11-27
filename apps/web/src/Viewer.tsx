@@ -35,6 +35,9 @@ export function Viewer() {
             </span>
           </div>
           <div className="topbar-actions">
+            <button type="button" className="button ghost" onClick={() => useUi.setState({ presenting: 0 })}>
+              Presentar
+            </button>
             <button type="button" className="button primary" onClick={openInEditor}>
               Abrir en Pianta
             </button>

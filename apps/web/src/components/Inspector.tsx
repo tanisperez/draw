@@ -1,4 +1,7 @@
 import { useEditor } from '../store.ts'
+import { useUi } from '../ui.ts'
+import { Icon } from './Icon.tsx'
+import { icons } from './icons.ts'
 import { categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
@@ -63,6 +66,7 @@ export function Inspector() {
             <button type="button" className="button secondary" onClick={() => useEditor.getState().deleteSelection()}>
               Eliminar selección
             </button>
+            <AddStepButton />
           </div>
         )}
       </fieldset>
@@ -95,8 +99,68 @@ function DiagramFields() {
         value={diagram.legend ?? 'none'}
         onChange={(legend) => useEditor.getState().setLegend(legend === 'none' ? undefined : legend)}
       />
+      <StepsFields />
       <p className="field-note">Selecciona un elemento del lienzo para ver sus propiedades.</p>
     </div>
+  )
+}
+
+const NO_STEPS: never[] = []
+
+/** Presentation steps: caption, focus and order. */
+function StepsFields() {
+  const steps = useEditor((s) => s.diagram.steps) ?? NO_STEPS
+  const editor = useEditor.getState
+  return (
+    <section className="steps">
+      <h3 className="section-title">Pasos de la presentación</h3>
+      {steps.length === 0 && <p className="field-note">Selecciona elementos y usa «Añadir paso con la selección». Al presentar, cada paso enfoca sus elementos y atenúa el resto.</p>}
+      <ol className="steps-list">
+        {steps.map((step, i) => (
+          <li key={i} className="step">
+            <span className="step-number">{i + 1}</span>
+            <div className="step-fields">
+              <input aria-label={`Título del paso ${i + 1}`} value={step.title} onChange={(e) => editor().updateStep(i, { title: e.target.value })} />
+              <textarea
+                aria-label={`Texto del paso ${i + 1}`}
+                rows={2}
+                placeholder="Texto que acompaña al paso"
+                value={step.text ?? ''}
+                onChange={(e) => editor().updateStep(i, { text: e.target.value || undefined })}
+              />
+              <span className="step-meta">
+                {step.focus.length} {step.focus.length === 1 ? 'elemento' : 'elementos'} con foco
+                <button type="button" className="link-button" onClick={() => editor().select({ nodes: step.focus, edges: [] })}>
+                  seleccionar
+                </button>
+                <button type="button" className="link-button" onClick={() => useUi.setState({ presenting: i })}>
+                  presentar desde aquí
+                </button>
+              </span>
+            </div>
+            <span className="step-actions">
+              <button type="button" className="icon-button" aria-label="Subir paso" disabled={i === 0} onClick={() => editor().moveStep(i, -1)}>
+                <Icon d={icons.arrowUp} size={14} />
+              </button>
+              <button type="button" className="icon-button" aria-label="Bajar paso" disabled={i === steps.length - 1} onClick={() => editor().moveStep(i, 1)}>
+                <Icon d={icons.arrowDown} size={14} />
+              </button>
+              <button type="button" className="icon-button" aria-label="Quitar paso" onClick={() => editor().removeStep(i)}>
+                <Icon d={icons.trash} size={14} />
+              </button>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function AddStepButton() {
+  return (
+    <button type="button" className="button secondary" onClick={() => useEditor.getState().addStep()}>
+      Añadir paso con la selección
+    </button>
   )
 }
 
@@ -134,6 +198,7 @@ function NodeFields({ node }: { node: DiagramNode }) {
       <TextField label="Capa" value={node.layer} onChange={(layer) => update({ layer }, 'layer')} />
       <TextField label="Enlace" value={node.link} placeholder="https://" onChange={(link) => update({ link }, 'link')} />
       <p className="field-note">{categoryName(componentInfo(node.type).category)}</p>
+      <AddStepButton />
     </div>
   )
 }

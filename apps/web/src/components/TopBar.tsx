@@ -51,7 +51,7 @@ export function TopBar() {
         </button>
       </div>
       <div className="topbar-actions">
-        <button type="button" className="button ghost" disabled>
+        <button type="button" className="button ghost" title={`Presentar (${isMac ? '⌥' : 'Alt'}+P)`} onClick={() => useUi.setState({ presenting: 0 })}>
           Presentar
         </button>
         <button type="button" className="button secondary" onClick={() => useUi.setState({ shareOpen: true })}>

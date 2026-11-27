@@ -59,6 +59,9 @@ export function useShortcuts() {
         const step = event.shiftKey ? 32 : 8
         const [dx, dy] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key] ?? [0, 0]
         editor.nudge(dx, dy)
+      } else if (event.altKey && !mod && event.code === 'KeyP') {
+        event.preventDefault()
+        useUi.setState({ presenting: 0 })
       } else if (event.altKey && !mod && event.code === 'KeyL') {
         event.preventDefault()
         void editor.autolayout()

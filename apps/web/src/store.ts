@@ -26,6 +26,7 @@ import {
   type DiagramNode,
   type EdgeKind,
   type Point,
+  type PresentationStep,
 } from '@pianta/core'
 
 /** Views from the "Un modelo, varias vistas" board: each shows the connections of some meanings. */
@@ -71,6 +72,11 @@ interface EditorState {
   load: (source: string) => void
   setTitle: (title: string | undefined) => void
   setLegend: (legend: Diagram['legend']) => void
+  /** Adds a presentation step focused on the current selection. */
+  addStep: () => void
+  updateStep: (index: number, patch: Partial<PresentationStep>) => void
+  removeStep: (index: number) => void
+  moveStep: (index: number, by: -1 | 1) => void
   /** Replaces the whole diagram as one undoable edit (generators, imports into the current document). */
   replaceDiagram: (diagram: Diagram) => void
   undo: () => void
@@ -174,6 +180,32 @@ export const useEditor = create<EditorState>()((set, get) => {
     },
 
     replaceDiagram: (diagram) => commit(diagram),
+
+    addStep: () => {
+      const { diagram, selection } = get()
+      const steps = diagram.steps ?? []
+      const focus = [...selection.nodes]
+      // Edges bring their ends into focus.
+      for (const i of selection.edges) for (const id of [diagram.edges[i].from, diagram.edges[i].to]) if (!focus.includes(id)) focus.push(id)
+      commit({ ...diagram, steps: [...steps, { title: `Paso ${steps.length + 1}`, focus }] })
+    },
+    updateStep: (index, patch) => {
+      const { diagram } = get()
+      const steps = (diagram.steps ?? []).map((s, i) => (i === index ? { ...s, ...patch } : s))
+      commit({ ...diagram, steps }, { coalesceKey: `step:${index}:${Object.keys(patch).join()}` })
+    },
+    removeStep: (index) => {
+      const { diagram } = get()
+      commit({ ...diagram, steps: (diagram.steps ?? []).filter((_, i) => i !== index) })
+    },
+    moveStep: (index, by) => {
+      const { diagram } = get()
+      const steps = [...(diagram.steps ?? [])]
+      const to = index + by
+      if (to < 0 || to >= steps.length) return
+      ;[steps[index], steps[to]] = [steps[to], steps[index]]
+      commit({ ...diagram, steps })
+    },
 
     setLegend: (legend) => {
       const { legend: _old, ...rest } = get().diagram

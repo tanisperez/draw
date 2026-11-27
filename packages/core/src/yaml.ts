@@ -62,6 +62,7 @@ export function serializeDiagram(diagram: Diagram): string {
     ...(diagram.legend !== undefined ? { legend: diagram.legend } : {}),
     nodes: diagram.nodes.map((n) => ordered(n, NODE_KEYS)),
     edges: diagram.edges.map((e) => ordered(e, EDGE_KEYS)),
+    ...(diagram.steps && diagram.steps.length > 0 ? { steps: diagram.steps.map((s) => ({ title: s.title, ...(s.text ? { text: s.text } : {}), focus: s.focus })) } : {}),
   }
   return stringify(clean, { lineWidth: 0 })
 }

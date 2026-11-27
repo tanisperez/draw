@@ -58,6 +58,14 @@ export const EdgeSchema = z.strictObject({
 })
 export type DiagramEdge = z.infer<typeof EdgeSchema>
 
+/** A presentation step: the elements in focus and a caption. The rest fades while presenting. */
+export const StepSchema = z.strictObject({
+  title: z.string(),
+  text: z.string().optional(),
+  focus: z.array(Id).default([]),
+})
+export type PresentationStep = z.infer<typeof StepSchema>
+
 export const DiagramSchema = z
   .strictObject({
     pianta: z.literal(1),
@@ -66,6 +74,7 @@ export const DiagramSchema = z
     legend: z.enum(['bottom-left', 'top-right']).optional(),
     nodes: z.array(NodeSchema).default([]),
     edges: z.array(EdgeSchema).default([]),
+    steps: z.array(StepSchema).optional(),
   })
   .superRefine((diagram, ctx) => {
     const ids = new Set<string>()
@@ -79,6 +88,11 @@ export const DiagramSchema = z
       if (node.in !== undefined && !ids.has(node.in)) {
         ctx.addIssue({ code: 'custom', path: ['nodes', i, 'in'], message: `unknown container "${node.in}"` })
       }
+    })
+    diagram.steps?.forEach((step, i) => {
+      step.focus.forEach((id, j) => {
+        if (!ids.has(id)) ctx.addIssue({ code: 'custom', path: ['steps', i, 'focus', j], message: `unknown node "${id}"` })
+      })
     })
     diagram.edges.forEach((edge, i) => {
       for (const end of ['from', 'to'] as const) {

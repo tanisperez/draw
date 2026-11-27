@@ -27,7 +27,13 @@ const nodeTypes = { component: ComponentNode, container: ContainerNode }
 const edgeTypes = { pianta: PiantaEdge }
 const fitOptions = { padding: '8%' as const, maxZoom: 1.25 }
 
-export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
+/** Fit options that frame the nodes of a presentation step (all of them when it has none). */
+function focusFit(focusKey: string) {
+  const ids = focusKey === '' ? [] : focusKey.split('\0')
+  return { ...fitOptions, padding: '18%' as const, ...(ids.length ? { nodes: ids.map((id) => ({ id })) } : {}) }
+}
+
+export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?: string[] }) {
   const diagram = useEditor((s) => s.diagram)
   const locked = useEditor((s) => s.issues.length > 0) || readOnly
   const { screenToFlowPosition, fitView } = useReactFlow()
@@ -35,6 +41,8 @@ export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
   const fitRequest = useEditor((s) => s.fitRequest)
   const view = useEditor((s) => s.view)
   const tool = useUi((s) => s.tool)
+  const focusSet = focus ? new Set(focus) : undefined
+  const focusKey = focus?.join('\0')
   useEffect(() => {
     if (documentVersion === 0 && fitRequest === 0) return
     // Wait two frames so React Flow has rendered and measured the new positions.
@@ -44,19 +52,29 @@ export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
     return () => cancelAnimationFrame(frame)
   }, [documentVersion, fitRequest, fitView])
 
+  // Presenting: frame the elements in focus at each step.
+  useEffect(() => {
+    if (focusKey === undefined) return
+    // Two frames, so the step's nodes are measured before framing them.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => void fitView({ ...focusFit(focusKey), duration: 450 }))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [focusKey, fitView])
+
   // Local copy so dragging stays smooth; the model is updated when a drag ends.
-  const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection, view))
-  const [edges, setEdges] = useState<PiantaEdgeType[]>(() => toFlowEdges(diagram, useEditor.getState().selection, view))
+  const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection, view, focusSet))
+  const [edges, setEdges] = useState<PiantaEdgeType[]>(() => toFlowEdges(diagram, useEditor.getState().selection, view, focusSet))
   // Resync when the model or the view changes (code panel, inspector, undo), adjusting state during render.
   const selection = useEditor((s) => s.selection)
-  const [synced, setSynced] = useState({ diagram, view, selection })
-  if (synced.diagram !== diagram || synced.view !== view) {
-    setSynced({ diagram, view, selection })
-    setNodes(toFlowNodes(diagram, selection, view))
-    setEdges(toFlowEdges(diagram, selection, view))
+  const [synced, setSynced] = useState({ diagram, view, selection, focusKey })
+  if (synced.diagram !== diagram || synced.view !== view || synced.focusKey !== focusKey) {
+    setSynced({ diagram, view, selection, focusKey })
+    setNodes(toFlowNodes(diagram, selection, view, focusSet))
+    setEdges(toFlowEdges(diagram, selection, view, focusSet))
   } else if (synced.selection !== selection) {
     // Selection set from outside the canvas (select all, paste, palette): only flip the flags.
-    setSynced({ diagram, view, selection })
+    setSynced({ diagram, view, selection, focusKey })
     const selectedNodes = new Set(selection.nodes)
     const selectedEdges = new Set(selection.edges.map(edgeId))
     setNodes((current) => current.map((n) => (selectedNodes.has(n.id) === Boolean(n.selected) ? n : { ...n, selected: selectedNodes.has(n.id) })))
@@ -134,7 +152,7 @@ export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
         snapToGrid
         snapGrid={[8, 8]}
         fitView
-        fitViewOptions={fitOptions}
+        fitViewOptions={focusKey === undefined ? fitOptions : focusFit(focusKey)}
         minZoom={0.2}
         maxZoom={4}
         attributionPosition="top-left"

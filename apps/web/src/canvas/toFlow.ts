@@ -28,7 +28,7 @@ function viewKinds(view: ViewId): Set<string> | null {
   return kinds ? new Set<string>(kinds) : null
 }
 
-export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId = 'all'): PiantaNode[] {
+export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId = 'all', focus?: Set<string>): PiantaNode[] {
   const selected = new Set(selection.nodes)
   const kinds = viewKinds(view)
   // In a view, components that take part in none of its connections fade out.
@@ -46,14 +46,15 @@ export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId
       parentId: node.in,
       selected: selected.has(node.id),
       zIndex: container ? 0 : 1,
-      className: kinds && !container && !active.has(node.id) ? 'is-dimmed' : undefined,
+      // Presenting: what is not in focus fades; containers stay as context.
+      className: (kinds && !container && !active.has(node.id)) || (focus && !container && !focus.has(node.id)) ? 'is-dimmed' : undefined,
       hidden: isHidden(diagram, node.id),
       data: { node, ...(node.collapsed ? { summary: collapsedSummary(diagram, node.id) } : {}) },
     }
   })
 }
 
-export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId = 'all'): PiantaEdge[] {
+export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId = 'all', focus?: Set<string>): PiantaEdge[] {
   const selected = new Set(selection.edges)
   const kinds = viewKinds(view)
   // Ends inside collapsed containers attach to the container.
@@ -63,7 +64,8 @@ export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId
     source: from,
     target: to,
     selected: selected.has(index),
-    className: kinds && !kinds.has(diagram.edges[index].kind ?? 'neutral') ? 'is-dimmed' : undefined,
+    className:
+      (kinds && !kinds.has(diagram.edges[index].kind ?? 'neutral')) || (focus && !(focus.has(from) && focus.has(to))) ? 'is-dimmed' : undefined,
     data: { edge: diagram.edges[index], index },
   }))
 }

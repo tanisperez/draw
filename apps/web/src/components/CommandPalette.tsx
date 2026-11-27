@@ -85,6 +85,8 @@ function PaletteBody({ close }: { close: () => void }) {
       { key: 'a:export', group: 'Acciones', title: 'Exportar…', run: () => useUi.setState({ exportOpen: true }) },
       { key: 'a:share', group: 'Acciones', title: 'Compartir…', detail: 'enlace con el diagrama dentro', run: () => useUi.setState({ shareOpen: true }) },
       { key: 'a:generate', group: 'Acciones', title: 'Generar desde código…', detail: 'Kubernetes, OpenShift o docker-compose', run: () => useUi.setState({ generateOpen: true }) },
+      { key: 'a:present', group: 'Acciones', title: 'Presentar', keys: [ALT, 'P'], run: () => useUi.setState({ presenting: 0 }) },
+      { key: 'a:step', group: 'Acciones', title: 'Añadir paso de presentación', detail: 'con la selección actual', run: () => useEditor.getState().addStep() },
       { key: 'a:history', group: 'Acciones', title: 'Historial de versiones', keys: [ALT, MOD, 'H'], run: () => useUi.setState({ historyOpen: true }) },
       { key: 'a:undo', group: 'Acciones', title: 'Deshacer', keys: [MOD, 'Z'], run: editor.undo },
       { key: 'a:redo', group: 'Acciones', title: 'Rehacer', keys: [SHIFT, MOD, 'Z'], run: editor.redo },

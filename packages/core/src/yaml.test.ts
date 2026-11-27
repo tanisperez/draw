@@ -38,6 +38,15 @@ describe('parseDiagram', () => {
     expect(result.issues[0]).toMatchObject({ path: ['edges', 0, 'to'], line: 6 })
   })
 
+  it('keeps presentation steps and checks their ids', () => {
+    const withSteps = sampleDiagram + 'steps:\n  - title: Entrada\n    text: El cliente llega al gateway\n    focus: [gateway, pedidos]\n'
+    const result = parseDiagram(withSteps)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(serializeDiagram(result.diagram)).toContain('steps:\n  - title: Entrada\n    text: El cliente llega al gateway\n    focus:\n      - gateway')
+    expect(parseDiagram(withSteps.replace('[gateway, pedidos]', '[ghost]')).ok).toBe(false)
+  })
+
   it('reports YAML syntax errors', () => {
     const result = parseDiagram('pianta: 1\nnodes: [\n')
     expect(result.ok).toBe(false)
