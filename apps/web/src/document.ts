@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createStore, get as idbGet, set as idbSet } from 'idb-keyval'
-import { sampleDiagram } from '@pianta/core'
+import { importDrawio, isDrawio, sampleDiagram } from '@pianta/core'
+import { useUi } from './ui.ts'
 import { NEW_DOCUMENT, useEditor } from './store.ts'
 import { sourceFromFile } from './export.ts'
 
@@ -39,7 +40,10 @@ const yamlTypes: FilePickerAcceptType[] = [
   { description: 'Diagrama de Pianta', accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'] } },
 ]
 const openTypes: FilePickerAcceptType[] = [
-  { description: 'Diagrama de Pianta o SVG exportado', accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'], 'image/svg+xml': ['.svg'] } },
+  {
+    description: 'Diagrama de Pianta, SVG exportado o draw.io',
+    accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'], 'image/svg+xml': ['.svg'], 'application/xml': ['.drawio', '.xml'] },
+  },
 ]
 
 /** Restores the last draft, if any. Called once before the first render. */
@@ -109,6 +113,13 @@ export function openSample(): void {
  * An SVG keeps no file link, since saving must write YAML.
  */
 export function openText(name: string, text: string, handle: FileSystemFileHandle | null = null): boolean {
+  if (/\.(drawio|xml)$/i.test(name) || isDrawio(text)) {
+    // draw.io files go through the import dialog, which shows what was converted.
+    importDrawio(text, name)
+      .then((result) => useUi.setState({ drawioImport: result }))
+      .catch((error: unknown) => window.alert(`No se pudo importar ${name}: ${error instanceof Error ? error.message : String(error)}`))
+    return true
+  }
   const source = sourceFromFile(name, text)
   if (source === undefined) {
     window.alert(`${name} no contiene un diagrama de Pianta.`)
@@ -189,7 +200,7 @@ function pickWithInput(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = '.yaml,.yml,.svg,application/yaml,image/svg+xml'
+    input.accept = '.yaml,.yml,.svg,.drawio,.xml,application/yaml,image/svg+xml'
     input.addEventListener('change', () => resolve(input.files?.[0] ?? null))
     input.addEventListener('cancel', () => resolve(null))
     input.click()

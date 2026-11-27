@@ -5,6 +5,7 @@ import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 import { ExportDialog } from './ExportDialog.tsx'
 import { CommandPalette } from './CommandPalette.tsx'
+import { ImportDialog } from './ImportDialog.tsx'
 import { useUi } from '../ui.ts'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -56,6 +57,7 @@ export function TopBar() {
           Exportar
         </button>
         <ExportDialog open={exportOpen} onOpenChange={(open) => useUi.setState({ exportOpen: open })} />
+        <ImportDialog />
         <CommandPalette open={paletteOpen} onOpenChange={(open) => useUi.setState({ paletteOpen: open })} />
       </div>
     </header>
