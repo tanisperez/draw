@@ -4,13 +4,14 @@ import { useUi } from '../ui.ts'
 import { useDocument } from '../document.ts'
 import { accessToken } from '../drive/auth.ts'
 import { listDiagrams, type DriveFile } from '../drive/api.ts'
-import { openDriveFile, resolveConflict } from '../drive/sync.ts'
+import { openDriveFile, openWithPicker, resolveConflict } from '../drive/sync.ts'
+import { pickerAvailable } from '../drive/picker.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
 const dateFormat = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-/** Draw files in Drive, newest first. Shown when the Google Picker is not configured. */
+/** Draw files in Drive, newest first, with the Google Picker for any other file. */
 export function DriveFilesDialog() {
   const open = useUi((s) => s.driveOpen)
   return (
@@ -50,6 +51,18 @@ function DriveFilesBody() {
         {error && <p className="field-note share-warning">{error}</p>}
         {!files && !error && <p className="field-note">Cargando…</p>}
         {files?.length === 0 && <p className="field-note">No hay diagramas de Draw en tu Drive todavía. Draw solo ve los archivos que crea o que abres con él.</p>}
+        {pickerAvailable() && (
+          <button
+            type="button"
+            className="button secondary drive-picker"
+            onClick={() => {
+              useUi.setState({ driveOpen: false })
+              void openWithPicker()
+            }}
+          >
+            Buscar otro archivo en Drive…
+          </button>
+        )}
         <ul className="drive-list">
           {files?.map((file) => (
             <li key={file.id}>

@@ -3,7 +3,7 @@ import { hasUnsavedChanges, openText, useDocument } from '../document.ts'
 import { useUi } from '../ui.ts'
 import { accessToken, disconnect } from './auth.ts'
 import { createFile, download, getMetadata, saveDecision, updateFile, type DriveFile } from './api.ts'
-import { pick, pickerAvailable } from './picker.ts'
+import { pick } from './picker.ts'
 
 /**
  * Opening, saving and autosaving to Google Drive, on top of the local draft:
@@ -34,25 +34,35 @@ export async function openDriveFile(file: { id: string; name: string }): Promise
   link(meta, useEditor.getState().source)
 }
 
-/** File menu "Abrir desde Google Drive": the Google Picker when configured, else the list of Draw files. */
+/**
+ * File menu "Abrir desde Google Drive": the list of Draw files, which needs no
+ * API key; the Google Picker is offered there for any other file. The token is
+ * asked for here, within the click, so Google's popup is not blocked.
+ */
 export async function openFromDrive(): Promise<void> {
   if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Abrir otro?')) return
   try {
-    const token = await accessToken(true)
-    if (pickerAvailable()) {
-      const chosen = await pick(token, 'file')
-      if (chosen) await openDriveFile(chosen)
-    } else {
-      useUi.setState({ driveOpen: true })
-    }
+    await accessToken(true)
+    useUi.setState({ driveOpen: true })
+  } catch (error) {
+    window.alert(`No se pudo abrir desde Google Drive: ${message(error)}`)
+  }
+}
+
+/** Any Drive file chosen with the Google Picker; picking it also grants Draw access to it. */
+export async function openWithPicker(): Promise<void> {
+  try {
+    const chosen = await pick(await accessToken(true), 'file')
+    if (chosen) await openDriveFile(chosen)
   } catch (error) {
     window.alert(`No se pudo abrir desde Google Drive: ${message(error)}`)
   }
 }
 
 /**
- * Saves to the linked Drive file, or creates one (asking for a folder when the
- * Picker is available) when there is none or `as` is set.
+ * Saves to the linked Drive file, or creates one in "Mi unidad" when there is
+ * none or `as` is set. It can be moved to any folder in Drive afterwards; Draw
+ * keeps access to it.
  */
 export async function saveToDrive(as = false): Promise<void> {
   const { source, diagram, issues } = useEditor.getState()
@@ -67,10 +77,8 @@ export async function saveToDrive(as = false): Promise<void> {
       await upload(token, drive.id, drive.version, source, true)
       return
     }
-    const folder = pickerAvailable() ? await pick(token, 'folder') : null
-    if (pickerAvailable() && folder === null) return
     useDocument.setState({ driveStatus: 'saving' })
-    link(await createFile(token, fileName(diagram.title), source, folder?.id), source)
+    link(await createFile(token, fileName(diagram.title), source), source)
   } catch (error) {
     useDocument.setState({ driveStatus: 'error', driveError: message(error) })
   }

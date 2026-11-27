@@ -1926,6 +1926,9 @@ kbd {
   padding: var(--modal-padding);
   overflow: auto;
 }
+.drive-picker {
+  margin-bottom: 10px;
+}
 .drive-list {
   display: flex;
   flex-direction: column;
