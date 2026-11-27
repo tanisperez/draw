@@ -25,7 +25,7 @@ The visual language comes from the Telaio design system. `apps/web/src/styles/to
 | Code panel | CodeMirror 6 |
 | Menus and dialogs | Radix (`radix-ui`) with Telaio tokens as CSS variables |
 | Offline | PWA with `vite-plugin-pwa`; drafts in IndexedDB (`idb-keyval`) |
-| Hosting | Cloudflare Pages, static output in `apps/web/dist` |
+| Hosting | GitHub Pages (draw.tanis.codes), static output in `apps/web/dist`, deployed by `.github/workflows/deploy.yml` |
 
 Not built yet: Google Drive (Google Identity Services and REST), the CLI and the MCP server, templates, presentation mode, comments and version history. They are tracked in the GitHub milestones.
 

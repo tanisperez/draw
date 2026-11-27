@@ -92,15 +92,8 @@ npm run draw -- import legacy.drawio -o legacy.draw.yaml
 
 ## Deployment
 
-`npm run build` produces a fully static site in `apps/web/dist`, served from Cloudflare Pages at `draw.tanis.codes`. The Pages project uses:
+`npm run build` produces a fully static site in `apps/web/dist`, published on GitHub Pages at `draw.tanis.codes`. The workflow in `.github/workflows/deploy.yml` checks every push and pull request (types, lint, tests and build) and deploys `main`. `make deploy` runs it again without a new commit. The custom domain and HTTPS are set in the repository's Pages settings, with the build source set to GitHub Actions.
 
-| Setting | Value |
-| --- | --- |
-| Build command | `npm run build` |
-| Build output directory | `apps/web/dist` |
-| Root directory | repository root |
-| Node.js version | 24 (`NODE_VERSION=24`) |
-
-`apps/web/public/_headers` sets long-lived caching for hashed assets and no caching for `index.html`, the service worker and the manifest.
+GitHub Pages does not take custom cache headers; the service worker keeps the app up to date on its own.
 
 The app is an installable PWA: a service worker precaches the shell, the fonts and the ELK layout worker, so the editor works offline. Drafts live in IndexedDB.
