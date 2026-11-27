@@ -1,0 +1,78 @@
+import { z } from 'zod'
+
+/**
+ * Meaning of a connection. It drives the edge color and the view filters
+ * (Red, Datos, Seguridad, Observabilidad).
+ */
+export const EdgeKind = z.enum(['sync', 'data', 'event', 'security', 'observability', 'network', 'neutral'])
+export type EdgeKind = z.infer<typeof EdgeKind>
+
+export const EdgeStyle = z.enum(['solid', 'dashed', 'dotted', 'thick', 'thin'])
+export type EdgeStyle = z.infer<typeof EdgeStyle>
+
+export const EdgeAnimation = z.enum(['none', 'flow', 'packets', 'pulse'])
+export type EdgeAnimation = z.infer<typeof EdgeAnimation>
+
+export const Route = z.enum(['straight', 'orthogonal', 'curve'])
+export type Route = z.infer<typeof Route>
+
+const Id = z.string().regex(/^[A-Za-z0-9_-]+$/, 'ids may only use letters, digits, "_" and "-"')
+
+export const NodeSchema = z.strictObject({
+  id: Id,
+  /** Component id from the library, for example `app.microservice` or `k8s.namespace`. */
+  type: z.string().min(1),
+  label: z.string().optional(),
+  sub: z.string().optional(),
+  /** Id of the container this node is nested in. */
+  in: Id.optional(),
+  layer: z.string().optional(),
+  link: z.string().optional(),
+  x: z.number().optional(),
+  y: z.number().optional(),
+  w: z.number().positive().optional(),
+  h: z.number().positive().optional(),
+})
+export type DiagramNode = z.infer<typeof NodeSchema>
+
+export const EdgeSchema = z.strictObject({
+  from: Id,
+  to: Id,
+  kind: EdgeKind.optional(),
+  both: z.boolean().optional(),
+  style: EdgeStyle.optional(),
+  anim: EdgeAnimation.optional(),
+  route: Route.optional(),
+  label: z.string().optional(),
+})
+export type DiagramEdge = z.infer<typeof EdgeSchema>
+
+export const DiagramSchema = z
+  .strictObject({
+    pianta: z.literal(1),
+    title: z.string().optional(),
+    nodes: z.array(NodeSchema).default([]),
+    edges: z.array(EdgeSchema).default([]),
+  })
+  .superRefine((diagram, ctx) => {
+    const ids = new Set<string>()
+    diagram.nodes.forEach((node, i) => {
+      if (ids.has(node.id)) {
+        ctx.addIssue({ code: 'custom', path: ['nodes', i, 'id'], message: `duplicate node id "${node.id}"` })
+      }
+      ids.add(node.id)
+    })
+    diagram.nodes.forEach((node, i) => {
+      if (node.in !== undefined && !ids.has(node.in)) {
+        ctx.addIssue({ code: 'custom', path: ['nodes', i, 'in'], message: `unknown container "${node.in}"` })
+      }
+    })
+    diagram.edges.forEach((edge, i) => {
+      for (const end of ['from', 'to'] as const) {
+        if (!ids.has(edge[end])) {
+          ctx.addIssue({ code: 'custom', path: ['edges', i, end], message: `unknown node "${edge[end]}"` })
+        }
+      }
+    })
+  })
+export type Diagram = z.infer<typeof DiagramSchema>
