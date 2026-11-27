@@ -1,29 +1,29 @@
 import { useState, type DragEvent } from 'react'
-import { useReactFlow } from '@xyflow/react'
-import { catalog, type ComponentInfo } from '@pianta/core'
+import { CATEGORIES, catalog, categoryName, cssPaint, iconMarkup, type ComponentInfo } from '@pianta/core'
 import { COMPONENT_MIME } from '../canvas/dnd.ts'
-import { useEditor } from '../store.ts'
+import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
 function matches(item: ComponentInfo, query: string): boolean {
   const q = query.trim().toLowerCase()
-  return q === '' || [item.name, item.id, item.category].some((text) => text.toLowerCase().includes(q))
+  return q === '' || [item.name, item.id, categoryName(item.category)].some((text) => text.toLowerCase().includes(q))
 }
 
 export function Library() {
   const [query, setQuery] = useState('')
-  const { screenToFlowPosition } = useReactFlow()
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  const add = useAddAtCenter()
   const items = catalog.filter((item) => matches(item, query))
-  const categories = [...new Set(items.map((c) => c.category))]
+  const searching = query.trim() !== ''
 
-  /** Adds a component at the center of the visible canvas. */
-  const add = (type: string) => {
-    const pane = document.querySelector('.editor-canvas')?.getBoundingClientRect()
-    if (!pane) return
-    const center = screenToFlowPosition({ x: pane.left + pane.width / 2, y: pane.top + pane.height / 2 })
-    useEditor.getState().addComponent(type, { x: center.x - 96, y: center.y - 32 })
-  }
+  const toggle = (id: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   const onDragStart = (event: DragEvent, type: string) => {
     event.dataTransfer.setData(COMPONENT_MIME, type)
     event.dataTransfer.effectAllowed = 'copy'
@@ -34,45 +34,44 @@ export function Library() {
       <h2 className="panel-title">Biblioteca</h2>
       <label className="search">
         <Icon d={icons.search} size={14} />
-        <input
-          type="search"
-          placeholder="Buscar componente"
-          aria-label="Buscar componente"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <span className="keys">
-          <kbd>⌘</kbd>
-          <kbd>K</kbd>
-        </span>
+        <input type="search" placeholder="Buscar componente" aria-label="Buscar componente" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
-      {categories.length === 0 && <p className="empty">Ningún componente coincide con «{query}».</p>}
-      {categories.map((category) => {
-        const group = items.filter((c) => c.category === category)
+      {items.length === 0 && <p className="empty">Ningún componente coincide con «{query}».</p>}
+      {CATEGORIES.map((category) => {
+        const group = items.filter((c) => c.category === category.id)
+        if (group.length === 0) return null
+        const open = searching || !collapsed.has(category.id)
         return (
-          <section key={category} className="library-group">
+          <section key={category.id} className="library-group">
             <h3 className="library-group-title">
-              <Icon d={icons.chevronDown} size={14} />
-              <span>{category}</span>
-              <span className="count">{group.length}</span>
+              <button type="button" aria-expanded={open} onClick={() => toggle(category.id)}>
+                <span className={open ? 'chevron' : 'chevron is-closed'}>
+                  <Icon d={icons.chevronDown} size={14} />
+                </span>
+                <span className="library-dot" style={{ background: `var(--cat-${category.id})` }} />
+                <span className="library-group-name">{category.name}</span>
+                <span className="count">{group.length}</span>
+              </button>
             </h3>
-            <ul className="library-grid">
-              {group.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className="library-item"
-                    title={`${item.name} · ${item.id}`}
-                    draggable
-                    onDragStart={(e) => onDragStart(e, item.id)}
-                    onClick={() => add(item.id)}
-                  >
-                    <Icon d={item.icon} size={22} />
-                    <span>{item.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {open && (
+              <ul className="library-grid">
+                {group.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="library-item"
+                      title={`${item.name} · ${item.id}`}
+                      draggable
+                      onDragStart={(e) => onDragStart(e, item.id)}
+                      onClick={() => add(item.id)}
+                    >
+                      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconMarkup(item.id, cssPaint, 0, 0, 32) }} />
+                      <span>{item.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         )
       })}

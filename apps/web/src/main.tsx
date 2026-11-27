@@ -11,6 +11,12 @@ import './styles/tokens.css'
 import './styles/app.css'
 import { App } from './App.tsx'
 import { restoreDraft, startAutosave } from './document.ts'
+import { categoryCss } from '@pianta/core'
+
+// Category colors come from core, the same values the exports use.
+const categoryStyle = document.createElement('style')
+categoryStyle.textContent = categoryCss()
+document.head.append(categoryStyle)
 
 await restoreDraft()
 startAutosave()

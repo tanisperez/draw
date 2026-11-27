@@ -77,7 +77,7 @@ export function Canvas() {
     event.preventDefault()
     const at = screenToFlowPosition({ x: event.clientX, y: event.clientY })
     // The pointer holds the component by its center.
-    useEditor.getState().addComponent(type, { x: at.x - 96, y: at.y - 32 })
+    useEditor.getState().addComponent(type, at)
   }
 
   return (

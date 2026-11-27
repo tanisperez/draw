@@ -5,7 +5,6 @@ import {
   componentInfo,
   containerAt,
   absoluteBox,
-  CONTAINER_SIZE,
   isContainer,
   parseDiagram,
   removeEdges,
@@ -58,8 +57,8 @@ interface EditorState {
 
   updateNode: (id: string, patch: Partial<DiagramNode>, coalesceKey?: string) => void
   updateEdge: (index: number, patch: Partial<DiagramEdge>, coalesceKey?: string) => void
-  /** Adds a library component with its top left corner at `at` (diagram coordinates). */
-  addComponent: (type: string, at: Point) => void
+  /** Adds a library component centered on `center` (diagram coordinates). */
+  addComponent: (type: string, center: Point) => void
   connect: (from: string, to: string) => void
   /** Applies a drag: new positions, then nests each moved node in the container under its center. */
   moveNodes: (moves: { id: string; x: number; y: number }[]) => void
@@ -177,12 +176,14 @@ export const useEditor = create<EditorState>()((set, get) => {
     updateNode: (id, patch, coalesceKey) => commit(updateNode(get().diagram, id, patch), { coalesceKey }),
     updateEdge: (index, patch, coalesceKey) => commit(updateEdge(get().diagram, index, patch), { coalesceKey }),
 
-    addComponent: (type, at) => {
+    addComponent: (type, center) => {
       const { diagram } = get()
       const info = componentInfo(type)
       const id = uniqueId(diagram, info.name)
-      const size = isContainer(type) ? { ...CONTAINER_SIZE } : {}
-      const parent = containerAt(diagram, { x: at.x + 8, y: at.y + 8 })
+      // Containers get an explicit size so they can be resized; components use their type's default.
+      const size = isContainer(type) ? { ...info.size } : {}
+      const at = { x: center.x - info.size.w / 2, y: center.y - info.size.h / 2 }
+      const parent = containerAt(diagram, center)
       const origin = parent ? absoluteBox(diagram, parent)! : { x: 0, y: 0 }
       const node: DiagramNode = {
         id,

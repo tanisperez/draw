@@ -1,5 +1,5 @@
 import { useEditor } from '../store.ts'
-import { componentInfo, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
+import { categoryName, componentInfo, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'sync', label: 'Síncrona' },
@@ -91,7 +91,7 @@ function NodeFields({ node }: { node: DiagramNode }) {
       )}
       <TextField label="Capa" value={node.layer} onChange={(layer) => update({ layer }, 'layer')} />
       <TextField label="Enlace" value={node.link} placeholder="https://" onChange={(link) => update({ link }, 'link')} />
-      <p className="field-note">{componentInfo(node.type).category}</p>
+      <p className="field-note">{categoryName(componentInfo(node.type).category)}</p>
     </div>
   )
 }

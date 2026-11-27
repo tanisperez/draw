@@ -1,33 +1,129 @@
-/**
- * Minimal component catalog. The full library (icons and shapes per type)
- * comes from the Formas and Iconos boards of the design and lands later.
- */
+import { ICONS, ICON_NAMES } from './icons.ts'
+
+/** Library categories, in the order of the Iconos boards. The id is the prefix of each component id. */
+export const CATEGORIES = [
+  { id: 'k8s', name: 'Kubernetes y OpenShift', color: '#4f57d8' },
+  { id: 'app', name: 'Aplicaciones', color: '#7b3fbf' },
+  { id: 'data', name: 'Datos', color: '#1d8657' },
+  { id: 'net', name: 'Red y bordes', color: '#1c6fb0' },
+  { id: 'msg', name: 'Mensajería y eventos', color: '#9a6500' },
+  { id: 'sec', name: 'Seguridad e identidad', color: '#cf3535' },
+  { id: 'cloud', name: 'Cloud e infraestructura', color: '#5c606e' },
+  { id: 'people', name: 'Personas y clientes', color: '#b02a78' },
+  { id: 'ops', name: 'Entrega y observabilidad', color: '#0f7a86' },
+] as const
+export type CategoryId = (typeof CATEGORIES)[number]['id']
+
+/** Node outlines, from the "Formas por tipo" and "Formas: bases de datos, colas y topics" boards. */
+export type ShapeId =
+  | 'box'
+  | 'hexagon'
+  | 'portal'
+  | 'wedge'
+  | 'ellipse'
+  | 'parallelogram'
+  | 'cloud'
+  | 'bucket'
+  | 'window'
+  | 'pill'
+  | 'cylinder'
+  | 'queue'
+  | 'topic'
+
+/** Container looks, from the "Enrutado y contenedores" board. */
+export type ContainerStyle = 'namespace' | 'cluster' | 'zone' | 'group'
+
 export interface ComponentInfo {
   id: string
   name: string
-  category: string
-  container?: boolean
-  /** Icon path in a 24x24 box, drawn with a stroke. */
-  icon: string
-}
-
-export const catalog: ComponentInfo[] = [
-  { id: 'k8s.namespace', name: 'Namespace', category: 'Kubernetes y OpenShift', container: true, icon: 'M9 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H9 M15 5h2.5A1.5 1.5 0 0 1 19 6.5v11a1.5 1.5 0 0 1-1.5 1.5H15' },
-  { id: 'app.microservice', name: 'Microservicio', category: 'Aplicaciones', icon: 'M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z M12 12l7.5-4.3 M12 12v8.5 M12 12L4.5 7.7' },
-  { id: 'data.postgres', name: 'PostgreSQL', category: 'Datos', icon: 'M5 6.5c0-1.7 3.1-3 7-3s7 1.3 7 3v11c0 1.7-3.1 3-7 3s-7-1.3-7-3z M5 6.5c0 1.7 3.1 3 7 3s7-1.3 7-3 M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3' },
-  { id: 'net.gateway', name: 'API Gateway', category: 'Red y bordes', icon: 'M4 12h16 M14 6l6 6-6 6 M4 6v12' },
-  { id: 'msg.kafka', name: 'Kafka', category: 'Mensajería y eventos', icon: 'M8 7.5a2 2 0 1 0 0-.01 M8 16.5a2 2 0 1 0 0-.01 M16 12a2 2 0 1 0 0-.01 M10 8l4 3 M10 16l4-3' },
-]
-
-const byId = new Map(catalog.map((c) => [c.id, c]))
-
-export function componentInfo(type: string): ComponentInfo {
-  return byId.get(type) ?? { id: type, name: type, category: 'Otros', icon: 'M5 5h14v14H5z' }
+  category: CategoryId
+  shape: ShapeId
+  container?: ContainerStyle
+  /** Default size, in px. */
+  size: { w: number; h: number }
 }
 
 export const NODE_SIZE = { w: 192, h: 64 }
 export const CONTAINER_SIZE = { w: 480, h: 340 }
 
+const SHAPE_SIZE: Partial<Record<ShapeId, { w: number; h: number }>> = {
+  cloud: { w: 216, h: 84 },
+  bucket: { w: 192, h: 76 },
+  cylinder: { w: 192, h: 88 },
+  queue: { w: 232, h: 64 },
+  topic: { w: 232, h: 64 },
+}
+
+const SHAPES: Record<string, ShapeId> = {
+  'k8s.pod': 'hexagon',
+  'k8s.deployment': 'hexagon',
+  'k8s.job': 'hexagon',
+  'net.gateway': 'portal',
+  'net.lb': 'wedge',
+  'net.router': 'ellipse',
+  'net.switch': 'ellipse',
+  'app.function': 'parallelogram',
+  'cloud.cloud': 'cloud',
+  'data.bucket': 'bucket',
+  'app.webapp': 'window',
+  'people.browser': 'window',
+  'people.user': 'pill',
+  'people.team': 'pill',
+  'data.database': 'cylinder',
+  'data.docdb': 'cylinder',
+  'data.warehouse': 'cylinder',
+  'msg.queue': 'queue',
+  'msg.topic': 'topic',
+}
+
+const CONTAINERS: Record<string, ContainerStyle> = {
+  'k8s.cluster': 'cluster',
+  'k8s.namespace': 'namespace',
+  'cloud.region': 'cluster',
+  'cloud.zone': 'zone',
+  'cloud.vpc': 'zone',
+  group: 'group',
+}
+
+/** Older ids kept so existing documents still render with the right look. */
+const ALIASES: Record<string, string> = {
+  'data.postgres': 'data.database',
+  'msg.kafka': 'msg.stream',
+}
+
+function build(id: string, name: string): ComponentInfo {
+  const category = id.split('.')[0] as CategoryId
+  const container = CONTAINERS[id]
+  const shape = SHAPES[id] ?? 'box'
+  const size = container ? CONTAINER_SIZE : (SHAPE_SIZE[shape] ?? NODE_SIZE)
+  return { id, name, category, shape, size, ...(container ? { container } : {}) }
+}
+
+export const catalog: ComponentInfo[] = [
+  ...Object.entries(ICON_NAMES).map(([id, name]) => build(id, name)),
+  { id: 'group', name: 'Grupo', category: 'cloud', shape: 'box', container: 'group', size: CONTAINER_SIZE },
+]
+
+const byId = new Map(catalog.map((c) => [c.id, c]))
+
+export function componentInfo(type: string): ComponentInfo {
+  const known = byId.get(type) ?? byId.get(ALIASES[type] ?? '')
+  if (known) return known
+  const prefix = type.split('.')[0]
+  const category = (CATEGORIES.some((c) => c.id === prefix) ? prefix : 'cloud') as CategoryId
+  return { id: type, name: type, category, shape: 'box', size: NODE_SIZE }
+}
+
+/** Icon artwork for a type, falling back to a plain square. */
+export function iconFor(type: string): string {
+  const id = byId.has(type) ? type : ALIASES[type]
+  return (id && ICONS[id]) || '<rect x="5" y="5" width="14" height="14" rx="3" fill="{c}" fill-opacity="0.2"/>'
+}
+
+export function categoryName(id: CategoryId): string {
+  return CATEGORIES.find((c) => c.id === id)!.name
+}
+
 export function isContainer(type: string): boolean {
-  return componentInfo(type).container === true
+  return componentInfo(type).container !== undefined
 }

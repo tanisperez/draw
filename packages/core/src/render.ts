@@ -1,4 +1,5 @@
-import { componentInfo, isContainer } from './catalog.ts'
+import { componentInfo, iconFor, isContainer } from './catalog.ts'
+import { outline } from './shapes.ts'
 import { absoluteBox, nodeSize, type Box, type Point } from './geometry.ts'
 import type { Paint } from './paint.ts'
 import type { Diagram, DiagramEdge, DiagramNode, Route } from './schema.ts'
@@ -18,37 +19,64 @@ export function escapeXml(text: string): string {
 
 const n = (value: number) => Number(value.toFixed(2)).toString()
 
+/** Shortens a label so it fits `width` px, by an estimate (there is no DOM to measure). */
+export function fitText(text: string, width: number, fontSize: number, mono = false): string {
+  const max = Math.floor(width / (fontSize * (mono ? 0.6 : 0.56)))
+  if (text.length <= max) return text
+  return max <= 1 ? '…' : `${text.slice(0, max - 1).trimEnd()}…`
+}
+
+/**
+ * Icon tile of a component type: the rounded square with the category tint and
+ * the icon drawn with the category color, `size` px wide at (x, y).
+ */
+export function iconMarkup(type: string, paint: Paint, x: number, y: number, size = 36): string {
+  const cat = paint.category[componentInfo(type).category]
+  const art = iconFor(type).replaceAll('{c}', cat.stroke).replaceAll('{bg}', paint.raised)
+  return (
+    `<svg x="${n(x)}" y="${n(y)}" width="${size}" height="${size}" viewBox="0 0 32 32">` +
+    `<rect x="0.5" y="0.5" width="31" height="31" rx="9" fill="${cat.tile}" stroke="${cat.stroke}" stroke-opacity="0.16"/>` +
+    `<g transform="translate(4 4)" fill="none" stroke="${cat.stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${art}</g></svg>`
+  )
+}
+
 /** Inner markup of a component node, in a box at (0, 0) of the given size. */
 export function nodeMarkup(node: DiagramNode, paint: Paint, size = nodeSize(node)): string {
   const { w, h } = size
   const info = componentInfo(node.type)
-  const label = node.label ?? info.name
-  const textX = 60
-  const labelY = node.sub ? h / 2 - 3 : h / 2 + 4.5
+  const cat = paint.category[info.category]
+  const shape = outline(info.shape, w, h, { fill: paint.raised, stroke: cat.border, tint: cat.tile, mark: cat.stroke })
+  const { left, right, top, bottom } = shape.inset
+  const cy = top + (h - top - bottom) / 2
+  const textX = left + 48
+  const room = w - textX - right
+  const label = fitText(node.label ?? info.name, room, 13)
+  const labelY = node.sub ? cy - 3 : cy + 4.5
   return [
-    `<rect x="0.5" y="0.5" width="${n(w - 1)}" height="${n(h - 1)}" rx="12" fill="${paint.raised}" stroke="${paint.borderStrong}" stroke-width="1"/>`,
-    `<g transform="translate(12 ${n(h / 2 - 18)})">`,
-    `<rect x="0.5" y="0.5" width="35" height="35" rx="9" fill="${paint.accentSubtle}" stroke="${paint.accent}" stroke-opacity="0.16"/>`,
-    `<path d="${info.icon}" transform="translate(6 6)" fill="none" stroke="${paint.accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
-    `</g>`,
-    `<text x="${textX}" y="${n(labelY)}" font-family="${escapeXml(FONT_SANS)}" font-size="13" font-weight="600" fill="${paint.fg}">${escapeXml(label)}</text>`,
+    shape.markup,
+    iconMarkup(node.type, paint, left, cy - 18),
+    `<text x="${n(textX)}" y="${n(labelY)}" font-family="${escapeXml(FONT_SANS)}" font-size="13" font-weight="600" fill="${paint.fg}">${escapeXml(label)}</text>`,
     node.sub
-      ? `<text x="${textX}" y="${n(h / 2 + 13)}" font-family="${escapeXml(FONT_MONO)}" font-size="11" fill="${paint.fgMuted}">${escapeXml(node.sub)}</text>`
+      ? `<text x="${n(textX)}" y="${n(cy + 13)}" font-family="${escapeXml(FONT_MONO)}" font-size="11" fill="${paint.fgMuted}">${escapeXml(fitText(node.sub, room, 11, true))}</text>`
       : '',
   ].join('')
 }
 
-/** Inner markup of a container: dashed frame with its label in the top left corner. */
+/** Inner markup of a container, in the style of its type: namespace, cluster, zone or group. */
 export function containerMarkup(node: DiagramNode, paint: Paint, size = nodeSize(node)): string {
   const { w, h } = size
   const info = componentInfo(node.type)
-  const label = node.label ?? node.id
+  const label = fitText(node.label ?? node.id, w - 52, 11.5, true)
+  const frame = {
+    namespace: `rx="12" fill="${paint.bg}" stroke="${paint.borderHover}" stroke-dasharray="5 4"`,
+    cluster: `rx="16" fill="${paint.surface}" stroke="${paint.borderStrong}"`,
+    // Zones (VPC, availability zone) take the accent tint, whatever their category.
+    zone: `rx="14" fill="${paint.accentSubtle}" stroke="${paint.category.k8s.border}"`,
+    group: `rx="12" fill="none" stroke="${paint.borderStrong}" stroke-dasharray="5 4"`,
+  }[info.container ?? 'namespace']
   return [
-    `<rect x="1" y="1" width="${n(w - 2)}" height="${n(h - 2)}" rx="12" fill="${paint.bg}" stroke="${paint.borderHover}" stroke-width="1" stroke-dasharray="5 4"/>`,
-    `<g transform="translate(12 10)">`,
-    `<rect x="0.5" y="0.5" width="19" height="19" rx="6" fill="${paint.accentSubtle}" stroke="${paint.accent}" stroke-opacity="0.16"/>`,
-    `<path d="${info.icon}" transform="translate(2 2) scale(0.67)" fill="none" stroke="${paint.accent}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
-    `</g>`,
+    `<rect x="0.5" y="0.5" width="${n(w - 1)}" height="${n(h - 1)}" stroke-width="1" ${frame}/>`,
+    iconMarkup(node.type, paint, 12, 10, 20),
     `<text x="39" y="24" font-family="${escapeXml(FONT_MONO)}" font-size="11.5" fill="${paint.fgMuted}">${escapeXml(label)}</text>`,
   ].join('')
 }

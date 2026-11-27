@@ -1,4 +1,4 @@
-import { CONTAINER_SIZE, NODE_SIZE, isContainer } from './catalog.ts'
+import { componentInfo, isContainer } from './catalog.ts'
 import type { Diagram, DiagramNode } from './schema.ts'
 
 export interface Point {
@@ -12,7 +12,7 @@ export interface Box extends Point {
 
 /** Size of a node, falling back to the default for its kind. */
 export function nodeSize(node: DiagramNode): { w: number; h: number } {
-  const fallback = isContainer(node.type) ? CONTAINER_SIZE : NODE_SIZE
+  const fallback = componentInfo(node.type).size
   return { w: node.w ?? fallback.w, h: node.h ?? fallback.h }
 }
 

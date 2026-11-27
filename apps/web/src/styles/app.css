@@ -373,24 +373,46 @@ kbd {
   gap: 3px;
 }
 .library-group-title {
+  margin: 0;
+}
+.library-group-title button {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   height: var(--menu-row-height);
-  margin: 0;
   padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--fg);
+  text-align: left;
+  cursor: pointer;
 }
-.library-group-title > span:not(.count) {
+.library-group-title button:hover {
+  background: var(--hover);
+}
+.chevron {
+  display: flex;
+  color: var(--fg-muted);
+  transition: transform 120ms;
+}
+.chevron.is-closed {
+  transform: rotate(-90deg);
+}
+.library-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.library-group-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.library-group-title .icon {
-  color: var(--fg-muted);
 }
 .count {
   font-family: var(--font-mono);

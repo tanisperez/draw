@@ -32,13 +32,13 @@ nodes:
     x: 40
     y: 248
   - id: postgres
-    type: data.postgres
+    type: data.database
     label: PostgreSQL
     sub: StatefulSet
     x: 880
     y: 80
   - id: kafka
-    type: msg.kafka
+    type: msg.stream
     label: Kafka
     sub: 3 brokers
     x: 880
