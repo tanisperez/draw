@@ -13,6 +13,7 @@ import {
 } from '@xyflow/react'
 import { useEditor } from '../store.ts'
 import { COMPONENT_MIME } from './dnd.ts'
+import { hasUnsavedChanges, openSource } from '../document.ts'
 import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
 import { EdgeMarkers, PiantaEdge } from './PiantaEdge.tsx'
@@ -50,11 +51,19 @@ export function Canvas() {
   const onConnect: OnConnect = ({ source, target }) => useEditor.getState().connect(source, target)
 
   const onDragOver = (event: DragEvent) => {
-    if (!event.dataTransfer.types.includes(COMPONENT_MIME)) return
+    const types = event.dataTransfer.types
+    if (!types.includes(COMPONENT_MIME) && !types.includes('Files')) return
     event.preventDefault()
     event.dataTransfer.dropEffect = 'copy'
   }
   const onDrop = (event: DragEvent) => {
+    const file = event.dataTransfer.files[0]
+    if (file) {
+      event.preventDefault()
+      if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Abrir ' + file.name + '?')) return
+      void file.text().then((text) => openSource(text, file.name))
+      return
+    }
     const type = event.dataTransfer.getData(COMPONENT_MIME)
     if (!type) return
     event.preventDefault()
@@ -66,6 +75,12 @@ export function Canvas() {
   return (
     <div className="canvas-host" onDragOver={onDragOver} onDrop={onDrop}>
       <EdgeMarkers />
+      {diagram.nodes.length === 0 && (
+        <div className="canvas-empty">
+          <strong>Diagrama vacío</strong>
+          <span>Arrastra un componente desde la biblioteca, escribe YAML en el panel de código o suelta aquí un archivo .pianta.yaml.</span>
+        </div>
+      )}
       <ReactFlow<PiantaNode, PiantaEdgeType>
         nodes={nodes}
         edges={edges}

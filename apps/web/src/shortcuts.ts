@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useEditor } from './store.ts'
+import { openFile, saveFile } from './document.ts'
 
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -10,9 +11,20 @@ function isTyping(target: EventTarget | null): boolean {
 export function useShortcuts() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isTyping(event.target)) return
       const mod = event.metaKey || event.ctrlKey
       const key = event.key.toLowerCase()
+      // File shortcuts work everywhere, also while typing.
+      if (mod && key === 's') {
+        event.preventDefault()
+        void saveFile(event.shiftKey)
+        return
+      }
+      if (mod && key === 'o') {
+        event.preventDefault()
+        void openFile()
+        return
+      }
+      if (isTyping(event.target)) return
       const editor = useEditor.getState()
       if (mod && key === 'z') {
         event.preventDefault()

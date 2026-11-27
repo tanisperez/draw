@@ -207,14 +207,34 @@ kbd {
   background: var(--border-strong);
 }
 .doc-name {
+  field-sizing: content;
+  min-width: 8ch;
+  max-width: 260px;
+  height: 26px;
+  padding: 0 4px;
+  margin-left: -4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
   font-weight: 500;
   color: var(--fg);
-  overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  outline: none;
+}
+.doc-name:hover {
+  border-color: var(--border-strong);
+}
+.doc-name:focus {
+  border-color: var(--accent);
+  background: var(--raised);
+}
+.file-menu-trigger {
+  width: auto;
+  gap: 2px;
+  padding: 0 4px;
 }
 .doc-ext {
-  margin-left: -10px;
+  margin-left: -8px;
   font-family: var(--font-mono);
   color: var(--fg-subtle);
 }
@@ -231,6 +251,22 @@ kbd {
   font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
+}
+.badge.tone-success {
+  background: var(--success-subtle);
+  color: var(--success);
+}
+.badge.tone-warning {
+  background: var(--warning-subtle);
+  color: var(--warning);
+}
+.badge.tone-danger {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+.badge.tone-neutral {
+  background: var(--hover);
+  color: var(--fg-muted);
 }
 .badge .dot {
   width: 6px;
@@ -875,10 +911,65 @@ kbd {
   position: absolute;
   inset: 0;
 }
+.canvas-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 340px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  pointer-events: none;
+}
+.canvas-empty strong {
+  font-size: 13px;
+  color: var(--fg);
+}
 .react-flow__connectionline path,
 .react-flow__connection-path {
   stroke: var(--accent);
   stroke-width: 2;
+}
+
+/* Menus (Radix dropdown) */
+.menu {
+  min-width: 240px;
+  padding: 4px;
+  background: var(--overlay);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--fg);
+  z-index: 50;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--menu-row-height);
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  outline: none;
+  cursor: default;
+  user-select: none;
+}
+.menu-item[data-highlighted] {
+  background: var(--accent-subtle);
+}
+.menu-item[data-disabled] {
+  color: var(--fg-subtle);
+}
+.menu-separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border);
 }
 
 /* Responsive layout. Kept last so it overrides the base rules above. */

@@ -47,8 +47,9 @@ interface EditorState {
 
   /** Replaces the source from the code panel and re-parses it. */
   setSource: (source: string) => void
-  /** Loads a whole new document, clearing history. */
-  load: (source: string) => boolean
+  /** Loads a whole new document, clearing history. Invalid text is kept so it can be fixed. */
+  load: (source: string) => void
+  setTitle: (title: string | undefined) => void
   undo: () => void
   redo: () => void
   select: (selection: Selection) => void
@@ -68,6 +69,10 @@ const initial = parseDiagram(sampleDiagram)
 if (!initial.ok) throw new Error('The sample diagram must be valid')
 
 const emptySelection: Selection = { nodes: [], edges: [] }
+const emptyDiagram: Diagram = { pianta: 1, nodes: [], edges: [] }
+
+/** Source of a new, empty document. */
+export const NEW_DOCUMENT = 'pianta: 1\ntitle: sin-titulo\nnodes: []\nedges: []\n'
 
 export const useEditor = create<EditorState>()((set, get) => {
   /**
@@ -120,9 +125,14 @@ export const useEditor = create<EditorState>()((set, get) => {
 
     load: (source) => {
       const result = parseDiagram(source)
-      if (!result.ok) return false
-      set({ source, diagram: result.diagram, issues: [], past: [], future: [], lastEdit: null, selection: emptySelection })
-      return true
+      const reset = { source, past: [], future: [], lastEdit: null, selection: emptySelection }
+      if (result.ok) set({ ...reset, diagram: result.diagram, issues: [] })
+      else set({ ...reset, diagram: emptyDiagram, issues: result.issues })
+    },
+
+    setTitle: (title) => {
+      const { title: _old, ...rest } = get().diagram
+      commit(title ? { ...rest, title } : rest, { coalesceKey: 'title' })
     },
 
     undo: () => {

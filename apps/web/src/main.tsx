@@ -10,6 +10,10 @@ import '@xyflow/react/style.css'
 import './styles/tokens.css'
 import './styles/app.css'
 import { App } from './App.tsx'
+import { restoreDraft, startAutosave } from './document.ts'
+
+await restoreDraft()
+startAutosave()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

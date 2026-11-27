@@ -15,6 +15,8 @@
     "@fontsource/geist-mono": "^5.3.0",
     "@pianta/core": "^0.0.0",
     "@xyflow/react": "^13.0.3",
+    "idb-keyval": "^6.3.0",
+    "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.0"

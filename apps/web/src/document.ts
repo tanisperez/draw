@@ -1,0 +1,168 @@
+import { create } from 'zustand'
+import { createStore, get as idbGet, set as idbSet } from 'idb-keyval'
+import { NEW_DOCUMENT, useEditor } from './store.ts'
+
+/**
+ * Where the current document lives: a local draft that is always kept up to
+ * date in IndexedDB, and optionally a file on disk the user opened or saved.
+ */
+interface DocumentState {
+  /** Handle of the file on disk, when the browser supports the File System Access API. */
+  fileHandle: FileSystemFileHandle | null
+  fileName: string | null
+  /** Source as last written to (or read from) the file, to tell whether it has unsaved changes. */
+  savedSource: string | null
+  draft: 'saving' | 'saved' | 'error'
+}
+
+export const useDocument = create<DocumentState>()(() => ({
+  fileHandle: null,
+  fileName: null,
+  savedSource: null,
+  draft: 'saved',
+}))
+
+interface StoredDraft {
+  source: string
+  fileHandle: FileSystemFileHandle | null
+  fileName: string | null
+  savedSource: string | null
+}
+
+const db = createStore('pianta', 'drafts')
+const DRAFT_KEY = 'current'
+const AUTOSAVE_MS = 400
+
+const yamlTypes: FilePickerAcceptType[] = [
+  { description: 'Diagrama de Pianta', accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'] } },
+]
+
+/** Restores the last draft, if any. Called once before the first render. */
+export async function restoreDraft(): Promise<void> {
+  try {
+    const draft = await idbGet<StoredDraft>(DRAFT_KEY, db)
+    if (!draft) return
+    useEditor.getState().load(draft.source)
+    useDocument.setState({ fileHandle: draft.fileHandle, fileName: draft.fileName, savedSource: draft.savedSource })
+  } catch {
+    // A missing or broken store just means starting from the sample.
+  }
+}
+
+/** Keeps the draft in IndexedDB in step with every change. */
+export function startAutosave(): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const save = async () => {
+    const { source } = useEditor.getState()
+    const { fileHandle, fileName, savedSource } = useDocument.getState()
+    try {
+      await idbSet(DRAFT_KEY, { source, fileHandle, fileName, savedSource } satisfies StoredDraft, db)
+      useDocument.setState({ draft: 'saved' })
+    } catch {
+      useDocument.setState({ draft: 'error' })
+    }
+  }
+  const schedule = () => {
+    useDocument.setState({ draft: 'saving' })
+    clearTimeout(timer)
+    timer = setTimeout(save, AUTOSAVE_MS)
+  }
+  const unsubEditor = useEditor.subscribe((state, prev) => {
+    if (state.source !== prev.source) schedule()
+  })
+  const unsubDocument = useDocument.subscribe((state, prev) => {
+    if (state.fileHandle !== prev.fileHandle || state.savedSource !== prev.savedSource) schedule()
+  })
+  return () => {
+    clearTimeout(timer)
+    unsubEditor()
+    unsubDocument()
+  }
+}
+
+export function hasUnsavedChanges(): boolean {
+  const { source, diagram } = useEditor.getState()
+  const { savedSource } = useDocument.getState()
+  if (savedSource === null) return diagram.nodes.length > 0
+  return source !== savedSource
+}
+
+export function newDocument(): void {
+  if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Empezar uno nuevo?')) return
+  useEditor.getState().load(NEW_DOCUMENT)
+  useDocument.setState({ fileHandle: null, fileName: null, savedSource: null })
+}
+
+/** Opens a text source as the current document. */
+export function openSource(source: string, fileName: string | null, fileHandle: FileSystemFileHandle | null = null): void {
+  useEditor.getState().load(source)
+  useDocument.setState({ fileHandle, fileName, savedSource: source })
+}
+
+export async function openFile(): Promise<void> {
+  if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Abrir otro?')) return
+  if (window.showOpenFilePicker) {
+    try {
+      const [handle] = await window.showOpenFilePicker({ types: yamlTypes, id: 'pianta' })
+      const file = await handle.getFile()
+      openSource(await file.text(), file.name, handle)
+    } catch (error) {
+      if (!isAbort(error)) throw error
+    }
+    return
+  }
+  const file = await pickWithInput()
+  if (file) openSource(await file.text(), file.name)
+}
+
+/** Saves to the current file, or asks where to save when there is none (or `as` is set). */
+export async function saveFile(as = false): Promise<void> {
+  const { source, diagram } = useEditor.getState()
+  const { fileHandle } = useDocument.getState()
+  const suggestedName = `${diagram.title ?? 'sin-titulo'}.pianta.yaml`
+
+  if (window.showSaveFilePicker) {
+    try {
+      let handle = as ? null : fileHandle
+      if (handle && (await handle.queryPermission?.({ mode: 'readwrite' })) !== 'granted') {
+        if ((await handle.requestPermission?.({ mode: 'readwrite' })) !== 'granted') handle = null
+      }
+      handle ??= await window.showSaveFilePicker({ types: yamlTypes, suggestedName, id: 'pianta' })
+      const writable = await handle.createWritable()
+      await writable.write(source)
+      await writable.close()
+      useDocument.setState({ fileHandle: handle, fileName: handle.name, savedSource: source })
+    } catch (error) {
+      if (!isAbort(error)) throw error
+    }
+    return
+  }
+
+  // Browsers without the API get a download; there is no file to keep writing to.
+  download(new Blob([source], { type: 'application/yaml' }), suggestedName)
+  useDocument.setState({ fileName: suggestedName, savedSource: source })
+}
+
+export function download(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function isAbort(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
+function pickWithInput(): Promise<File | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.yaml,.yml,application/yaml'
+    input.addEventListener('change', () => resolve(input.files?.[0] ?? null))
+    input.addEventListener('cancel', () => resolve(null))
+    input.click()
+  })
+}
