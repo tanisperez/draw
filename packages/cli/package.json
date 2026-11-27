@@ -1,0 +1,29 @@
+{
+  "name": "@pianta/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pianta command line and MCP server, on top of @pianta/core.",
+  "bin": {
+    "pianta": "./src/main.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@pianta/core": "^0.0.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "elkjs": "^0.12.2",
+    "zod": "^4.6.7"
+  }
+}

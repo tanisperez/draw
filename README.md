@@ -7,6 +7,7 @@ Pianta is a browser-based architecture diagram editor, an alternative to Draw.io
 | Path | Contents |
 | --- | --- |
 | `packages/core` | Everything that does not need a browser: the schema, YAML parsing and serialization, edit operations, the component catalog and shapes, the SVG renderer, layout input and output for ELK, share links, and the draw.io and Mermaid importers and exporters. No React and no DOM, so a CLI and an MCP server can share it and render exactly what the editor shows. |
+| `packages/cli` | The `pianta` command line and MCP server for agents such as Claude Code. Runs on Node 24 straight from the TypeScript sources. |
 | `apps/web` | The editor: React, Vite and React Flow, state in Zustand, CodeMirror for the code panel, Radix for menus and dialogs. |
 
 ## The .pianta.yaml format
@@ -74,6 +75,20 @@ npm test           # core tests (Vitest)
 npm run typecheck
 npm run build      # static output in apps/web/dist
 ```
+
+## Command line and MCP server
+
+The CLI renders exactly what the editor shows, because both use the core renderer. PNG output uses resvg with the system fonts (Geist when it is installed).
+
+```bash
+npm run pianta -- check diagram.pianta.yaml
+npm run pianta -- render diagram.pianta.yaml -o diagram.png --theme dark --legend bottom-left
+npm run pianta -- render diagram.pianta.yaml -o diagram.svg
+npm run pianta -- layout diagram.pianta.yaml --in shop-api
+npm run pianta -- import legacy.drawio -o legacy.pianta.yaml
+```
+
+`render` also writes `.drawio` and `.mmd` (Mermaid). `pianta mcp` starts an MCP server over stdio with five tools: `render_diagram` (returns a PNG to look at), `validate_diagram`, `apply_patch` (small operations such as `add_node` or `update_edge`, written to the file), `list_components` and `import_source`. The repository's `.mcp.json` registers it for Claude Code.
 
 ## Deployment
 
