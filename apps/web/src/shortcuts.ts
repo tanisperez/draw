@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useEditor } from './store.ts'
-import { openFile, saveFile } from './document.ts'
+import { openFile, saveFile, useDocument } from './document.ts'
+import { saveToDrive } from './drive/sync.ts'
 import { useUi } from './ui.ts'
 
 /** Text fields, menus and dialogs keep their own keys; canvas shortcuts stay out of them. */
@@ -19,7 +20,9 @@ export function useShortcuts() {
       // File shortcuts work everywhere, also while typing.
       if (mod && key === 's') {
         event.preventDefault()
-        void saveFile(event.shiftKey)
+        // A document linked to Drive saves there; Save as always asks for a local file.
+        if (useDocument.getState().drive && !event.shiftKey) void saveToDrive()
+        else void saveFile(event.shiftKey)
         return
       }
       if (mod && key === 'k') {

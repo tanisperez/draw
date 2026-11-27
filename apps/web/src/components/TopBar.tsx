@@ -10,6 +10,9 @@ import { ShareDialog } from './ShareDialog.tsx'
 import { TemplateGallery } from './TemplateGallery.tsx'
 import { HistoryDialog } from './HistoryDialog.tsx'
 import { GenerateDialog } from './GenerateDialog.tsx'
+import { DriveConflictDialog, DriveFilesDialog } from './DriveDialogs.tsx'
+import { driveAvailable, isConnected } from '../drive/auth.ts'
+import { disconnectDrive, openFromDrive, saveToDrive } from '../drive/sync.ts'
 import { useUi } from '../ui.ts'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -63,6 +66,8 @@ export function TopBar() {
         </button>
         <ExportDialog open={exportOpen} onOpenChange={(open) => useUi.setState({ exportOpen: open })} />
         <ImportDialog />
+        <DriveFilesDialog />
+        <DriveConflictDialog />
         <TemplateGallery />
         <HistoryDialog />
         <GenerateDialog />
@@ -73,6 +78,7 @@ export function TopBar() {
 }
 
 function FileMenu() {
+  const linkedToDrive = useDocument((s) => s.drive !== null)
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -91,6 +97,19 @@ function FileMenu() {
           <DropdownMenu.Separator className="menu-separator" />
           <MenuItem label="Guardar" keys={[MOD, 'S']} onSelect={() => void saveFile()} />
           <MenuItem label="Guardar como…" keys={[SHIFT, MOD, 'S']} onSelect={() => void saveFile(true)} />
+          <DropdownMenu.Separator className="menu-separator" />
+          {driveAvailable() ? (
+            <>
+              <MenuItem label="Abrir desde Google Drive…" onSelect={() => void openFromDrive()} />
+              <MenuItem label={linkedToDrive ? 'Guardar en Drive' : 'Guardar en Drive…'} onSelect={() => void saveToDrive()} />
+              {linkedToDrive && <MenuItem label="Guardar en Drive como…" onSelect={() => void saveToDrive(true)} />}
+              {isConnected() && <MenuItem label="Desconectar Google Drive" onSelect={disconnectDrive} />}
+            </>
+          ) : (
+            <DropdownMenu.Item className="menu-item" disabled>
+              <span>Google Drive no está configurado</span>
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Separator className="menu-separator" />
           <MenuItem label="Historial de versiones" keys={[isMac ? '⌥' : 'Alt', MOD, 'H']} onSelect={() => useUi.setState({ historyOpen: true })} />
         </DropdownMenu.Content>
@@ -117,7 +136,33 @@ function MenuItem({ label, keys, onSelect }: { label: string; keys?: string[]; o
 /** Save state, as in the "Estados de guardado" board: the draft is local, the file is optional. */
 function SaveBadge() {
   const source = useEditor((s) => s.source)
-  const { fileName, savedSource, draft } = useDocument()
+  const { fileName, savedSource, draft, drive, driveStatus, driveError } = useDocument()
+
+  if (drive) {
+    // Linked to Drive: its state wins, as in the "Estados de guardado" board.
+    const changed = savedSource !== source
+    const state =
+      driveStatus === 'saving'
+        ? { tone: 'neutral', text: 'Guardando…', detail: 'Subiendo los cambios a Drive.' }
+        : driveStatus === 'offline'
+          ? { tone: 'warning', text: 'Sin conexión', detail: 'Se guarda en este equipo y se sube al volver.' }
+          : driveStatus === 'conflict'
+            ? { tone: 'danger', text: 'Conflicto con Drive', detail: 'Hay una versión más nueva en Drive.' }
+            : driveStatus === 'reconnect'
+              ? { tone: 'warning', text: 'Conecta Drive de nuevo', detail: `Los cambios están a salvo en este equipo. ${driveError ?? ''}` }
+              : driveStatus === 'error'
+                ? { tone: 'danger', text: 'No se pudo guardar en Drive', detail: driveError ?? '' }
+                : changed
+                  ? { tone: 'neutral', text: 'Cambios en cola', detail: 'Se subirán a Drive en unos segundos.' }
+                  : { tone: 'success', text: 'Guardado en Drive', detail: drive.name }
+    const action = driveStatus === 'reconnect' || driveStatus === 'error' || driveStatus === 'conflict'
+    return (
+      <button type="button" className={`badge tone-${state.tone} badge-button`} title={state.detail} disabled={!action} onClick={() => void saveToDrive()}>
+        <span className="dot" />
+        {state.text}
+      </button>
+    )
+  }
 
   let tone = 'info'
   let text = 'Solo en este equipo'

@@ -76,6 +76,17 @@ npm run typecheck
 npm run build      # static output in apps/web/dist
 ```
 
+## Google Drive
+
+Drive support runs entirely in the browser with Google Identity Services and the Drive REST API; there is no backend. It stays off until a client ID is configured.
+
+1. In Google Cloud Console, enable the Google Drive API and the Google Picker API.
+2. Create an OAuth client ID of type "Web application" with the authorized JavaScript origins `https://draw.tanis.codes` and `http://localhost:5173`. The consent screen only needs the `drive.file` scope, which Google does not review: Draw only sees the files it creates or the ones opened with it.
+3. For the Picker, create an API key restricted to the Picker API and the same origins, and note the project number.
+4. Add them as repository variables `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY` and `GOOGLE_APP_ID` (Settings, Secrets and variables, Actions, Variables). For local development, copy `apps/web/.env.example` to `apps/web/.env.local`.
+
+Access tokens last one hour and a static site gets no refresh token, so the editor renews them silently while it is open. Every change is saved to the local draft first and uploaded a few seconds later; offline, uploads wait for the connection. If Drive has a newer version than the one being edited, the editor asks whether to keep this copy, use Drive's or save this one as a copy.
+
 ## Command line and MCP server
 
 The CLI renders exactly what the editor shows, because both use the core renderer. PNG output uses resvg with the system fonts (Geist when it is installed).

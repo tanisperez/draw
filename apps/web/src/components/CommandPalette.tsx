@@ -6,6 +6,8 @@ import { VIEWS, useEditor, type ViewId } from '../store.ts'
 import { newDocument, openFile, openSample, saveFile } from '../document.ts'
 import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'
 import { useUi } from '../ui.ts'
+import { driveAvailable } from '../drive/auth.ts'
+import { openFromDrive, saveToDrive } from '../drive/sync.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
@@ -80,6 +82,12 @@ function PaletteBody({ close }: { close: () => void }) {
       { key: 'a:templates', group: 'Acciones', title: 'Nuevo desde plantilla…', run: () => useUi.setState({ templatesOpen: true }) },
       { key: 'a:open', group: 'Acciones', title: 'Abrir…', keys: [MOD, 'O'], run: () => void openFile() },
       { key: 'a:sample', group: 'Acciones', title: 'Abrir ejemplo', run: openSample },
+      ...(driveAvailable()
+        ? [
+            { key: 'a:drive-open', group: 'Acciones', title: 'Abrir desde Google Drive…', run: () => void openFromDrive() },
+            { key: 'a:drive-save', group: 'Acciones', title: 'Guardar en Drive', run: () => void saveToDrive() },
+          ]
+        : []),
       { key: 'a:save', group: 'Acciones', title: 'Guardar', keys: [MOD, 'S'], run: () => void saveFile() },
       { key: 'a:saveas', group: 'Acciones', title: 'Guardar como…', keys: [SHIFT, MOD, 'S'], run: () => void saveFile(true) },
       { key: 'a:export', group: 'Acciones', title: 'Exportar…', run: () => useUi.setState({ exportOpen: true }) },

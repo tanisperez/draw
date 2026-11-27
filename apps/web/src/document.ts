@@ -6,11 +6,25 @@ import { recordVersion } from './history.ts'
 import { NEW_DOCUMENT, useEditor } from './store.ts'
 import { sourceFromFile } from './export.ts'
 
+/** A document linked to a Google Drive file. */
+export interface DriveLink {
+  id: string
+  name: string
+  /** Drive version this copy last read or wrote; a newer one in Drive means a conflict. */
+  version: string
+}
+
+export type DriveStatus = 'idle' | 'saving' | 'saved' | 'offline' | 'conflict' | 'reconnect' | 'error'
+
 /**
  * Where the current document lives: a local draft that is always kept up to
- * date in IndexedDB, and optionally a file on disk the user opened or saved.
+ * date in IndexedDB, and optionally a file on disk or in Google Drive.
  */
 interface DocumentState {
+  /** The Drive file this document is linked to; fileName and savedSource then refer to it. */
+  drive: DriveLink | null
+  driveStatus: DriveStatus
+  driveError: string | null
   /** Handle of the file on disk, when the browser supports the File System Access API. */
   fileHandle: FileSystemFileHandle | null
   fileName: string | null
@@ -20,6 +34,9 @@ interface DocumentState {
 }
 
 export const useDocument = create<DocumentState>()(() => ({
+  drive: null,
+  driveStatus: 'idle',
+  driveError: null,
   fileHandle: null,
   fileName: null,
   savedSource: null,
@@ -28,6 +45,7 @@ export const useDocument = create<DocumentState>()(() => ({
 
 interface StoredDraft {
   source: string
+  drive?: DriveLink | null
   fileHandle: FileSystemFileHandle | null
   fileName: string | null
   savedSource: string | null
@@ -55,7 +73,7 @@ export async function restoreDraft(): Promise<void> {
     const draft = (await idbGet<StoredDraft>(DRAFT_KEY, db)) ?? (await idbGet<StoredDraft>(DRAFT_KEY, legacyDb))
     if (!draft) return
     useEditor.getState().load(draft.source)
-    useDocument.setState({ fileHandle: draft.fileHandle, fileName: draft.fileName, savedSource: draft.savedSource })
+    useDocument.setState({ drive: draft.drive ?? null, fileHandle: draft.fileHandle, fileName: draft.fileName, savedSource: draft.savedSource })
   } catch {
     // A missing or broken store just means starting from the sample.
   }
@@ -68,9 +86,9 @@ export function startAutosave(): () => void {
   let milestone = false
   const save = async () => {
     const { source } = useEditor.getState()
-    const { fileHandle, fileName, savedSource } = useDocument.getState()
+    const { drive, fileHandle, fileName, savedSource } = useDocument.getState()
     try {
-      await idbSet(DRAFT_KEY, { source, fileHandle, fileName, savedSource } satisfies StoredDraft, db)
+      await idbSet(DRAFT_KEY, { source, drive, fileHandle, fileName, savedSource } satisfies StoredDraft, db)
       useDocument.setState({ draft: 'saved' })
       const { diagram, issues } = useEditor.getState()
       // Only valid documents go into the history.
@@ -92,7 +110,7 @@ export function startAutosave(): () => void {
     if (state.source !== prev.source) schedule()
   })
   const unsubDocument = useDocument.subscribe((state, prev) => {
-    if (state.fileHandle !== prev.fileHandle || state.savedSource !== prev.savedSource) schedule()
+    if (state.fileHandle !== prev.fileHandle || state.savedSource !== prev.savedSource || state.drive !== prev.drive) schedule()
   })
   return () => {
     clearTimeout(timer)
@@ -111,7 +129,7 @@ export function hasUnsavedChanges(): boolean {
 export function newDocument(): void {
   if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Empezar uno nuevo?')) return
   useEditor.getState().load(NEW_DOCUMENT)
-  useDocument.setState({ fileHandle: null, fileName: null, savedSource: null })
+  useDocument.setState({ drive: null, driveStatus: 'idle', fileHandle: null, fileName: null, savedSource: null })
 }
 
 export function openSample(): void {
@@ -145,10 +163,10 @@ export function openText(name: string, text: string, handle: FileSystemFileHandl
   return true
 }
 
-/** Opens a text source as the current document. */
+/** Opens a text source as the current document. Any Drive link is dropped; Drive opens set it again. */
 export function openSource(source: string, fileName: string | null, fileHandle: FileSystemFileHandle | null = null): void {
   useEditor.getState().load(source)
-  useDocument.setState({ fileHandle, fileName, savedSource: source })
+  useDocument.setState({ drive: null, driveStatus: 'idle', driveError: null, fileHandle, fileName, savedSource: source })
 }
 
 export async function openFile(): Promise<void> {
@@ -183,7 +201,8 @@ export async function saveFile(as = false): Promise<void> {
       const writable = await handle.createWritable()
       await writable.write(source)
       await writable.close()
-      useDocument.setState({ fileHandle: handle, fileName: handle.name, savedSource: source })
+      // Saving to disk moves the document there; it is no longer linked to Drive.
+      useDocument.setState({ drive: null, driveStatus: 'idle', fileHandle: handle, fileName: handle.name, savedSource: source })
     } catch (error) {
       if (!isAbort(error)) throw error
     }
@@ -192,7 +211,7 @@ export async function saveFile(as = false): Promise<void> {
 
   // Browsers without the API get a download; there is no file to keep writing to.
   download(new Blob([source], { type: 'application/yaml' }), suggestedName)
-  useDocument.setState({ fileName: suggestedName, savedSource: source })
+  useDocument.setState({ drive: null, driveStatus: 'idle', fileName: suggestedName, savedSource: source })
 }
 
 export function download(blob: Blob, name: string): void {

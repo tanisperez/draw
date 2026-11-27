@@ -38,8 +38,14 @@ jobs:
       - name: Test
         run: npm test
 
+      # Google Drive is off unless these repository variables exist (Settings > Secrets and
+      # variables > Actions > Variables). They are public by design: a browser app ships them.
       - name: Build
         run: npm run build
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_API_KEY: ${{ vars.GOOGLE_API_KEY }}
+          VITE_GOOGLE_APP_ID: ${{ vars.GOOGLE_APP_ID }}
 
       - uses: actions/configure-pages@v6
         if: github.event_name != 'pull_request'

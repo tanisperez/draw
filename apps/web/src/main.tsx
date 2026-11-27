@@ -11,6 +11,8 @@ import './styles/tokens.css'
 import './styles/app.css'
 import { Root } from './Root.tsx'
 import { handleLaunchFiles, restoreDraft, startAutosave } from './document.ts'
+import { startDriveAutosave } from './drive/sync.ts'
+import { driveAvailable } from './drive/auth.ts'
 import { categoryCss, decodeShareFragment } from '@draw/core'
 import { useEditor } from './store.ts'
 import { useUi } from './ui.ts'
@@ -29,6 +31,7 @@ if (shared !== undefined) {
 } else {
   await restoreDraft()
   startAutosave()
+  if (driveAvailable()) startDriveAutosave()
   handleLaunchFiles()
 }
 // Offline support: the service worker updates itself in the background.

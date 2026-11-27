@@ -1905,6 +1905,73 @@ kbd {
   color: var(--fg-subtle);
 }
 
+/* Google Drive */
+.badge-button {
+  border: 0;
+  font-family: inherit;
+  cursor: default;
+}
+.badge-button:not(:disabled) {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.drive-dialog,
+.conflict-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+.drive-body {
+  padding: var(--modal-padding);
+  overflow: auto;
+}
+.drive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.drive-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--data-table-row-height);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg-muted);
+  text-align: left;
+  cursor: pointer;
+}
+.drive-item:hover {
+  background: var(--hover);
+}
+.drive-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.drive-date {
+  font-size: 12px;
+}
+.conflict-text {
+  margin: 0;
+  padding: var(--modal-padding);
+  font-size: 13px;
+  line-height: 19px;
+}
+.conflict-actions {
+  flex-wrap: wrap;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
 /* Responsive layout. Kept last so it overrides the base rules above. */
 @media (max-width: 1180px) {
   .editor {
