@@ -1,12 +1,13 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev preview build test typecheck lint check cli mcp deploy clean
+.PHONY: help install run dev preview build test typecheck lint check cli mcp deploy clean
 
 help:
 	@echo "Usage: make [target]"
 	@echo ""
 	@echo "  install    Install dependencies (npm workspaces)"
-	@echo "  dev        Start the editor dev server on http://localhost:5173"
+	@echo "  run        Start the editor dev server on http://localhost:5173"
+	@echo "  dev        Same as run"
 	@echo "  preview    Build and serve the static site on http://localhost:4173"
 	@echo "  build      Build the static site into apps/web/dist"
 	@echo "  test       Run all tests (core and CLI)"
@@ -21,8 +22,10 @@ help:
 install:
 	npm install
 
-dev:
+run:
 	npm run dev
+
+dev: run
 
 preview: build
 	npm run preview
