@@ -23,4 +23,15 @@ npm run build      # static output in apps/web/dist
 
 ## Deployment
 
-`npm run build` produces a fully static site in `apps/web/dist`, intended for Cloudflare Pages (build command `npm run build`, output directory `apps/web/dist`).
+`npm run build` produces a fully static site in `apps/web/dist`, served from Cloudflare Pages at `pianta.tanis.codes`. The Pages project uses:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run build` |
+| Build output directory | `apps/web/dist` |
+| Root directory | repository root |
+| Node.js version | 24 (`NODE_VERSION=24`) |
+
+`apps/web/public/_headers` sets long-lived caching for hashed assets and no caching for `index.html`, the service worker and the manifest.
+
+The app is an installable PWA: a service worker precaches the shell, the fonts and the ELK layout worker, so the editor works offline. Drafts live in IndexedDB.

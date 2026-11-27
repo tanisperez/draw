@@ -195,3 +195,18 @@ function pickWithInput(): Promise<File | null> {
     input.click()
   })
 }
+
+interface LaunchParams {
+  files: FileSystemFileHandle[]
+}
+
+/** When the installed app is chosen to open a .pianta.yaml file, load it. */
+export function handleLaunchFiles(): void {
+  const queue = (window as unknown as { launchQueue?: { setConsumer(consumer: (params: LaunchParams) => void): void } }).launchQueue
+  queue?.setConsumer(async ({ files }) => {
+    const handle = files[0]
+    if (!handle) return
+    const file = await handle.getFile()
+    openText(file.name, await file.text(), handle)
+  })
+}

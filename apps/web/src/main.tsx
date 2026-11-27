@@ -10,8 +10,9 @@ import '@xyflow/react/style.css'
 import './styles/tokens.css'
 import './styles/app.css'
 import { App } from './App.tsx'
-import { restoreDraft, startAutosave } from './document.ts'
+import { handleLaunchFiles, restoreDraft, startAutosave } from './document.ts'
 import { categoryCss } from '@pianta/core'
+import { registerSW } from 'virtual:pwa-register'
 
 // Category colors come from core, the same values the exports use.
 const categoryStyle = document.createElement('style')
@@ -20,6 +21,9 @@ document.head.append(categoryStyle)
 
 await restoreDraft()
 startAutosave()
+handleLaunchFiles()
+// Offline support: the service worker updates itself in the background.
+registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
