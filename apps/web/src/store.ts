@@ -16,6 +16,7 @@ import {
   reparent,
   sampleDiagram,
   serializeDiagram,
+  writeDiagram,
   uniqueId,
   updateEdge,
   updateNode,
@@ -49,6 +50,11 @@ const HISTORY_LIMIT = 200
 /** Edits with the same key closer than this are merged into one undo step (typing). */
 const COALESCE_MS = 800
 
+interface Snapshot {
+  diagram: Diagram
+  source: string
+}
+
 interface EditorState {
   /** YAML text shown in the code panel. */
   source: string
@@ -56,8 +62,11 @@ interface EditorState {
   diagram: Diagram
   issues: DiagramIssue[]
   selection: Selection
-  past: Diagram[]
-  future: Diagram[]
+  /** Undo and redo keep the text with the diagram, so comments and formatting come back too. */
+  past: Snapshot[]
+  future: Snapshot[]
+  /** Text of the last valid diagram (the source may hold invalid text being typed). */
+  validSource: string
   lastEdit: { key: string; at: number } | null
   /** Increases every time a different document is loaded, so the canvas can refit the view. */
   documentVersion: number
@@ -134,10 +143,12 @@ export const useEditor = create<EditorState>()((set, get) => {
     if (state.issues.length > 0 || next === state.diagram) return
     const now = Date.now()
     const merge = options.coalesceKey !== undefined && state.lastEdit?.key === options.coalesceKey && now - state.lastEdit.at < COALESCE_MS
+    const source = writeDiagram(state.source, next)
     set({
       diagram: next,
-      source: serializeDiagram(next),
-      past: merge ? state.past : [...state.past, state.diagram].slice(-HISTORY_LIMIT),
+      source,
+      validSource: source,
+      past: merge ? state.past : [...state.past, { diagram: state.diagram, source: state.validSource }].slice(-HISTORY_LIMIT),
       future: [],
       lastEdit: options.coalesceKey !== undefined ? { key: options.coalesceKey, at: now } : null,
       selection: options.selection ?? clampSelection(state.selection, next),
@@ -151,6 +162,7 @@ export const useEditor = create<EditorState>()((set, get) => {
     selection: emptySelection,
     past: [],
     future: [],
+    validSource: sampleDiagram,
     lastEdit: null,
     documentVersion: 0,
     fitRequest: 0,
@@ -168,9 +180,10 @@ export const useEditor = create<EditorState>()((set, get) => {
       const merge = state.lastEdit?.key === 'source' && now - state.lastEdit.at < COALESCE_MS
       set({
         source,
+        validSource: source,
         diagram: result.diagram,
         issues: [],
-        past: merge ? state.past : [...state.past, state.diagram].slice(-HISTORY_LIMIT),
+        past: merge ? state.past : [...state.past, { diagram: state.diagram, source: state.validSource }].slice(-HISTORY_LIMIT),
         future: [],
         lastEdit: { key: 'source', at: now },
         selection: clampSelection(state.selection, result.diagram),
@@ -181,9 +194,11 @@ export const useEditor = create<EditorState>()((set, get) => {
       const result = parseDiagram(source)
       const reset = { source, past: [], future: [], lastEdit: null, selection: emptySelection, documentVersion: get().documentVersion + 1 }
       // A file from before the rename to Draw is rewritten at once with the new key.
-      if (result.ok && /^pianta:/m.test(source)) set({ ...reset, source: serializeDiagram(result.diagram), diagram: result.diagram, issues: [] })
-      else if (result.ok) set({ ...reset, diagram: result.diagram, issues: [] })
-      else set({ ...reset, diagram: emptyDiagram, issues: result.issues })
+      if (result.ok && /^pianta:/m.test(source)) {
+        const upgraded = serializeDiagram(result.diagram)
+        set({ ...reset, source: upgraded, validSource: upgraded, diagram: result.diagram, issues: [] })
+      } else if (result.ok) set({ ...reset, validSource: source, diagram: result.diagram, issues: [] })
+      else set({ ...reset, validSource: serializeDiagram(emptyDiagram), diagram: emptyDiagram, issues: result.issues })
     },
 
     replaceDiagram: (diagram) => commit(diagram),
@@ -253,32 +268,34 @@ export const useEditor = create<EditorState>()((set, get) => {
     },
 
     undo: () => {
-      const { past, future, diagram, selection } = get()
+      const { past, future, diagram, validSource, selection } = get()
       const previous = past.at(-1)
       if (!previous) return
       set({
-        diagram: previous,
-        source: serializeDiagram(previous),
+        diagram: previous.diagram,
+        source: previous.source,
+        validSource: previous.source,
         issues: [],
         past: past.slice(0, -1),
-        future: [diagram, ...future],
+        future: [{ diagram, source: validSource }, ...future],
         lastEdit: null,
-        selection: clampSelection(selection, previous),
+        selection: clampSelection(selection, previous.diagram),
       })
     },
 
     redo: () => {
-      const { past, future, diagram, selection } = get()
+      const { past, future, diagram, validSource, selection } = get()
       const next = future[0]
       if (!next) return
       set({
-        diagram: next,
-        source: serializeDiagram(next),
+        diagram: next.diagram,
+        source: next.source,
+        validSource: next.source,
         issues: [],
-        past: [...past, diagram],
+        past: [...past, { diagram, source: validSource }],
         future: future.slice(1),
         lastEdit: null,
-        selection: clampSelection(selection, next),
+        selection: clampSelection(selection, next.diagram),
       })
     },
 
