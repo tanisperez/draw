@@ -69,3 +69,14 @@ describe('edge markers', () => {
     expect(edgeMarkers({ from: 'a', to: 'b', start: 'dot', end: 'none' })).toEqual({ start: 'dot', end: 'none' })
   })
 })
+
+describe('reconnectEdge', () => {
+  it('keeps the real end hidden in a collapsed container', async () => {
+    const { reconnectEdge } = await import('./index.ts')
+    const d = sample()
+    const folded = { ...d, nodes: d.nodes.map((n) => (n.id === 'shop-api' ? { ...n, collapsed: true } : n)) }
+    // On screen, edge 2 is shop-api -> postgres; the user drags its end to kafka.
+    const next = reconnectEdge(folded, 2, 'shop-api', 'kafka')
+    expect(next.edges[2]).toMatchObject({ from: 'pedidos', to: 'kafka' })
+  })
+})

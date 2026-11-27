@@ -3,8 +3,10 @@ import { useEditor } from './store.ts'
 import { openFile, saveFile } from './document.ts'
 import { useUi } from './ui.ts'
 
+/** Text fields, menus and dialogs keep their own keys; canvas shortcuts stay out of them. */
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
+  if (target.closest('[role="dialog"], [role="menu"], [role="listbox"]')) return true
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
 }
 

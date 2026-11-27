@@ -10,6 +10,7 @@ import {
   absoluteBox,
   isContainer,
   parseDiagram,
+  reconnectEdge,
   removeEdges,
   removeNodes,
   reparent,
@@ -251,7 +252,7 @@ export const useEditor = create<EditorState>()((set, get) => {
 
     reconnect: (index, from, to) => {
       if (from === to) return
-      commit(updateEdge(get().diagram, index, { from, to }), { selection: { nodes: [], edges: [index] } })
+      commit(reconnectEdge(get().diagram, index, from, to), { selection: { nodes: [], edges: [index] } })
     },
 
     moveNodes: (moves) => {

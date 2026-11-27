@@ -1,5 +1,6 @@
 import { componentInfo, iconFor, isContainer } from './catalog.ts'
 import { outline } from './shapes.ts'
+import { withDescendants } from './ops.ts'
 import { legendEntries, legendMarkup, legendSize } from './legend.ts'
 import { absoluteBox, isHidden, nodeSize, visibleEdges, withinContainer, type Box, type Point } from './geometry.ts'
 import type { Paint } from './paint.ts'
@@ -266,7 +267,9 @@ const ANIMATION_CSS =
 
 /** Renders the whole diagram as a standalone SVG document. */
 export function renderSvg(diagram: Diagram, options: RenderOptions): string {
-  const { paint, padding = 32, background = true, animations = true, embedSource, only, legend } = options
+  const { paint, padding = 32, background = true, animations = true, embedSource, legend } = options
+  // A selected container brings its contents along.
+  const only = options.only ? withDescendants(diagram, options.only) : undefined
   const view: Diagram = only
     ? { ...diagram, nodes: diagram.nodes, edges: diagram.edges.filter((e) => only.has(e.from) && only.has(e.to)) }
     : diagram

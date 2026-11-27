@@ -1,4 +1,4 @@
-import { absoluteBox } from './geometry.ts'
+import { absoluteBox, visibleId } from './geometry.ts'
 import type { Diagram, DiagramEdge, DiagramNode } from './schema.ts'
 
 /**
@@ -116,4 +116,16 @@ export function insertFragment(diagram: Diagram, fragment: Diagram, offset: { x:
     diagram: { ...diagram, nodes: [...diagram.nodes, ...pasted], edges: [...diagram.edges, ...edges] },
     ids: pasted.map((n) => n.id),
   }
+}
+
+/**
+ * Moves an edge to new ends picked on screen. An end that still points at the
+ * node standing for the old one (a collapsed container) keeps its real target,
+ * so reconnecting one end never rewrites the other.
+ */
+export function reconnectEdge(diagram: Diagram, index: number, from: string, to: string): Diagram {
+  const edge = diagram.edges[index]
+  if (!edge) return diagram
+  const keep = (old: string, next: string) => (next === visibleId(diagram, old) ? old : next)
+  return updateEdge(diagram, index, { from: keep(edge.from, from), to: keep(edge.to, to) })
 }

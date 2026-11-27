@@ -33,6 +33,15 @@ describe('renderSvg', () => {
   })
 })
 
+describe('selection export', () => {
+  it('includes the contents of a selected container', () => {
+    const svg = renderSvg(sample(), { paint: lightPaint, only: new Set(['shop-api']) })
+    expect(svg).toContain('orders-svc')
+    expect(svg).toContain('payments-svc')
+    expect(svg).not.toContain('PostgreSQL')
+  })
+})
+
 describe('legend', () => {
   it('lists the meanings used, with counts, below the diagram', () => {
     const plain = renderSvg(sample(), { paint: lightPaint, padding: 10 })
