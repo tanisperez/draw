@@ -25,9 +25,9 @@ const nodeTypes = { component: ComponentNode, container: ContainerNode }
 const edgeTypes = { pianta: PiantaEdge }
 const fitOptions = { padding: '8%' as const, maxZoom: 1.25 }
 
-export function Canvas() {
+export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
   const diagram = useEditor((s) => s.diagram)
-  const locked = useEditor((s) => s.issues.length > 0)
+  const locked = useEditor((s) => s.issues.length > 0) || readOnly
   const { screenToFlowPosition, fitView } = useReactFlow()
   const documentVersion = useEditor((s) => s.documentVersion)
   const fitRequest = useEditor((s) => s.fitRequest)
@@ -95,9 +95,9 @@ export function Canvas() {
   }
 
   return (
-    <div className="canvas-host" onDragOver={onDragOver} onDrop={onDrop}>
+    <div className="canvas-host" onDragOver={readOnly ? undefined : onDragOver} onDrop={readOnly ? undefined : onDrop}>
       <EdgeMarkers />
-      {diagram.nodes.length === 0 && (
+      {diagram.nodes.length === 0 && !readOnly && (
         <div className="canvas-empty">
           <strong>Diagrama vacío</strong>
           <span>Arrastra un componente desde la biblioteca, escribe YAML en el panel de código o suelta aquí un archivo .pianta.yaml.</span>
@@ -120,6 +120,7 @@ export function Canvas() {
         deleteKeyCode={null}
         nodesDraggable={!locked}
         nodesConnectable={!locked}
+        elementsSelectable={!readOnly}
         snapToGrid
         snapGrid={[8, 8]}
         fitView
@@ -130,7 +131,7 @@ export function Canvas() {
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1.6} color="var(--grid-dot)" />
       </ReactFlow>
-      <CanvasToolbar />
+      <CanvasToolbar readOnly={readOnly} />
     </div>
   )
 }

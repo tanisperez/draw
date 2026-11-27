@@ -7,7 +7,7 @@ import { icons } from '../components/icons.ts'
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
 /** Floating toolbar at the bottom of the canvas: zoom and autolayout. */
-export function CanvasToolbar() {
+export function CanvasToolbar({ readOnly = false }: { readOnly?: boolean }) {
   const { zoomIn, zoomOut } = useReactFlow()
   const { zoom } = useViewport()
   const layingOut = useEditor((s) => s.layingOut)
@@ -27,7 +27,8 @@ export function CanvasToolbar() {
       <button type="button" className="icon-button" aria-label="Acercar" onClick={() => void zoomIn({ duration: 150 })}>
         <Icon d={icons.plus} />
       </button>
-      <span className="toolbar-divider" />
+      {!readOnly && <span className="toolbar-divider" />}
+      {!readOnly && (
       <button
         type="button"
         className="toolbar-button"
@@ -42,6 +43,7 @@ export function CanvasToolbar() {
           <kbd>L</kbd>
         </span>
       </button>
+      )}
     </div>
   )
 }

@@ -76,6 +76,8 @@ export function startAutosave(): () => void {
     clearTimeout(timer)
     timer = setTimeout(save, AUTOSAVE_MS)
   }
+  // Save once at start too, so a document loaded before autosave began is kept.
+  schedule()
   const unsubEditor = useEditor.subscribe((state, prev) => {
     if (state.source !== prev.source) schedule()
   })

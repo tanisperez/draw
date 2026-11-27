@@ -6,6 +6,7 @@ import { icons } from './icons.ts'
 import { ExportDialog } from './ExportDialog.tsx'
 import { CommandPalette } from './CommandPalette.tsx'
 import { ImportDialog } from './ImportDialog.tsx'
+import { ShareDialog } from './ShareDialog.tsx'
 import { useUi } from '../ui.ts'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -50,9 +51,10 @@ export function TopBar() {
         <button type="button" className="button ghost" disabled>
           Presentar
         </button>
-        <button type="button" className="button secondary" disabled>
+        <button type="button" className="button secondary" onClick={() => useUi.setState({ shareOpen: true })}>
           Compartir
         </button>
+        <ShareDialog />
         <button type="button" className="button primary" onClick={() => useUi.setState({ exportOpen: true })}>
           Exportar
         </button>

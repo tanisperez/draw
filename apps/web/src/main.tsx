@@ -9,9 +9,11 @@ import '@fontsource/geist-mono/500.css'
 import '@xyflow/react/style.css'
 import './styles/tokens.css'
 import './styles/app.css'
-import { App } from './App.tsx'
+import { Root } from './Root.tsx'
 import { handleLaunchFiles, restoreDraft, startAutosave } from './document.ts'
-import { categoryCss } from '@pianta/core'
+import { categoryCss, decodeShareFragment } from '@pianta/core'
+import { useEditor } from './store.ts'
+import { useUi } from './ui.ts'
 import { registerSW } from 'virtual:pwa-register'
 
 // Category colors come from core, the same values the exports use.
@@ -19,14 +21,21 @@ const categoryStyle = document.createElement('style')
 categoryStyle.textContent = categoryCss()
 document.head.append(categoryStyle)
 
-await restoreDraft()
-startAutosave()
-handleLaunchFiles()
+// A share link opens a read-only view and leaves the local draft alone.
+const shared = await decodeShareFragment(location.hash)
+if (shared !== undefined) {
+  useEditor.getState().load(shared)
+  useUi.setState({ viewer: true })
+} else {
+  await restoreDraft()
+  startAutosave()
+  handleLaunchFiles()
+}
 // Offline support: the service worker updates itself in the background.
 registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 )
