@@ -11,9 +11,10 @@ interface UiState {
   /** A draw.io file read and waiting for the user to confirm the import. */
   drawioImport: ImportResult | null
   shareOpen: boolean
+  templatesOpen: boolean
   /** Read-only view of a diagram opened from a share link. */
   viewer: boolean
 }
 
 /** Open dialogs, kept apart from the document state. */
-export const useUi = create<UiState>()(() => ({ tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, viewer: false }))
+export const useUi = create<UiState>()(() => ({ tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, viewer: false }))

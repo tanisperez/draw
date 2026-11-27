@@ -103,7 +103,10 @@ export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
       {diagram.nodes.length === 0 && !readOnly && (
         <div className="canvas-empty">
           <strong>Diagrama vacío</strong>
-          <span>Arrastra un componente desde la biblioteca, escribe YAML en el panel de código o suelta aquí un archivo .pianta.yaml.</span>
+          <span>Arrastra un componente desde la biblioteca, escribe YAML en el panel de código o suelta aquí un archivo .pianta.yaml o .drawio.</span>
+          <button type="button" className="button secondary" onClick={() => useUi.setState({ templatesOpen: true })}>
+            Empezar desde una plantilla
+          </button>
         </div>
       )}
       <ReactFlow<PiantaNode, PiantaEdgeType>

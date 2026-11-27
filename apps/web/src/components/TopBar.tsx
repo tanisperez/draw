@@ -7,6 +7,7 @@ import { ExportDialog } from './ExportDialog.tsx'
 import { CommandPalette } from './CommandPalette.tsx'
 import { ImportDialog } from './ImportDialog.tsx'
 import { ShareDialog } from './ShareDialog.tsx'
+import { TemplateGallery } from './TemplateGallery.tsx'
 import { useUi } from '../ui.ts'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -60,6 +61,7 @@ export function TopBar() {
         </button>
         <ExportDialog open={exportOpen} onOpenChange={(open) => useUi.setState({ exportOpen: open })} />
         <ImportDialog />
+        <TemplateGallery />
         <CommandPalette open={paletteOpen} onOpenChange={(open) => useUi.setState({ paletteOpen: open })} />
       </div>
     </header>
@@ -78,6 +80,7 @@ function FileMenu() {
       <DropdownMenu.Portal>
         <DropdownMenu.Content className="menu" align="start" sideOffset={6}>
           <MenuItem label="Nuevo diagrama" onSelect={newDocument} />
+          <MenuItem label="Nuevo desde plantilla…" onSelect={() => useUi.setState({ templatesOpen: true })} />
           <MenuItem label="Abrir…" keys={[MOD, 'O']} onSelect={() => void openFile()} />
           <MenuItem label="Abrir ejemplo" onSelect={openSample} />
           <DropdownMenu.Separator className="menu-separator" />

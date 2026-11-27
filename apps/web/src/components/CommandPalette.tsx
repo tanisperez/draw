@@ -77,6 +77,7 @@ function PaletteBody({ close }: { close: () => void }) {
       { key: 'a:layout', group: 'Acciones', title: 'Autolayout', detail: 'del diagrama o del contenedor seleccionado', keys: [ALT, 'L'], run: () => void editor.autolayout() },
       { key: 'a:fit', group: 'Acciones', title: 'Ajustar a la vista', run: () => editor.requestFit() },
       { key: 'a:new', group: 'Acciones', title: 'Nuevo diagrama', run: newDocument },
+      { key: 'a:templates', group: 'Acciones', title: 'Nuevo desde plantilla…', run: () => useUi.setState({ templatesOpen: true }) },
       { key: 'a:open', group: 'Acciones', title: 'Abrir…', keys: [MOD, 'O'], run: () => void openFile() },
       { key: 'a:sample', group: 'Acciones', title: 'Abrir ejemplo', run: openSample },
       { key: 'a:save', group: 'Acciones', title: 'Guardar', keys: [MOD, 'S'], run: () => void saveFile() },
@@ -119,7 +120,8 @@ function PaletteBody({ close }: { close: () => void }) {
   const choose = (item: Item | undefined) => {
     if (!item) return
     close()
-    item.run()
+    // Run once the palette has closed, so a dialog the action opens keeps the focus.
+    setTimeout(item.run, 0)
   }
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
