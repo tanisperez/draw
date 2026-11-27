@@ -1247,6 +1247,48 @@ kbd {
   margin-right: 2px;
 }
 
+/* Resize handles and container toggle */
+.react-flow__resize-control.handle.pianta-resize-handle {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: 2px;
+  background: var(--raised);
+}
+.react-flow__resize-control.line.pianta-resize-line {
+  border-color: var(--accent);
+  opacity: 0.5;
+}
+.container-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  opacity: 0;
+}
+.react-flow__node:hover .container-toggle,
+.react-flow__node.selected .container-toggle,
+.container-toggle:focus-visible {
+  opacity: 1;
+}
+.container-toggle:hover {
+  background: var(--hover);
+}
+.container-toggle.is-collapsed {
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+}
+
 /* Responsive layout. Kept last so it overrides the base rules above. */
 @media (max-width: 1180px) {
   .editor {

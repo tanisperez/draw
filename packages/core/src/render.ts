@@ -1,6 +1,6 @@
 import { componentInfo, iconFor, isContainer } from './catalog.ts'
 import { outline } from './shapes.ts'
-import { absoluteBox, nodeSize, type Box, type Point } from './geometry.ts'
+import { absoluteBox, isHidden, nodeSize, visibleEdges, withinContainer, type Box, type Point } from './geometry.ts'
 import type { Paint } from './paint.ts'
 import type { Diagram, DiagramEdge, DiagramNode, Route } from './schema.ts'
 
@@ -62,10 +62,19 @@ export function nodeMarkup(node: DiagramNode, paint: Paint, size = nodeSize(node
   ].join('')
 }
 
-/** Inner markup of a container, in the style of its type: namespace, cluster, zone or group. */
-export function containerMarkup(node: DiagramNode, paint: Paint, size = nodeSize(node)): string {
+/**
+ * Inner markup of a container, in the style of its type: namespace, cluster,
+ * zone or group. A collapsed one shows as a card with a summary of its contents.
+ */
+export function containerMarkup(node: DiagramNode, paint: Paint, size = nodeSize(node), summary?: string): string {
   const { w, h } = size
   const info = componentInfo(node.type)
+  if (node.collapsed) {
+    const card = { ...node, sub: summary ?? node.sub, label: node.label ?? node.id }
+    const markup = nodeMarkup(card, paint, size)
+    // A second outline hints at the stacked contents.
+    return `<rect x="4.5" y="4.5" width="${n(w - 1)}" height="${n(h - 1)}" rx="12" fill="${paint.surface}" stroke="${paint.borderStrong}"/>` + markup
+  }
   const label = fitText(node.label ?? node.id, w - 52, 11.5, true)
   const frame = {
     namespace: `rx="12" fill="${paint.bg}" stroke="${paint.borderHover}" stroke-dasharray="5 4"`,
@@ -175,8 +184,19 @@ export function estimateTextWidth(text: string, fontSize: number, mono = true): 
   return text.length * fontSize * (mono ? 0.6 : 0.55)
 }
 
-/** Handle points of an edge in diagram coordinates. */
-export function edgeEnds(diagram: Diagram, edge: DiagramEdge): { source: Point; target: Point } | undefined {
+/**
+ * Text under a collapsed container: how many elements it holds and how many
+ * connections cross its border, as in the "Estados de un contenedor" board.
+ */
+export function collapsedSummary(diagram: Diagram, id: string): string {
+  const inside = diagram.nodes.filter((node) => node.id !== id && withinContainer(diagram, node.id, id))
+  const ids = new Set(inside.map((node) => node.id))
+  const links = diagram.edges.filter((e) => ids.has(e.from) !== ids.has(e.to) || (ids.has(e.from) && ids.has(e.to))).length
+  return `${inside.length} · ${links} enlaces`
+}
+
+/** Handle points of an edge in diagram coordinates, between the nodes that show its ends. */
+export function edgeEnds(diagram: Diagram, edge: { from: string; to: string }): { source: Point; target: Point } | undefined {
   const from = absoluteBox(diagram, edge.from)
   const to = absoluteBox(diagram, edge.to)
   if (!from || !to) return undefined
@@ -191,6 +211,7 @@ export function diagramBounds(diagram: Diagram): Box {
   let maxX = -Infinity
   let maxY = -Infinity
   for (const node of diagram.nodes) {
+    if (isHidden(diagram, node.id)) continue
     const box = absoluteBox(diagram, node.id)!
     minX = Math.min(minX, box.x)
     minY = Math.min(minY, box.y)
@@ -225,7 +246,7 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
   const view: Diagram = only
     ? { ...diagram, nodes: diagram.nodes, edges: diagram.edges.filter((e) => only.has(e.from) && only.has(e.to)) }
     : diagram
-  const visible = view.nodes.filter((node) => !only || only.has(node.id))
+  const visible = view.nodes.filter((node) => (!only || only.has(node.id)) && !isHidden(view, node.id))
   const bounds = diagramBounds({ ...view, nodes: visible.length > 0 ? visible : view.nodes })
   const width = Math.ceil(bounds.w + padding * 2)
   const height = Math.ceil(bounds.h + padding * 2)
@@ -270,9 +291,10 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
   const containers = visible.filter((node) => isContainer(node.type)).sort((a, b) => depthOf(a) - depthOf(b))
   for (const node of containers) {
     const box = absoluteBox(view, node.id)!
-    parts.push(`<g transform="translate(${n(box.x)} ${n(box.y)})">${containerMarkup(node, paint, box)}</g>`)
+    const summary = node.collapsed ? collapsedSummary(view, node.id) : undefined
+    parts.push(`<g transform="translate(${n(box.x)} ${n(box.y)})">${containerMarkup(node, paint, box, summary)}</g>`)
   }
-  for (const edge of view.edges) parts.push(edgeMarkup(view, edge, paint, animations))
+  for (const shown of visibleEdges(view)) parts.push(edgeMarkup(view, view.edges[shown.index], shown, paint, animations))
   for (const node of visible) {
     if (isContainer(node.type)) continue
     const box = absoluteBox(view, node.id)!
@@ -282,8 +304,8 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
   return parts.join('')
 }
 
-function edgeMarkup(diagram: Diagram, edge: DiagramEdge, paint: Paint, animations: boolean): string {
-  const ends = edgeEnds(diagram, edge)
+function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string; to: string }, paint: Paint, animations: boolean): string {
+  const ends = edgeEnds(diagram, between)
   if (!ends) return ''
   const kind = edge.kind ?? 'neutral'
   const style = edge.style ?? 'solid'

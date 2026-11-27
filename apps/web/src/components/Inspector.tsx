@@ -1,5 +1,5 @@
 import { useEditor } from '../store.ts'
-import { categoryName, componentInfo, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
+import { categoryName, componentInfo, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'sync', label: 'Síncrona' },
@@ -88,6 +88,12 @@ function NodeFields({ node }: { node: DiagramNode }) {
         <p className="field-note">
           Dentro de <code>{node.in}</code>
         </p>
+      )}
+      {isContainer(node.type) && (
+        <label className="check">
+          <input type="checkbox" checked={node.collapsed ?? false} onChange={(e) => update({ collapsed: e.target.checked || undefined }, 'collapsed')} />
+          <span>Plegado (muestra un resumen)</span>
+        </label>
       )}
       <TextField label="Capa" value={node.layer} onChange={(layer) => update({ layer }, 'layer')} />
       <TextField label="Enlace" value={node.link} placeholder="https://" onChange={(link) => update({ link }, 'link')} />

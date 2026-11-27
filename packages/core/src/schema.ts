@@ -32,6 +32,8 @@ export const NodeSchema = z.strictObject({
   y: z.number().optional(),
   w: z.number().positive().optional(),
   h: z.number().positive().optional(),
+  /** A collapsed container shows as a summary card; its contents stay in the file. */
+  collapsed: z.boolean().optional(),
 })
 export type DiagramNode = z.infer<typeof NodeSchema>
 

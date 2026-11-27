@@ -1,5 +1,5 @@
 import { isContainer } from './catalog.ts'
-import { nodeSize, type Point } from './geometry.ts'
+import { nodeSize, visibleEdges, type Point } from './geometry.ts'
 import type { Diagram } from './schema.ts'
 
 /**
@@ -53,7 +53,7 @@ export function toLayoutGraph(diagram: Diagram, scope?: string): LayoutGraph {
     included.add(id)
     const node = byId.get(id)!
     const kids = childrenOf.get(id) ?? []
-    if (isContainer(node.type)) {
+    if (isContainer(node.type) && !node.collapsed) {
       return {
         id,
         layoutOptions: { 'elk.padding': CONTAINER_PADDING },
@@ -72,9 +72,10 @@ export function toLayoutGraph(diagram: Diagram, scope?: string): LayoutGraph {
     layoutOptions: { ...baseOptions, ...(scope ? { 'elk.padding': CONTAINER_PADDING } : {}) },
     children: top.map(build),
   }
-  root.edges = diagram.edges
-    .map((edge, i) => ({ id: `e${i}`, sources: [edge.from], targets: [edge.to] }))
-    .filter((e) => included.has(e.sources[0]) && included.has(e.targets[0]) && e.sources[0] !== e.targets[0])
+  // Edges into collapsed containers attach to the container, as on screen.
+  root.edges = visibleEdges(diagram)
+    .map((edge) => ({ id: `e${edge.index}`, sources: [edge.from], targets: [edge.to] }))
+    .filter((e) => included.has(e.sources[0]) && included.has(e.targets[0]))
   return root
 }
 

@@ -10,8 +10,12 @@ export interface Box extends Point {
   h: number
 }
 
+/** Size of a collapsed container's summary card. */
+export const COLLAPSED_SIZE = { w: 240, h: 64 }
+
 /** Size of a node, falling back to the default for its kind. */
 export function nodeSize(node: DiagramNode): { w: number; h: number } {
+  if (node.collapsed && isContainer(node.type)) return COLLAPSED_SIZE
   const fallback = componentInfo(node.type).size
   return { w: node.w ?? fallback.w, h: node.h ?? fallback.h }
 }
@@ -55,7 +59,7 @@ function depth(diagram: Diagram, id: string): number {
 export function containerAt(diagram: Diagram, point: Point, exclude: Set<string> = new Set()): string | undefined {
   let best: { id: string; depth: number } | undefined
   for (const node of diagram.nodes) {
-    if (!isContainer(node.type) || exclude.has(node.id)) continue
+    if (!isContainer(node.type) || node.collapsed || exclude.has(node.id) || isHidden(diagram, node.id)) continue
     const box = absoluteBox(diagram, node.id)!
     const inside = point.x >= box.x && point.x <= box.x + box.w && point.y >= box.y && point.y <= box.y + box.h
     if (!inside) continue
@@ -80,4 +84,68 @@ export function reparent(diagram: Diagram, id: string, parent: string | undefine
       return parent === undefined ? moved : { ...moved, in: parent }
     }),
   }
+}
+
+/** True when the node sits inside a collapsed container, at any depth. */
+export function isHidden(diagram: Diagram, id: string): boolean {
+  return visibleId(diagram, id) !== id
+}
+
+/**
+ * The node that stands for `id` on screen: itself, or the outermost collapsed
+ * container that holds it.
+ */
+export function visibleId(diagram: Diagram, id: string): string {
+  const byId = new Map(diagram.nodes.map((n) => [n.id, n]))
+  let shown = id
+  let node = byId.get(id)
+  const seen = new Set<string>()
+  while (node?.in !== undefined && !seen.has(node.in)) {
+    seen.add(node.in)
+    const parent = byId.get(node.in)
+    if (!parent) break
+    if (parent.collapsed) shown = parent.id
+    node = parent
+  }
+  return shown
+}
+
+export interface VisibleEdge {
+  /** Index into `diagram.edges`. */
+  index: number
+  from: string
+  to: string
+}
+
+/**
+ * Edges as they show on screen: ends inside collapsed containers move to the
+ * container, edges left inside one container disappear and repeats merge.
+ */
+export function visibleEdges(diagram: Diagram): VisibleEdge[] {
+  const seen = new Set<string>()
+  const out: VisibleEdge[] = []
+  diagram.edges.forEach((edge, index) => {
+    const from = visibleId(diagram, edge.from)
+    const to = visibleId(diagram, edge.to)
+    if (from === to) return
+    const rerouted = from !== edge.from || to !== edge.to
+    const key = `${from}>${to}`
+    if (rerouted && seen.has(key)) return
+    seen.add(key)
+    out.push({ index, from, to })
+  })
+  return out
+}
+
+/** True when `id` is nested inside `container`, at any depth. */
+export function withinContainer(diagram: Diagram, id: string, container: string): boolean {
+  const byId = new Map(diagram.nodes.map((n) => [n.id, n]))
+  let node = byId.get(id)
+  const seen = new Set<string>()
+  while (node?.in !== undefined && !seen.has(node.in)) {
+    if (node.in === container) return true
+    seen.add(node.in)
+    node = byId.get(node.in)
+  }
+  return false
 }

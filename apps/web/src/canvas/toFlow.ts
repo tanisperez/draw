@@ -1,8 +1,8 @@
 import type { Edge, Node } from '@xyflow/react'
-import { isContainer, nodeSize, type Diagram, type DiagramEdge, type DiagramNode } from '@pianta/core'
+import { collapsedSummary, isContainer, isHidden, nodeSize, visibleEdges, type Diagram, type DiagramEdge, type DiagramNode } from '@pianta/core'
 import { VIEWS, type Selection, type ViewId } from '../store.ts'
 
-export type PiantaNodeData = { node: DiagramNode }
+export type PiantaNodeData = { node: DiagramNode; summary?: string }
 export type PiantaEdgeData = { edge: DiagramEdge; index: number }
 export type PiantaNode = Node<PiantaNodeData, 'component' | 'container'>
 export type PiantaEdge = Edge<PiantaEdgeData, 'pianta'>
@@ -47,7 +47,8 @@ export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId
       selected: selected.has(node.id),
       zIndex: container ? 0 : 1,
       className: kinds && !container && !active.has(node.id) ? 'is-dimmed' : undefined,
-      data: { node },
+      hidden: isHidden(diagram, node.id),
+      data: { node, ...(node.collapsed ? { summary: collapsedSummary(diagram, node.id) } : {}) },
     }
   })
 }
@@ -55,13 +56,14 @@ export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId
 export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId = 'all'): PiantaEdge[] {
   const selected = new Set(selection.edges)
   const kinds = viewKinds(view)
-  return diagram.edges.map((edge, index) => ({
+  // Ends inside collapsed containers attach to the container.
+  return visibleEdges(diagram).map(({ index, from, to }) => ({
     id: edgeId(index),
     type: 'pianta',
-    source: edge.from,
-    target: edge.to,
+    source: from,
+    target: to,
     selected: selected.has(index),
-    className: kinds && !kinds.has(edge.kind ?? 'neutral') ? 'is-dimmed' : undefined,
-    data: { edge, index },
+    className: kinds && !kinds.has(diagram.edges[index].kind ?? 'neutral') ? 'is-dimmed' : undefined,
+    data: { edge: diagram.edges[index], index },
   }))
 }
