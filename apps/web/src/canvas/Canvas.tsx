@@ -13,7 +13,7 @@ import {
 } from '@xyflow/react'
 import { useEditor } from '../store.ts'
 import { COMPONENT_MIME } from './dnd.ts'
-import { hasUnsavedChanges, openSource } from '../document.ts'
+import { hasUnsavedChanges, openText } from '../document.ts'
 import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
 import { EdgeMarkers, PiantaEdge } from './PiantaEdge.tsx'
@@ -69,7 +69,7 @@ export function Canvas() {
     if (file) {
       event.preventDefault()
       if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Abrir ' + file.name + '?')) return
-      void file.text().then((text) => openSource(text, file.name))
+      void file.text().then((text) => openText(file.name, text))
       return
     }
     const type = event.dataTransfer.getData(COMPONENT_MIME)

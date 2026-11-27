@@ -15,4 +15,5 @@ export const icons = {
   magic: 'M5 19L16.5 7.5 M15 5.5l3.5 3.5 M18.5 3v3 M20 4.5h-3 M7 5v2 M8 6H6 M19 15v2 M20 16h-2',
   comment: 'M5 5h14v10h-8l-4 4v-4H5z',
   code: 'M8.5 7L3.5 12l5 5 M15.5 7l5 5-5 5',
+  close: 'M6 6l12 12 M18 6L6 18',
 }

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createStore, get as idbGet, set as idbSet } from 'idb-keyval'
 import { sampleDiagram } from '@pianta/core'
 import { NEW_DOCUMENT, useEditor } from './store.ts'
+import { sourceFromFile } from './export.ts'
 
 /**
  * Where the current document lives: a local draft that is always kept up to
@@ -36,6 +37,9 @@ const AUTOSAVE_MS = 400
 
 const yamlTypes: FilePickerAcceptType[] = [
   { description: 'Diagrama de Pianta', accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'] } },
+]
+const openTypes: FilePickerAcceptType[] = [
+  { description: 'Diagrama de Pianta o SVG exportado', accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'], 'image/svg+xml': ['.svg'] } },
 ]
 
 /** Restores the last draft, if any. Called once before the first render. */
@@ -100,6 +104,24 @@ export function openSample(): void {
   useDocument.setState({ savedSource: null })
 }
 
+/**
+ * Opens a file's text: YAML directly, or the diagram embedded in an exported SVG.
+ * An SVG keeps no file link, since saving must write YAML.
+ */
+export function openText(name: string, text: string, handle: FileSystemFileHandle | null = null): boolean {
+  const source = sourceFromFile(name, text)
+  if (source === undefined) {
+    window.alert(`${name} no contiene un diagrama de Pianta.`)
+    return false
+  }
+  if (source === text) openSource(source, name, handle)
+  else {
+    openSource(source, null)
+    useDocument.setState({ savedSource: null })
+  }
+  return true
+}
+
 /** Opens a text source as the current document. */
 export function openSource(source: string, fileName: string | null, fileHandle: FileSystemFileHandle | null = null): void {
   useEditor.getState().load(source)
@@ -110,16 +132,16 @@ export async function openFile(): Promise<void> {
   if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Abrir otro?')) return
   if (window.showOpenFilePicker) {
     try {
-      const [handle] = await window.showOpenFilePicker({ types: yamlTypes, id: 'pianta' })
+      const [handle] = await window.showOpenFilePicker({ types: openTypes, id: 'pianta' })
       const file = await handle.getFile()
-      openSource(await file.text(), file.name, handle)
+      openText(file.name, await file.text(), handle)
     } catch (error) {
       if (!isAbort(error)) throw error
     }
     return
   }
   const file = await pickWithInput()
-  if (file) openSource(await file.text(), file.name)
+  if (file) openText(file.name, await file.text())
 }
 
 /** Saves to the current file, or asks where to save when there is none (or `as` is set). */
@@ -167,7 +189,7 @@ function pickWithInput(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = '.yaml,.yml,application/yaml'
+    input.accept = '.yaml,.yml,.svg,application/yaml,image/svg+xml'
     input.addEventListener('change', () => resolve(input.files?.[0] ?? null))
     input.addEventListener('cancel', () => resolve(null))
     input.click()

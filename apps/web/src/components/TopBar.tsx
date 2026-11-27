@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { DropdownMenu } from 'radix-ui'
 import { useEditor } from '../store.ts'
 import { newDocument, openFile, openSample, saveFile, useDocument } from '../document.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
+import { ExportDialog } from './ExportDialog.tsx'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl'
@@ -12,6 +14,7 @@ export function TopBar() {
   const title = useEditor((s) => s.diagram.title)
   const canUndo = useEditor((s) => s.past.length > 0)
   const canRedo = useEditor((s) => s.future.length > 0)
+  const [exporting, setExporting] = useState(false)
 
   return (
     <header className="topbar">
@@ -48,9 +51,10 @@ export function TopBar() {
         <button type="button" className="button secondary" disabled>
           Compartir
         </button>
-        <button type="button" className="button primary" disabled>
+        <button type="button" className="button primary" onClick={() => setExporting(true)}>
           Exportar
         </button>
+        <ExportDialog open={exporting} onOpenChange={setExporting} />
       </div>
     </header>
   )

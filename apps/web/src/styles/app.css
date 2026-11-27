@@ -629,55 +629,19 @@ kbd {
   display: block;
   overflow: visible;
 }
-.pianta-node-card {
-  fill: var(--raised);
-  stroke: var(--border-strong);
-  stroke-width: 1;
+.pianta-node > g > rect:first-child {
   filter: drop-shadow(0 1px 1.5px rgba(20, 22, 40, 0.14));
-}
-.pianta-node-tile {
-  fill: var(--accent-subtle);
-  stroke: var(--accent);
-  stroke-opacity: 0.16;
-}
-.pianta-node-icon {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.pianta-node-label {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  fill: var(--fg);
-}
-.pianta-node-sub,
-.pianta-container-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  fill: var(--fg-muted);
-}
-.pianta-container-label {
-  font-size: 11.5px;
 }
 .pianta-node-selection {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.5;
 }
-.pianta-container-frame {
-  fill: var(--bg);
-  stroke: var(--border-hover);
-  stroke-width: 1;
-  stroke-dasharray: 5 4;
-}
-.pianta-container.is-selected .pianta-container-frame {
-  fill: var(--accent-subtle);
+.pianta-container-selection {
+  fill: var(--accent);
+  fill-opacity: 0.06;
   stroke: var(--accent);
   stroke-width: 2;
-  stroke-dasharray: none;
 }
 .pianta-handle.react-flow__handle {
   width: 8px;
@@ -962,6 +926,99 @@ kbd {
   height: 1px;
   margin: 4px 0;
   background: var(--border);
+}
+
+/* Dialogs (Radix) */
+.dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+}
+.dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  transform: translate(-50%, -50%);
+  background: var(--modal);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  outline: none;
+}
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--modal-header-height);
+  padding: 0 10px 0 var(--modal-padding);
+  border-bottom: 1px solid var(--border);
+}
+.dialog-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: var(--modal-footer-height);
+  align-items: center;
+  padding: 0 var(--modal-padding);
+  border-top: 1px solid var(--border);
+}
+.export-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 18px;
+  padding: var(--modal-padding);
+  overflow: auto;
+}
+.export-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 16px 16px 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.export-preview.is-transparent {
+  background: repeating-conic-gradient(var(--surface) 0 25%, var(--bg) 0 50%) 0 0 / 16px 16px;
+}
+.export-preview img {
+  max-width: 100%;
+  max-height: 340px;
+  box-shadow: 0 1px 3px rgba(20, 22, 40, 0.12);
+}
+.export-size {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+.export-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .export-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Responsive layout. Kept last so it overrides the base rules above. */

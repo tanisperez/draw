@@ -1,19 +1,15 @@
-import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, getStraightPath, getBezierPath, type EdgeProps } from '@xyflow/react'
+import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react'
+import { edgeGeometry } from '@pianta/core'
 import type { PiantaEdge as PiantaEdgeType } from './toFlow.ts'
 
 /** Edge colored by its meaning (`kind`), with an optional reverse arrow and animation. */
 export function PiantaEdge(props: EdgeProps<PiantaEdgeType>) {
-  const { sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data } = props
+  const { sourceX, sourceY, targetX, targetY, data } = props
   const edge = data!.edge
   const kind = edge.kind ?? 'neutral'
-  const route = edge.route ?? 'orthogonal'
-  const args = { sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition }
-  const [path, labelX, labelY] =
-    route === 'straight'
-      ? getStraightPath(args)
-      : route === 'curve'
-        ? getBezierPath(args)
-        : getSmoothStepPath({ ...args, borderRadius: 10 })
+  // Same geometry as the exports, from the core renderer.
+  const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', { x: sourceX, y: sourceY }, { x: targetX, y: targetY })
+  const [labelX, labelY] = [label.x, label.y]
 
   const classes = ['pianta-edge', `kind-${kind}`, `style-${edge.style ?? 'solid'}`]
   if (props.selected) classes.push('is-selected')
