@@ -3,6 +3,7 @@ import { Dialog } from 'radix-ui'
 import { useEditor } from '../store.ts'
 import { download } from '../document.ts'
 import { exportSvg, svgToPng } from '../export.ts'
+import { effectiveTheme } from '../theme.ts'
 import { THEMES, exportDrawio, exportMermaid, type ThemeId } from '@draw/core'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
@@ -11,7 +12,6 @@ type Format = 'svg' | 'png' | 'drawio' | 'mermaid'
 
 const EXTENSIONS: Record<Format, string> = { svg: 'svg', png: 'png', drawio: 'drawio', mermaid: 'mmd' }
 
-const prefersDark = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
 
 /** Export dialog from the "Archivo, exportación y versiones" board: everything runs in the browser. */
 export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -36,7 +36,7 @@ function ExportBody({ onDone }: { onDone: () => void }) {
   const [onlySelection, setOnlySelection] = useState(false)
   const [withLegend, setWithLegend] = useState(diagram.legend !== undefined)
   const [options, setOptions] = useState<{ theme: ThemeId; transparent: boolean; embed: boolean; animations: boolean }>(() => ({
-    theme: prefersDark() ? 'dark' : 'light',
+    theme: effectiveTheme(),
     transparent: false,
     embed: true,
     animations: true,

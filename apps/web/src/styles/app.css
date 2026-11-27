@@ -40,7 +40,8 @@ kbd {
 /* Editor layout, from the "Editor" boards of the design (1600 x 1000). */
 .editor {
   display: grid;
-  grid-template-columns: 48px 248px minmax(0, 1fr) 296px;
+  /* The library width is set by dragging its edge (--library-width on .editor). */
+  grid-template-columns: 48px var(--library-width, 248px) minmax(0, 1fr) 296px;
   grid-template-rows: 48px minmax(0, 1fr) 220px 36px;
   grid-template-areas:
     'top top top top'
@@ -422,7 +423,8 @@ kbd {
 }
 .library-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* More columns as the library gets wider. */
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 4px;
   margin: 2px 0 10px;
   padding: 0;
@@ -1972,10 +1974,72 @@ kbd {
   padding-bottom: 10px;
 }
 
+/* Library resize handle, on the library's right edge */
+.library-resizer {
+  /* Shares the library's grid area and straddles its right border, easy to grab. */
+  grid-area: library;
+  justify-self: end;
+  position: relative;
+  right: -4px;
+  z-index: 8;
+  width: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+.library-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 120ms;
+}
+.library-resizer:hover::after,
+.library-resizer:focus-visible::after,
+.library-resizer.is-dragging::after {
+  background: var(--accent);
+}
+.code-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 12px;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.code-toggle:hover {
+  background: var(--hover);
+}
+.code-toggle.is-active {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.code-toggle.has-errors {
+  color: var(--danger);
+}
+
 /* Responsive layout. Kept last so it overrides the base rules above. */
+/* The code panel is hidden unless the user opens it. */
+.editor.code-hidden {
+  grid-template-rows: 48px minmax(0, 1fr) 0 36px;
+}
+.editor.code-hidden .codepanel {
+  display: none;
+}
+
 @media (max-width: 1180px) {
   .editor {
-    grid-template-columns: 48px 220px minmax(0, 1fr) 260px;
+    grid-template-columns: 48px min(var(--library-width, 220px), 320px) minmax(0, 1fr) 260px;
   }
 }
 
@@ -1989,7 +2053,11 @@ kbd {
       'rail code'
       'status status';
   }
+  .editor.code-hidden {
+    grid-template-rows: 48px minmax(0, 1fr) 0 36px;
+  }
   .library,
+  .library-resizer,
   .inspector,
   .topbar-history,
   .statusbar-detail,

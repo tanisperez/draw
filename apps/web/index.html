@@ -8,6 +8,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Draw, editor de diagramas de arquitectura en el navegador." />
     <title>Draw</title>
+    <script>
+      // Apply the saved light or dark choice before the first paint, so the page never flashes.
+      try {
+        var theme = localStorage.getItem('draw.theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

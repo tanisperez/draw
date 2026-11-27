@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useEditor } from './store.ts'
 import { openFile, saveFile, useDocument } from './document.ts'
 import { saveToDrive } from './drive/sync.ts'
-import { useUi } from './ui.ts'
+import { setCodeOpen, useUi } from './ui.ts'
 
 /** Text fields, menus and dialogs keep their own keys; canvas shortcuts stay out of them. */
 function isTyping(target: EventTarget | null): boolean {
@@ -62,6 +62,9 @@ export function useShortcuts() {
         const step = event.shiftKey ? 32 : 8
         const [dx, dy] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key] ?? [0, 0]
         editor.nudge(dx, dy)
+      } else if (event.altKey && !mod && event.code === 'KeyY') {
+        event.preventDefault()
+        setCodeOpen(!useUi.getState().codeOpen)
       } else if (event.altKey && !mod && event.code === 'KeyP') {
         event.preventDefault()
         useUi.setState({ presenting: 0 })

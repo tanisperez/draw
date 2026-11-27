@@ -118,7 +118,12 @@ export function categoryCss(): string {
       const p = make(c.color)
       return `--cat-${c.id}:${p.stroke};--cat-${c.id}-tile:${p.tile};--cat-${c.id}-border:${p.border};`
     }).join('')
-  return `:root{${vars(lightCategory)}}@media (prefers-color-scheme: dark){:root{${vars(darkCategory)}}}`
+  // Same selectors as the theme tokens: system dark unless light is forced, or dark forced.
+  return (
+    `:root{${vars(lightCategory)}}` +
+    `@media (prefers-color-scheme: dark){:root:not([data-theme='light']){${vars(darkCategory)}}}` +
+    `:root[data-theme='dark']{${vars(darkCategory)}}`
+  )
 }
 
 const uniformCategories = (paint: CategoryPaint) =>

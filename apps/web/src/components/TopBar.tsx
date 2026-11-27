@@ -14,6 +14,7 @@ import { DriveConflictDialog, DriveFilesDialog } from './DriveDialogs.tsx'
 import { driveAvailable, isConnected } from '../drive/auth.ts'
 import { disconnectDrive, openFromDrive, saveToDrive } from '../drive/sync.ts'
 import { useUi } from '../ui.ts'
+import { toggleTheme, useTheme } from '../theme.ts'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl'
@@ -45,6 +46,7 @@ export function TopBar() {
         <span className="doc-ext">.draw.yaml</span>
         <SaveBadge />
       </div>
+      <ThemeButton />
       <div className="topbar-history">
         <button type="button" className="icon-button" aria-label="Deshacer" title={`Deshacer (${MOD}+Z)`} disabled={!canUndo} onClick={() => useEditor.getState().undo()}>
           <Icon d={icons.undo} />
@@ -188,5 +190,22 @@ function SaveBadge() {
       <span className="dot" />
       {text}
     </span>
+  )
+}
+
+/** Quick switch between light and dark, from the top bar. */
+function ThemeButton() {
+  const { choice, system } = useTheme()
+  const dark = (choice === 'system' ? system : choice) === 'dark'
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+      title={`${dark ? 'Tema claro' : 'Tema oscuro'}${choice === 'system' ? ' (ahora sigue al sistema)' : ''}`}
+      onClick={toggleTheme}
+    >
+      <Icon d={dark ? icons.sun : icons.moon} />
+    </button>
   )
 }

@@ -5,7 +5,8 @@ import { absoluteBox, catalog, categoryName, componentInfo, cssPaint, iconMarkup
 import { VIEWS, useEditor, type ViewId } from '../store.ts'
 import { newDocument, openFile, openSample, saveFile } from '../document.ts'
 import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'
-import { useUi } from '../ui.ts'
+import { setCodeOpen, useUi } from '../ui.ts'
+import { setThemeChoice, toggleTheme } from '../theme.ts'
 import { driveAvailable } from '../drive/auth.ts'
 import { openFromDrive, saveToDrive } from '../drive/sync.ts'
 import { Icon } from './Icon.tsx'
@@ -96,6 +97,9 @@ function PaletteBody({ close }: { close: () => void }) {
       { key: 'a:present', group: 'Acciones', title: 'Presentar', keys: [ALT, 'P'], run: () => useUi.setState({ presenting: 0 }) },
       { key: 'a:step', group: 'Acciones', title: 'Añadir paso de presentación', detail: 'con la selección actual', run: () => useEditor.getState().addStep() },
       { key: 'a:history', group: 'Acciones', title: 'Historial de versiones', keys: [ALT, MOD, 'H'], run: () => useUi.setState({ historyOpen: true }) },
+      { key: 'a:code', group: 'Acciones', title: 'Mostrar u ocultar el código YAML', keys: [ALT, 'Y'], run: () => setCodeOpen(!useUi.getState().codeOpen) },
+      { key: 'a:theme', group: 'Acciones', title: 'Cambiar entre tema claro y oscuro', run: toggleTheme },
+      { key: 'a:theme-system', group: 'Acciones', title: 'Tema: seguir al sistema', run: () => setThemeChoice('system') },
       { key: 'a:undo', group: 'Acciones', title: 'Deshacer', keys: [MOD, 'Z'], run: editor.undo },
       { key: 'a:redo', group: 'Acciones', title: 'Rehacer', keys: [SHIFT, MOD, 'Z'], run: editor.redo },
       ...(Object.keys(VIEWS) as ViewId[]).map((id) => ({ key: `v:${id}`, group: 'Acciones', title: `Vista: ${VIEWS[id].label}`, run: () => editor.setView(id) })),

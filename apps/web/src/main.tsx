@@ -16,7 +16,10 @@ import { driveAvailable } from './drive/auth.ts'
 import { categoryCss, decodeShareFragment } from '@draw/core'
 import { useEditor } from './store.ts'
 import { useUi } from './ui.ts'
+import { initTheme } from './theme.ts'
 import { registerSW } from 'virtual:pwa-register'
+
+initTheme()
 
 // Category colors come from core, the same values the exports use.
 const categoryStyle = document.createElement('style')
