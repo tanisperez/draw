@@ -6,7 +6,7 @@ import type { Diagram, DiagramNode, EdgeEnd } from './schema.ts'
 
 /**
  * Escape hatches from the "Importar draw.io y compartir" board: plain .drawio
- * (basic shapes and labels, no Pianta icons) and Mermaid flowcharts.
+ * (basic shapes and labels, no Draw icons) and Mermaid flowcharts.
  */
 
 const attr = (text: string) =>
@@ -72,8 +72,8 @@ export function exportDrawio(diagram: Diagram): string {
         `<mxGeometry relative="1" as="geometry"/></mxCell>`,
     )
   })
-  const name = attr(diagram.title ?? 'Pianta')
-  return `<mxfile host="Pianta"><diagram name="${name}" id="pianta"><mxGraphModel grid="1" gridSize="8"><root>${cells.join('')}</root></mxGraphModel></diagram></mxfile>\n`
+  const name = attr(diagram.title ?? 'Draw')
+  return `<mxfile host="Draw"><diagram name="${name}" id="draw"><mxGraphModel grid="1" gridSize="8"><root>${cells.join('')}</root></mxGraphModel></diagram></mxfile>\n`
 }
 
 const MERMAID_SHAPES: Partial<Record<ShapeId, [string, string]>> = {

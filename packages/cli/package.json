@@ -1,11 +1,11 @@
 {
-  "name": "@pianta/cli",
+  "name": "@draw/cli",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Pianta command line and MCP server, on top of @pianta/core.",
+  "description": "Draw command line and MCP server, on top of @draw/core.",
   "bin": {
-    "pianta": "./src/main.ts"
+    "draw": "./src/main.ts"
   },
   "engines": {
     "node": ">=24"
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@pianta/core": "^0.0.0",
+    "@draw/core": "^0.0.0",
     "@resvg/resvg-js": "^2.6.2",
     "elkjs": "^0.12.2",
     "zod": "^4.6.7"

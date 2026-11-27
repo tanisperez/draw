@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Dialog } from 'radix-ui'
-import { cssPaint, describeDiff, diffDiagrams, parseDiagram, renderSvg, type Diagram } from '@pianta/core'
+import { cssPaint, describeDiff, diffDiagrams, parseDiagram, renderSvg, type Diagram } from '@draw/core'
 import { listVersions, type Version } from '../history.ts'
 import { useEditor } from '../store.ts'
 import { useUi } from '../ui.ts'

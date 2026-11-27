@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from 'react'
-import { CATEGORIES, catalog, categoryName, cssPaint, iconMarkup, type ComponentInfo } from '@pianta/core'
+import { CATEGORIES, catalog, categoryName, cssPaint, iconMarkup, type ComponentInfo } from '@draw/core'
 import { COMPONENT_MIME } from '../canvas/dnd.ts'
 import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'
 import { useUi } from '../ui.ts'

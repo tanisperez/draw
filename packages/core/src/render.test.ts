@@ -21,7 +21,7 @@ describe('renderSvg', () => {
   })
 
   it('escapes text', () => {
-    const d = { pianta: 1 as const, nodes: [{ id: 'a', type: 'x', label: 'A <b> & "c"' }], edges: [] }
+    const d = { draw: 1 as const, nodes: [{ id: 'a', type: 'x', label: 'A <b> & "c"' }], edges: [] }
     expect(renderSvg(d, { paint: lightPaint })).toContain('A &lt;b&gt; &amp; &quot;c&quot;')
   })
 
@@ -30,6 +30,7 @@ describe('renderSvg', () => {
     const svg = renderSvg(sample(), { paint: lightPaint, embedSource: source })
     expect(extractEmbeddedSource(svg)).toBe(source)
     expect(extractEmbeddedSource('<svg></svg>')).toBeUndefined()
+    expect(extractEmbeddedSource('<svg><metadata id="pianta-source"><![CDATA[x: 1]]></metadata></svg>')).toBe('x: 1')
   })
 })
 

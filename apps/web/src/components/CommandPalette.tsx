@@ -1,7 +1,7 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { Dialog } from 'radix-ui'
 import { useReactFlow } from '@xyflow/react'
-import { absoluteBox, catalog, categoryName, componentInfo, cssPaint, iconMarkup } from '@pianta/core'
+import { absoluteBox, catalog, categoryName, componentInfo, cssPaint, iconMarkup } from '@draw/core'
 import { VIEWS, useEditor, type ViewId } from '../store.ts'
 import { newDocument, openFile, openSample, saveFile } from '../document.ts'
 import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'

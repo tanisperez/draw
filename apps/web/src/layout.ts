@@ -1,6 +1,6 @@
 import ELK from 'elkjs/lib/elk-api.js'
 import workerUrl from 'elkjs/lib/elk-worker.min.js?url'
-import { applyLayout, toLayoutGraph, type Diagram, type LayoutGraph } from '@pianta/core'
+import { applyLayout, toLayoutGraph, type Diagram, type LayoutGraph } from '@draw/core'
 
 let elk: InstanceType<typeof ELK> | undefined
 

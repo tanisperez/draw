@@ -2,18 +2,18 @@
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { parseDiagram, serializeDiagram } from '@pianta/core'
+import { parseDiagram, serializeDiagram } from '@draw/core'
 import { check, importFile, layout, render, type RenderOptions } from './commands.ts'
 import { serveStdio } from './mcp.ts'
 
-const HELP = `pianta: architecture diagrams as code
+const HELP = `draw: architecture diagrams as code
 
 Usage:
-  pianta check <file.pianta.yaml>
-  pianta render <file.pianta.yaml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
-  pianta layout <file.pianta.yaml> [--in <container-id>] [-o <out.pianta.yaml>]
-  pianta import <file.drawio|manifests.yaml|docker-compose.yaml|folder> [-o <out.pianta.yaml>]
-  pianta mcp            MCP server over stdio (render_diagram, validate_diagram, apply_patch, list_components, import_source)
+  draw check <file.draw.yaml>
+  draw render <file.draw.yaml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
+  draw layout <file.draw.yaml> [--in <container-id>] [-o <out.draw.yaml>]
+  draw import <file.drawio|manifests.yaml|docker-compose.yaml|folder> [-o <out.draw.yaml>]
+  draw mcp            MCP server over stdio (render_diagram, validate_diagram, apply_patch, list_components, import_source)
 `
 
 const FORMATS: Record<string, RenderOptions['format']> = { '.svg': 'svg', '.png': 'png', '.drawio': 'drawio', '.xml': 'drawio', '.mmd': 'mermaid' }
@@ -92,7 +92,7 @@ async function main(argv: string[]): Promise<number> {
         : await readFile(file, 'utf8')
       const name = isDir ? `${basename(file)}.yaml` : basename(file)
       const { source, report } = await importFile(text, name)
-      const target = values.output ?? file.replace(/\/$/, '').replace(/\.(drawio|xml|ya?ml)$/i, '') + '.pianta.yaml'
+      const target = values.output ?? file.replace(/\/$/, '').replace(/\.(drawio|xml|ya?ml)$/i, '') + '.draw.yaml'
       await writeFile(target, source)
       console.log(`${report.join('\n')}\n✓ ${target}`)
       return 0

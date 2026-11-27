@@ -29,7 +29,7 @@ export function TopBar() {
           <rect width="24" height="24" rx="7" />
           <path d="M6.5 6.5h11v11h-11z M12 6.5v6 M12 12.5h5.5" />
         </svg>
-        <span className="brand">Pianta</span>
+        <span className="brand">Draw</span>
         <span className="divider" />
         <FileMenu />
         <input
@@ -39,7 +39,7 @@ export function TopBar() {
           placeholder="sin-titulo"
           onChange={(e) => useEditor.getState().setTitle(e.target.value || undefined)}
         />
-        <span className="doc-ext">.pianta.yaml</span>
+        <span className="doc-ext">.draw.yaml</span>
         <SaveBadge />
       </div>
       <div className="topbar-history">

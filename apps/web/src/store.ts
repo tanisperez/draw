@@ -27,7 +27,7 @@ import {
   type EdgeKind,
   type Point,
   type PresentationStep,
-} from '@pianta/core'
+} from '@draw/core'
 
 /** Views from the "Un modelo, varias vistas" board: each shows the connections of some meanings. */
 export const VIEWS = {
@@ -96,7 +96,7 @@ interface EditorState {
   remove: (nodeIds: string[], edgeIndexes: number[]) => void
   /** YAML of the selected nodes (with their contents and inner edges), or null when nothing is selected. */
   copySelection: () => string | null
-  /** Pastes a Pianta YAML fragment; returns false when the text is not one. */
+  /** Pastes a Draw YAML fragment; returns false when the text is not one. */
   paste: (text: string) => boolean
   duplicate: () => void
   selectAll: () => void
@@ -114,10 +114,10 @@ if (!initial.ok) throw new Error('The sample diagram must be valid')
 const emptySelection: Selection = { nodes: [], edges: [] }
 let lastPasted = ''
 let pasteCount = 0
-const emptyDiagram: Diagram = { pianta: 1, nodes: [], edges: [] }
+const emptyDiagram: Diagram = { draw: 1, nodes: [], edges: [] }
 
 /** Source of a new, empty document. */
-export const NEW_DOCUMENT = 'pianta: 1\ntitle: sin-titulo\nnodes: []\nedges: []\n'
+export const NEW_DOCUMENT = 'draw: 1\ntitle: sin-titulo\nnodes: []\nedges: []\n'
 
 export const useEditor = create<EditorState>()((set, get) => {
   /**
@@ -175,7 +175,9 @@ export const useEditor = create<EditorState>()((set, get) => {
     load: (source) => {
       const result = parseDiagram(source)
       const reset = { source, past: [], future: [], lastEdit: null, selection: emptySelection, documentVersion: get().documentVersion + 1 }
-      if (result.ok) set({ ...reset, diagram: result.diagram, issues: [] })
+      // A file from before the rename to Draw is rewritten at once with the new key.
+      if (result.ok && /^pianta:/m.test(source)) set({ ...reset, source: serializeDiagram(result.diagram), diagram: result.diagram, issues: [] })
+      else if (result.ok) set({ ...reset, diagram: result.diagram, issues: [] })
       else set({ ...reset, diagram: emptyDiagram, issues: result.issues })
     },
 

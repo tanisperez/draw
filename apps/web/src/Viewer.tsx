@@ -26,7 +26,7 @@ export function Viewer() {
               <rect width="24" height="24" rx="7" />
               <path d="M6.5 6.5h11v11h-11z M12 6.5v6 M12 12.5h5.5" />
             </svg>
-            <span className="brand">Pianta</span>
+            <span className="brand">Draw</span>
             <span className="divider" />
             <span className="viewer-title">{title}</span>
             <span className="badge tone-neutral">
@@ -39,7 +39,7 @@ export function Viewer() {
               Presentar
             </button>
             <button type="button" className="button primary" onClick={openInEditor}>
-              Abrir en Pianta
+              Abrir en Draw
             </button>
           </div>
         </header>
@@ -49,7 +49,7 @@ export function Viewer() {
         <StatusBar
           extra={
             <a className="made-with" href="/" target="_blank" rel="noreferrer">
-              Hecho con Pianta
+              Hecho con Draw
             </a>
           }
         />

@@ -16,7 +16,7 @@ export function CodePanel() {
     <section className="codepanel" aria-label="Código">
       <header className="codepanel-head">
         <Icon d={icons.code} size={14} />
-        <span className="codepanel-file">{title}.pianta.yaml</span>
+        <span className="codepanel-file">{title}.draw.yaml</span>
         <span className="chip">YAML</span>
         {issues.length === 0 ? (
           <span className="status ok">

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { sampleDiagram } from '@pianta/core'
+import { sampleDiagram } from '@draw/core'
 import { createServer } from './mcp.ts'
 
 async function connect() {
@@ -25,8 +25,8 @@ describe('MCP server', () => {
 
   it('validates, renders, patches and lists', async () => {
     const client = await connect()
-    const dir = await mkdtemp(join(tmpdir(), 'pianta-'))
-    const path = join(dir, 'demo.pianta.yaml')
+    const dir = await mkdtemp(join(tmpdir(), 'draw-'))
+    const path = join(dir, 'demo.draw.yaml')
     await writeFile(path, sampleDiagram)
 
     const valid = await client.callTool({ name: 'validate_diagram', arguments: { path } })

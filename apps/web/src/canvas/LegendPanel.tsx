@@ -1,4 +1,4 @@
-import { FONT_MONO, FONT_SANS, cssPaint, legendEntries, legendMarkup, legendSize } from '@pianta/core'
+import { FONT_MONO, FONT_SANS, cssPaint, legendEntries, legendMarkup, legendSize } from '@draw/core'
 import { useEditor } from '../store.ts'
 
 /** The automatic legend, pinned to a corner of the canvas with the same markup as the exports. */

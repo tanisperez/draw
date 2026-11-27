@@ -1,8 +1,8 @@
-# Pianta: notes for agents
+# Draw: notes for agents
 
 ## Design
 
-The design lives in the claude.ai Artifact "Pianta": https://claude.ai/artifact/W1stybqUQ48AUnQc5HBvYk
+The design lives in the claude.ai Artifact "Pianta" (the project's first name; it was renamed to Draw): https://claude.ai/artifact/W1stybqUQ48AUnQc5HBvYk
 
 UI changes are designed in that Artifact first. Read the relevant artboard from the Artifact, never a local copy. Key artboards: `Editor-claro` and `Editor-oscuro` (editor layout), `Formas-base`, `Formas-datos` and `Conectores` (shapes and edges), `Enrutado-contenedores` (routing and nesting), `Archivo-exportacion`, `Generar-vistas`, `Importar-compartir`, `Plantillas-presentacion` and `Google-Drive` (features).
 

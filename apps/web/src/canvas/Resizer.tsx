@@ -10,8 +10,8 @@ export function Resizer({ id, visible, minWidth = 96, minHeight = 40 }: { id: st
       isVisible={visible}
       minWidth={minWidth}
       minHeight={minHeight}
-      handleClassName="pianta-resize-handle"
-      lineClassName="pianta-resize-line"
+      handleClassName="draw-resize-handle"
+      lineClassName="draw-resize-line"
       onResizeEnd={(_event, box) =>
         useEditor.getState().updateNode(id, { x: Math.round(box.x / 8) * 8, y: Math.round(box.y / 8) * 8, w: snap(box.width), h: snap(box.height) })
       }

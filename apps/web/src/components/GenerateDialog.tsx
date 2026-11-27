@@ -1,6 +1,6 @@
 import { useMemo, useState, type DragEvent } from 'react'
 import { Dialog } from 'radix-ui'
-import { diagramBounds, generateFromCompose, generateFromKubernetes, isCompose, mergeGenerated, type ManifestOptions } from '@pianta/core'
+import { diagramBounds, generateFromCompose, generateFromKubernetes, isCompose, mergeGenerated, type ManifestOptions } from '@draw/core'
 import { layoutDiagram } from '../layout.ts'
 import { useEditor } from '../store.ts'
 import { useUi } from '../ui.ts'

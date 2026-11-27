@@ -1,5 +1,5 @@
 import { useReactFlow, useViewport } from '@xyflow/react'
-import { isContainer } from '@pianta/core'
+import { isContainer } from '@draw/core'
 import { useEditor } from '../store.ts'
 import { Icon } from '../components/Icon.tsx'
 import { icons } from '../components/icons.ts'

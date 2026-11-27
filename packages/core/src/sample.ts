@@ -1,5 +1,5 @@
 /** Small diagram used as the starting document until files can be opened. */
-export const sampleDiagram = `pianta: 1
+export const sampleDiagram = `draw: 1
 title: pedidos-openshift
 nodes:
   - id: shop-api

@@ -14,7 +14,7 @@ export const templates: Template[] = [
     id: 'openshift',
     name: 'Cluster OpenShift',
     description: 'cluster, namespace, route, service y pods',
-    source: `pianta: 1
+    source: `draw: 1
 title: cluster-openshift
 nodes:
   - id: prod
@@ -68,7 +68,7 @@ edges:
     id: 'microservices',
     name: 'Microservicios y gateway',
     description: 'entrada única, servicios y base de datos',
-    source: `pianta: 1
+    source: `draw: 1
 title: microservicios
 nodes:
   - id: cliente
@@ -124,7 +124,7 @@ edges:
     id: 'cicd',
     name: 'Pipeline CI/CD',
     description: 'del commit al despliegue, con tests y escaneo',
-    source: `pianta: 1
+    source: `draw: 1
 title: pipeline-ci-cd
 nodes:
   - id: git
@@ -179,7 +179,7 @@ edges:
     id: 'events',
     name: 'Arquitectura de eventos',
     description: 'productores, topic y consumidores',
-    source: `pianta: 1
+    source: `draw: 1
 title: arquitectura-de-eventos
 nodes:
   - id: pedidos
@@ -235,7 +235,7 @@ edges:
     id: 'multicloud',
     name: 'Multi-cloud y VPC',
     description: 'nube y on-premise unidos por VPN',
-    source: `pianta: 1
+    source: `draw: 1
 title: multi-cloud
 nodes:
   - id: aws
@@ -305,7 +305,7 @@ edges:
     id: 'data',
     name: 'Plataforma de datos',
     description: 'fuentes, streaming, ETL y analítica',
-    source: `pianta: 1
+    source: `draw: 1
 title: plataforma-de-datos
 nodes:
   - id: apis

@@ -3,7 +3,7 @@ import { basename } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
-import { CATEGORIES, Patch, applyPatch, catalog, parseDiagram, serializeDiagram } from '@pianta/core'
+import { CATEGORIES, Patch, applyPatch, catalog, parseDiagram, serializeDiagram } from '@draw/core'
 import { check, importFile, render } from './commands.ts'
 
 /**
@@ -11,7 +11,7 @@ import { check, importFile, render } from './commands.ts'
  * so an agent can draw, check and fix diagrams, and see what it drew.
  */
 export function createServer(): McpServer {
-  const server = new McpServer({ name: 'pianta', version: '0.1.0' })
+  const server = new McpServer({ name: 'draw', version: '0.1.0' })
   const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] })
   const failure = (value: string) => ({ content: [{ type: 'text' as const, text: value }], isError: true })
 
@@ -22,15 +22,15 @@ export function createServer(): McpServer {
     throw new Error('Pass either "path" or "source".')
   }
   const input = {
-    path: z.string().optional().describe('Path to a .pianta.yaml file'),
-    source: z.string().optional().describe('Pianta YAML, instead of a path'),
+    path: z.string().optional().describe('Path to a .draw.yaml file'),
+    source: z.string().optional().describe('Draw YAML, instead of a path'),
   }
 
   server.registerTool(
     'render_diagram',
     {
       title: 'Render a diagram',
-      description: 'Renders a Pianta diagram to PNG (to look at it) or SVG. Returns the image, so the result can be checked and corrected.',
+      description: 'Renders a Draw diagram to PNG (to look at it) or SVG. Returns the image, so the result can be checked and corrected.',
       inputSchema: {
         ...input,
         format: z.enum(['png', 'svg']).default('png'),
@@ -55,7 +55,7 @@ export function createServer(): McpServer {
     'validate_diagram',
     {
       title: 'Validate a diagram',
-      description: 'Checks a Pianta diagram. Returns errors and warnings with line numbers.',
+      description: 'Checks a Draw diagram. Returns errors and warnings with line numbers.',
       inputSchema: input,
     },
     async (args) => {
@@ -73,8 +73,8 @@ export function createServer(): McpServer {
     {
       title: 'Apply small changes',
       description:
-        'Applies operations to a .pianta.yaml file without rewriting it by hand: add_node, update_node, remove_node, add_edge, update_edge, remove_edge, set_title. Edges are addressed by {from, to}. Writes the file and returns the summary.',
-      inputSchema: { path: z.string().describe('Path to the .pianta.yaml file to change'), ops: Patch },
+        'Applies operations to a .draw.yaml file without rewriting it by hand: add_node, update_node, remove_node, add_edge, update_edge, remove_edge, set_title. Edges are addressed by {from, to}. Writes the file and returns the summary.',
+      inputSchema: { path: z.string().describe('Path to the .draw.yaml file to change'), ops: Patch },
     },
     async ({ path, ops }) => {
       try {
@@ -117,8 +117,8 @@ export function createServer(): McpServer {
     'import_source',
     {
       title: 'Import from another tool',
-      description: 'Converts a draw.io file (.drawio or .xml), Kubernetes or OpenShift manifests, or a docker-compose file to Pianta YAML. Returns the YAML and a report; writes it when "output" is given.',
-      inputSchema: { path: z.string().describe('Path to the file to import'), output: z.string().optional().describe('Where to write the .pianta.yaml') },
+      description: 'Converts a draw.io file (.drawio or .xml), Kubernetes or OpenShift manifests, or a docker-compose file to Draw YAML. Returns the YAML and a report; writes it when "output" is given.',
+      inputSchema: { path: z.string().describe('Path to the file to import'), output: z.string().optional().describe('Where to write the .draw.yaml') },
     },
     async ({ path, output }) => {
       try {

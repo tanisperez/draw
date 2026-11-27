@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createStore, get as idbGet, set as idbSet } from 'idb-keyval'
-import { importDrawio, isDrawio, sampleDiagram } from '@pianta/core'
+import { importDrawio, isDrawio, sampleDiagram } from '@draw/core'
 import { useUi } from './ui.ts'
 import { recordVersion } from './history.ts'
 import { NEW_DOCUMENT, useEditor } from './store.ts'
@@ -33,24 +33,26 @@ interface StoredDraft {
   savedSource: string | null
 }
 
-const db = createStore('pianta', 'drafts')
+const db = createStore('draw', 'drafts')
+/** Where drafts lived before the rename to Draw; read once if there is no new draft. */
+const legacyDb = createStore('pianta', 'drafts')
 const DRAFT_KEY = 'current'
 const AUTOSAVE_MS = 400
 
 const yamlTypes: FilePickerAcceptType[] = [
-  { description: 'Diagrama de Pianta', accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'] } },
+  { description: 'Diagrama de Draw', accept: { 'application/yaml': ['.draw.yaml', '.yaml', '.yml'] } },
 ]
 const openTypes: FilePickerAcceptType[] = [
   {
-    description: 'Diagrama de Pianta, SVG exportado o draw.io',
-    accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'], 'image/svg+xml': ['.svg'], 'application/xml': ['.drawio', '.xml'] },
+    description: 'Diagrama de Draw, SVG exportado o draw.io',
+    accept: { 'application/yaml': ['.draw.yaml', '.yaml', '.yml'], 'image/svg+xml': ['.svg'], 'application/xml': ['.drawio', '.xml'] },
   },
 ]
 
 /** Restores the last draft, if any. Called once before the first render. */
 export async function restoreDraft(): Promise<void> {
   try {
-    const draft = await idbGet<StoredDraft>(DRAFT_KEY, db)
+    const draft = (await idbGet<StoredDraft>(DRAFT_KEY, db)) ?? (await idbGet<StoredDraft>(DRAFT_KEY, legacyDb))
     if (!draft) return
     useEditor.getState().load(draft.source)
     useDocument.setState({ fileHandle: draft.fileHandle, fileName: draft.fileName, savedSource: draft.savedSource })
@@ -132,7 +134,7 @@ export function openText(name: string, text: string, handle: FileSystemFileHandl
   }
   const source = sourceFromFile(name, text)
   if (source === undefined) {
-    window.alert(`${name} no contiene un diagrama de Pianta.`)
+    window.alert(`${name} no contiene un diagrama de Draw.`)
     return false
   }
   if (source === text) openSource(source, name, handle)
@@ -153,7 +155,7 @@ export async function openFile(): Promise<void> {
   if (hasUnsavedChanges() && !window.confirm('El diagrama actual tiene cambios sin guardar en un archivo. ¿Abrir otro?')) return
   if (window.showOpenFilePicker) {
     try {
-      const [handle] = await window.showOpenFilePicker({ types: openTypes, id: 'pianta' })
+      const [handle] = await window.showOpenFilePicker({ types: openTypes, id: 'draw' })
       const file = await handle.getFile()
       openText(file.name, await file.text(), handle)
     } catch (error) {
@@ -169,7 +171,7 @@ export async function openFile(): Promise<void> {
 export async function saveFile(as = false): Promise<void> {
   const { source, diagram } = useEditor.getState()
   const { fileHandle } = useDocument.getState()
-  const suggestedName = `${diagram.title ?? 'sin-titulo'}.pianta.yaml`
+  const suggestedName = `${diagram.title ?? 'sin-titulo'}.draw.yaml`
 
   if (window.showSaveFilePicker) {
     try {
@@ -177,7 +179,7 @@ export async function saveFile(as = false): Promise<void> {
       if (handle && (await handle.queryPermission?.({ mode: 'readwrite' })) !== 'granted') {
         if ((await handle.requestPermission?.({ mode: 'readwrite' })) !== 'granted') handle = null
       }
-      handle ??= await window.showSaveFilePicker({ types: yamlTypes, suggestedName, id: 'pianta' })
+      handle ??= await window.showSaveFilePicker({ types: yamlTypes, suggestedName, id: 'draw' })
       const writable = await handle.createWritable()
       await writable.write(source)
       await writable.close()
@@ -221,7 +223,7 @@ interface LaunchParams {
   files: FileSystemFileHandle[]
 }
 
-/** When the installed app is chosen to open a .pianta.yaml file, load it. */
+/** When the installed app is chosen to open a .draw.yaml file, load it. */
 export function handleLaunchFiles(): void {
   const queue = (window as unknown as { launchQueue?: { setConsumer(consumer: (params: LaunchParams) => void): void } }).launchQueue
   queue?.setConsumer(async ({ files }) => {

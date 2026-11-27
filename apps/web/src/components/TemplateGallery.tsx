@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Dialog } from 'radix-ui'
-import { cssPaint, parseDiagram, renderSvg, serializeDiagram, templates, type Diagram } from '@pianta/core'
+import { cssPaint, parseDiagram, renderSvg, serializeDiagram, templates, type Diagram } from '@draw/core'
 import { layoutDiagram } from '../layout.ts'
 import { hasUnsavedChanges, openSource, useDocument } from '../document.ts'
 import { useUi } from '../ui.ts'

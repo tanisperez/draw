@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Dialog } from 'radix-ui'
-import { componentInfo, cssPaint, iconMarkup, serializeDiagram, type ImportResult } from '@pianta/core'
+import { componentInfo, cssPaint, iconMarkup, serializeDiagram, type ImportResult } from '@draw/core'
 import { useUi } from '../ui.ts'
 import { useEditor } from '../store.ts'
 import { openSource, useDocument } from '../document.ts'
@@ -28,7 +28,7 @@ function ImportBody({ result, close }: { result: ImportResult; close: () => void
   const [keepPositions, setKeepPositions] = useState(true)
   const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
   const lines: { tone: 'ok' | 'warn' | 'info'; text: string }[] = [
-    { tone: 'ok', text: `${plural(report.converted, 'forma convertida', 'formas convertidas')} a componentes de Pianta` },
+    { tone: 'ok', text: `${plural(report.converted, 'forma convertida', 'formas convertidas')} a componentes de Draw` },
     ...(report.containers ? [{ tone: 'ok' as const, text: `${plural(report.containers, 'contenedor anidado', 'contenedores anidados')} con su jerarquía` }] : []),
     { tone: 'ok', text: `${plural(report.edges, 'conexión clasificada', 'conexiones clasificadas')} por su trazo y sus flechas` },
     ...(report.unmapped ? [{ tone: 'warn' as const, text: `${plural(report.unmapped, 'forma sin equivalente: se importa', 'formas sin equivalente: se importan')} como rectángulo con su etiqueta` }] : []),

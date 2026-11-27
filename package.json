@@ -1,5 +1,5 @@
 {
-  "name": "pianta",
+  "name": "draw",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -7,12 +7,12 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @pianta/web",
-    "build": "npm run build -w @pianta/web",
-    "preview": "npm run preview -w @pianta/web",
+    "dev": "npm run dev -w @draw/web",
+    "build": "npm run build -w @draw/web",
+    "preview": "npm run preview -w @draw/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "pianta": "node packages/cli/src/main.ts"
+    "draw": "node packages/cli/src/main.ts"
   }
 }

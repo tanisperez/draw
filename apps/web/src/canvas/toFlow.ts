@@ -1,11 +1,11 @@
 import type { Edge, Node } from '@xyflow/react'
-import { collapsedSummary, isContainer, isHidden, nodeSize, visibleEdges, type Diagram, type DiagramEdge, type DiagramNode } from '@pianta/core'
+import { collapsedSummary, isContainer, isHidden, nodeSize, visibleEdges, type Diagram, type DiagramEdge, type DiagramNode } from '@draw/core'
 import { VIEWS, type Selection, type ViewId } from '../store.ts'
 
-export type PiantaNodeData = { node: DiagramNode; summary?: string }
-export type PiantaEdgeData = { edge: DiagramEdge; index: number }
-export type PiantaNode = Node<PiantaNodeData, 'component' | 'container'>
-export type PiantaEdge = Edge<PiantaEdgeData, 'pianta'>
+export type DrawNodeData = { node: DiagramNode; summary?: string }
+export type DrawEdgeData = { edge: DiagramEdge; index: number }
+export type DrawNode = Node<DrawNodeData, 'component' | 'container'>
+export type DrawEdge = Edge<DrawEdgeData, 'draw'>
 
 export const edgeId = (index: number) => `e${index}`
 export const edgeIndex = (id: string) => Number(id.slice(1))
@@ -28,7 +28,7 @@ function viewKinds(view: ViewId): Set<string> | null {
   return kinds ? new Set<string>(kinds) : null
 }
 
-export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId = 'all', focus?: Set<string>): PiantaNode[] {
+export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId = 'all', focus?: Set<string>): DrawNode[] {
   const selected = new Set(selection.nodes)
   const kinds = viewKinds(view)
   // In a view, components that take part in none of its connections fade out.
@@ -54,13 +54,13 @@ export function toFlowNodes(diagram: Diagram, selection: Selection, view: ViewId
   })
 }
 
-export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId = 'all', focus?: Set<string>): PiantaEdge[] {
+export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId = 'all', focus?: Set<string>): DrawEdge[] {
   const selected = new Set(selection.edges)
   const kinds = viewKinds(view)
   // Ends inside collapsed containers attach to the container.
   return visibleEdges(diagram).map(({ index, from, to }) => ({
     id: edgeId(index),
-    type: 'pianta',
+    type: 'draw',
     source: from,
     target: to,
     selected: selected.has(index),

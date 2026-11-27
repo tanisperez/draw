@@ -2,7 +2,7 @@ import { useEditor } from '../store.ts'
 import { useUi } from '../ui.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
-import { categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
+import { categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@draw/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'sync', label: 'Síncrona' },

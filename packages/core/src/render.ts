@@ -189,7 +189,7 @@ export function edgeMarkers(edge: DiagramEdge): { start: EdgeEnd; end: EdgeEnd }
 
 export const MARKER_ENDS: EdgeEnd[] = ['filled', 'open', 'dot', 'diamond']
 
-/** SVG `<marker>` for an end shape, in the given color. Ids look like `pianta-filled-sync`. */
+/** SVG `<marker>` for an end shape, in the given color. Ids look like `draw-filled-sync`. */
 export function markerMarkup(shape: EdgeEnd, kind: EdgeKind, color: string): string {
   const art = {
     filled: `<path d="M1 1 L9 5 L1 9 Z" fill="${color}"/>`,
@@ -199,7 +199,7 @@ export function markerMarkup(shape: EdgeEnd, kind: EdgeKind, color: string): str
     none: '',
   }[shape]
   const refX = shape === 'dot' || shape === 'diamond' ? 5 : 8
-  return `<marker id="pianta-${shape}-${kind}" viewBox="0 0 10 10" refX="${refX}" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">${art}</marker>`
+  return `<marker id="draw-${shape}-${kind}" viewBox="0 0 10 10" refX="${refX}" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">${art}</marker>`
 }
 
 /** Rough text width, enough to size an edge label background without a DOM. */
@@ -252,7 +252,7 @@ export interface RenderOptions {
   background?: boolean
   /** Keep the edge animations (CSS, honouring reduced motion). */
   animations?: boolean
-  /** YAML source to embed, so dropping the SVG back into Pianta restores the diagram. */
+  /** YAML source to embed, so dropping the SVG back into Draw restores the diagram. */
   embedSource?: string
   /** Only render these nodes (and the edges between them). */
   only?: Set<string>
@@ -261,9 +261,9 @@ export interface RenderOptions {
 }
 
 const ANIMATION_CSS =
-  '@keyframes pianta-packets{to{stroke-dashoffset:-22.1}}@keyframes pianta-flow{to{stroke-dashoffset:-12}}@keyframes pianta-pulse{50%{stroke-opacity:0}}' +
-  '.pianta-anim-packets{animation:pianta-packets 1.2s linear infinite}.pianta-anim-flow{animation:pianta-flow .8s linear infinite}.pianta-anim-pulse{animation:pianta-pulse 1.6s ease-in-out infinite}' +
-  '@media (prefers-reduced-motion:reduce){[class^=pianta-anim]{animation:none}}'
+  '@keyframes draw-packets{to{stroke-dashoffset:-22.1}}@keyframes draw-flow{to{stroke-dashoffset:-12}}@keyframes draw-pulse{50%{stroke-opacity:0}}' +
+  '.draw-anim-packets{animation:draw-packets 1.2s linear infinite}.draw-anim-flow{animation:draw-flow .8s linear infinite}.draw-anim-pulse{animation:draw-pulse 1.6s ease-in-out infinite}' +
+  '@media (prefers-reduced-motion:reduce){[class^=draw-anim]{animation:none}}'
 
 /** Renders the whole diagram as a standalone SVG document. */
 export function renderSvg(diagram: Diagram, options: RenderOptions): string {
@@ -300,13 +300,13 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
 
   const parts: string[] = []
   parts.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(diagram.title ?? 'Diagrama de Pianta')}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(diagram.title ?? 'Diagrama de Draw')}">`,
   )
   if (diagram.title) parts.push(`<title>${escapeXml(diagram.title)}</title>`)
   if (embedSource !== undefined) {
     // "]]>" cannot appear inside CDATA, so it is split across two sections.
     const cdata = embedSource.replace(/]]>/g, ']]]]><![CDATA[>')
-    parts.push(`<metadata id="pianta-source" data-format="pianta-yaml"><![CDATA[${cdata}]]></metadata>`)
+    parts.push(`<metadata id="draw-source" data-format="draw-yaml"><![CDATA[${cdata}]]></metadata>`)
   }
   parts.push(`<defs>${markers}</defs>`)
   if (animations && view.edges.some((e) => e.anim && e.anim !== 'none')) parts.push(`<style>${ANIMATION_CSS}</style>`)
@@ -356,7 +356,7 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
   const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', ends.source, ends.target)
   const dash = STROKE_DASH[style]
   const heads = edgeMarkers(edge)
-  const markerAttr = (attr: string, shape: EdgeEnd) => (shape === 'none' ? '' : ` ${attr}="url(#pianta-${shape}-${kind})"`)
+  const markerAttr = (attr: string, shape: EdgeEnd) => (shape === 'none' ? '' : ` ${attr}="url(#draw-${shape}-${kind})"`)
   const out = [
     `<path d="${path}" fill="none" stroke="${color}" stroke-width="${STROKE_WIDTH[style]}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}${markerAttr('marker-start', heads.start)}${markerAttr('marker-end', heads.end)}/>`,
   ]
@@ -366,7 +366,7 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
       flow: 'stroke-width="2" stroke-dasharray="6 6"',
       pulse: 'stroke-width="4" stroke-opacity="0.35"',
     }[edge.anim]
-    out.push(`<path d="${path}" fill="none" stroke="${color}" stroke-linecap="round" ${anim}${animations ? ` class="pianta-anim-${edge.anim}"` : ''}/>`)
+    out.push(`<path d="${path}" fill="none" stroke="${color}" stroke-linecap="round" ${anim}${animations ? ` class="draw-anim-${edge.anim}"` : ''}/>`)
   }
   if (edge.label) {
     const w = estimateTextWidth(edge.label, 11) + 12
@@ -380,7 +380,8 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
 
 /** Reads the diagram source embedded by `renderSvg`, if the SVG has one. */
 export function extractEmbeddedSource(svg: string): string | undefined {
-  const match = /<metadata[^>]*id="pianta-source"[^>]*>([\s\S]*?)<\/metadata>/.exec(svg)
+  // "pianta-source" is the id SVGs exported before the rename to Draw carry.
+  const match = /<metadata[^>]*id="(?:draw|pianta)-source"[^>]*>([\s\S]*?)<\/metadata>/.exec(svg)
   if (!match) return undefined
   return match[1].replace(/<!\[CDATA\[|\]\]>/g, '')
 }

@@ -1,21 +1,21 @@
-# Pianta
+# Draw
 
-Pianta is a browser-based architecture diagram editor, an alternative to Draw.io. Diagrams are plain `.pianta.yaml` files: the code panel and the canvas edit the same model. It is a static web app, to be served from `pianta.tanis.codes`.
+Draw is a browser-based architecture diagram editor, an alternative to draw.io. Diagrams are plain `.draw.yaml` files: the code panel and the canvas edit the same model. It is a static web app, to be served from `draw.tanis.codes`.
 
 ## Structure
 
 | Path | Contents |
 | --- | --- |
 | `packages/core` | Everything that does not need a browser: the schema, YAML parsing and serialization, edit operations, the component catalog and shapes, the SVG renderer, layout input and output for ELK, share links, and the draw.io and Mermaid importers and exporters. No React and no DOM, so a CLI and an MCP server can share it and render exactly what the editor shows. |
-| `packages/cli` | The `pianta` command line and MCP server for agents such as Claude Code. Runs on Node 24 straight from the TypeScript sources. |
+| `packages/cli` | The `draw` command line and MCP server for agents such as Claude Code. Runs on Node 24 straight from the TypeScript sources. |
 | `apps/web` | The editor: React, Vite and React Flow, state in Zustand, CodeMirror for the code panel, Radix for menus and dialogs. |
 
-## The .pianta.yaml format
+## The .draw.yaml format
 
-A diagram is a YAML document. The editor writes keys in a fixed order, so edits never reshuffle the file. The node and edge keys marked as from the design come from the Pianta Artifact; the rest were added while building the editor.
+A diagram is a YAML document. The editor writes keys in a fixed order, so edits never reshuffle the file. The node and edge keys marked as from the design come from the design Artifact (still titled Pianta, the project's first name); the rest were added while building the editor.
 
 ```yaml
-pianta: 1
+draw: 1
 title: pedidos-openshift
 legend: bottom-left
 nodes:
@@ -43,7 +43,7 @@ edges:
 
 | Key | Where | Values | Origin |
 | --- | --- | --- | --- |
-| `pianta` | document | `1`, the format version | added |
+| `draw` | document | `1`, the format version | added |
 | `title` | document | diagram name, also the file name | added |
 | `legend` | document | `bottom-left` or `top-right`; absent means no legend | added |
 | `id` | node | letters, digits, `_` and `-`; unique | design |
@@ -81,18 +81,18 @@ npm run build      # static output in apps/web/dist
 The CLI renders exactly what the editor shows, because both use the core renderer. PNG output uses resvg with the system fonts (Geist when it is installed).
 
 ```bash
-npm run pianta -- check diagram.pianta.yaml
-npm run pianta -- render diagram.pianta.yaml -o diagram.png --theme dark --legend bottom-left
-npm run pianta -- render diagram.pianta.yaml -o diagram.svg
-npm run pianta -- layout diagram.pianta.yaml --in shop-api
-npm run pianta -- import legacy.drawio -o legacy.pianta.yaml
+npm run draw -- check diagram.draw.yaml
+npm run draw -- render diagram.draw.yaml -o diagram.png --theme dark --legend bottom-left
+npm run draw -- render diagram.draw.yaml -o diagram.svg
+npm run draw -- layout diagram.draw.yaml --in shop-api
+npm run draw -- import legacy.drawio -o legacy.draw.yaml
 ```
 
-`render` also writes `.drawio` and `.mmd` (Mermaid). `pianta mcp` starts an MCP server over stdio with five tools: `render_diagram` (returns a PNG to look at), `validate_diagram`, `apply_patch` (small operations such as `add_node` or `update_edge`, written to the file), `list_components` and `import_source`. The repository's `.mcp.json` registers it for Claude Code.
+`render` also writes `.drawio` and `.mmd` (Mermaid). `draw mcp` starts an MCP server over stdio with five tools: `render_diagram` (returns a PNG to look at), `validate_diagram`, `apply_patch` (small operations such as `add_node` or `update_edge`, written to the file), `list_components` and `import_source`. The repository's `.mcp.json` registers it for Claude Code.
 
 ## Deployment
 
-`npm run build` produces a fully static site in `apps/web/dist`, served from Cloudflare Pages at `pianta.tanis.codes`. The Pages project uses:
+`npm run build` produces a fully static site in `apps/web/dist`, served from Cloudflare Pages at `draw.tanis.codes`. The Pages project uses:
 
 | Setting | Value |
 | --- | --- |

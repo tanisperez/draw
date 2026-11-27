@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Dialog } from 'radix-ui'
-import { encodeShareFragment } from '@pianta/core'
+import { encodeShareFragment } from '@draw/core'
 import { useEditor } from '../store.ts'
 import { useUi } from '../ui.ts'
 import { Icon } from './Icon.tsx'
@@ -57,7 +57,7 @@ function ShareBody() {
       <div className="share-body">
         <div className="share-option">
           <strong>Enlace con el diagrama dentro</strong>
-          <span>El diagrama viaja en la dirección (#d=…). No se sube a ningún sitio: quien lo abra lo ve en modo lectura y puede llevárselo a su Pianta.</span>
+          <span>El diagrama viaja en la dirección (#d=…). No se sube a ningún sitio: quien lo abra lo ve en modo lectura y puede abrirlo en su propio Draw.</span>
         </div>
         <div className="share-link">
           <input readOnly value={link ?? 'Generando…'} aria-label="Enlace para compartir" onFocus={(e) => e.target.select()} />

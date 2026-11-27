@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "pianta": {
+    "draw": {
       "command": "node",
       "args": ["packages/cli/src/main.ts", "mcp"]
     }

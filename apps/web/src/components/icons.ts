@@ -1,4 +1,4 @@
-/** Icon paths in a 24x24 box, taken from the Pianta design. */
+/** Icon paths in a 24x24 box, taken from the Draw design. */
 export const icons = {
   file: 'M6.5 3.5h8l4 4v13h-12z M14.5 3.5v4h4 M9 13h6 M9 16.5h6',
   undo: 'M9 7L4.5 11.5 9 16 M5 11.5h9a5 5 0 0 1 0 10h-3',

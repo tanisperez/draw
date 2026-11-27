@@ -92,7 +92,7 @@ export function extractFragment(diagram: Diagram, ids: Iterable<string>): Diagra
       return { ...rest, x: box.x, y: box.y }
     })
   const edges = diagram.edges.filter((e) => keep.has(e.from) && keep.has(e.to))
-  return { pianta: 1, nodes, edges }
+  return { draw: 1, nodes, edges }
 }
 
 /**

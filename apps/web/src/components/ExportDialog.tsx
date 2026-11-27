@@ -3,7 +3,7 @@ import { Dialog } from 'radix-ui'
 import { useEditor } from '../store.ts'
 import { download } from '../document.ts'
 import { exportSvg, svgToPng } from '../export.ts'
-import { THEMES, exportDrawio, exportMermaid, type ThemeId } from '@pianta/core'
+import { THEMES, exportDrawio, exportMermaid, type ThemeId } from '@draw/core'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
@@ -114,7 +114,7 @@ function ExportBody({ onDone }: { onDone: () => void }) {
           {isText && (
             <p className="field-note">
               {format === 'drawio'
-                ? 'Formas básicas y etiquetas, sin los iconos de Pianta, para abrirlo en draw.io.'
+                ? 'Formas básicas y etiquetas, sin los iconos de Draw, para abrirlo en draw.io.'
                 : 'Diagrama de flujo de Mermaid, con los contenedores como subgrafos.'}
             </p>
           )}
@@ -149,7 +149,7 @@ function ExportBody({ onDone }: { onDone: () => void }) {
             </>
           )}
           {format === 'svg' && options.embed && (
-            <p className="field-note">El SVG lleva el diagrama dentro: si lo arrastras de vuelta a Pianta, recuperas el diagrama completo.</p>
+            <p className="field-note">El SVG lleva el diagrama dentro: si lo arrastras de vuelta a Draw, recuperas el diagrama completo.</p>
           )}
           {message && (
             <p className="field-note" role="status">

@@ -3,7 +3,7 @@ import type { Diagram, DiagramEdge, DiagramNode, EdgeKind } from './schema.ts'
 
 /**
  * Importer for draw.io files (.drawio, .xml), without a DOM so it also runs in
- * a CLI. Reads the first page, maps shapes to Pianta components, keeps the
+ * a CLI. Reads the first page, maps shapes to Draw components, keeps the
  * nesting and the positions, and reports what could not be carried over.
  */
 
@@ -142,7 +142,7 @@ const AWS_ICONS: [RegExp, string][] = [
   [/user/, 'people.user'],
 ]
 
-/** Pianta type for a draw.io shape style, plus a readable name of the source shape. */
+/** Draw type for a draw.io shape style, plus a readable name of the source shape. */
 function mapShape(style: Record<string, string>, container: boolean): { type: string; from: string; mapped: boolean } {
   const shape = style.shape ?? ''
   const icon = (style.prIcon ?? style.resIcon ?? '').toLowerCase()
@@ -231,7 +231,7 @@ export async function importDrawio(source: string, fileName = 'diagram.drawio'):
   }
   const hasChildren = new Set(cells.filter((c) => c.vertex && !isLayer(c.parent)).map((c) => c.parent!))
 
-  let diagram: Diagram = { pianta: 1, title: fileName.replace(/\.(drawio|xml)$/i, '').replace(/[^\w-]+/g, '-'), nodes: [], edges: [] }
+  let diagram: Diagram = { draw: 1, title: fileName.replace(/\.(drawio|xml)$/i, '').replace(/[^\w-]+/g, '-'), nodes: [], edges: [] }
   const rename = new Map<string, string>()
   const counts = new Map<string, { to: string; count: number }>()
   let unmapped = 0
@@ -274,7 +274,7 @@ export async function importDrawio(source: string, fileName = 'diagram.drawio'):
     }
     diagram = { ...diagram, nodes: [...diagram.nodes, node] }
   }
-  // Nesting: draw.io children have coordinates relative to their parent, as Pianta does.
+  // Nesting: draw.io children have coordinates relative to their parent, as Draw does.
   diagram = {
     ...diagram,
     nodes: diagram.nodes.map((node) => {

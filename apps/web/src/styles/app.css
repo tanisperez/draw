@@ -620,39 +620,39 @@ kbd {
 .react-flow__node {
   cursor: default;
 }
-.pianta-markers {
+.draw-markers {
   position: absolute;
   width: 0;
   height: 0;
 }
 
-.pianta-node,
-.pianta-container {
+.draw-node,
+.draw-container {
   display: block;
   overflow: visible;
 }
-.pianta-node > g > rect:first-child {
+.draw-node > g > rect:first-child {
   filter: drop-shadow(0 1px 1.5px rgba(20, 22, 40, 0.14));
 }
-.pianta-container-selection {
+.draw-container-selection {
   fill: var(--accent);
   fill-opacity: 0.06;
   stroke: var(--accent);
   stroke-width: 2;
 }
-.pianta-handle.react-flow__handle {
+.draw-handle.react-flow__handle {
   width: 8px;
   height: 8px;
   background: var(--raised);
   border: 1.5px solid var(--accent);
   opacity: 0;
 }
-.react-flow__node:hover .pianta-handle {
+.react-flow__node:hover .draw-handle {
   opacity: 1;
 }
 
 /* Edges: color by meaning, stroke by style. */
-.pianta-edge {
+.draw-edge {
   fill: none;
   stroke-width: 2;
   stroke-linecap: round;
@@ -679,62 +679,62 @@ kbd {
 .kind-neutral {
   --edge: var(--edge-neutral);
 }
-.react-flow__edge-path.pianta-edge {
+.react-flow__edge-path.draw-edge {
   stroke: var(--edge);
 }
-.pianta-edge.style-dashed {
+.draw-edge.style-dashed {
   stroke-dasharray: 7 5;
 }
-.pianta-edge.style-dotted {
+.draw-edge.style-dotted {
   stroke-dasharray: 0.1 5;
 }
-.pianta-edge.style-thick {
+.draw-edge.style-thick {
   stroke-width: 3.5;
 }
-.pianta-edge.style-thin {
+.draw-edge.style-thin {
   stroke-width: 1.25;
 }
-.pianta-edge.is-selected {
+.draw-edge.is-selected {
   stroke-width: 3;
 }
-.pianta-edge-anim {
+.draw-edge-anim {
   fill: none;
   stroke: var(--edge);
   stroke-linecap: round;
   pointer-events: none;
 }
-.pianta-edge-anim.anim-packets {
+.draw-edge-anim.anim-packets {
   stroke-width: 5;
   stroke-dasharray: 0.1 22;
-  animation: pianta-packets 1.2s linear infinite;
+  animation: draw-packets 1.2s linear infinite;
 }
-.pianta-edge-anim.anim-flow {
+.draw-edge-anim.anim-flow {
   stroke-width: 2;
   stroke-dasharray: 6 6;
-  animation: pianta-flow 0.8s linear infinite;
+  animation: draw-flow 0.8s linear infinite;
 }
-.pianta-edge-anim.anim-pulse {
+.draw-edge-anim.anim-pulse {
   stroke-width: 4;
   stroke-opacity: 0.35;
-  animation: pianta-pulse 1.6s ease-in-out infinite;
+  animation: draw-pulse 1.6s ease-in-out infinite;
 }
-@keyframes pianta-packets {
+@keyframes draw-packets {
   to {
     stroke-dashoffset: -22.1;
   }
 }
-@keyframes pianta-flow {
+@keyframes draw-flow {
   to {
     stroke-dashoffset: -12;
   }
 }
-@keyframes pianta-pulse {
+@keyframes draw-pulse {
   50% {
     stroke-opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pianta-edge-anim {
+  .draw-edge-anim {
     animation: none;
   }
 }
@@ -742,7 +742,7 @@ kbd {
   /* Labels go above nodes so containers do not hide them. */
   z-index: 1100;
 }
-.pianta-edge-label {
+.draw-edge-label {
   position: absolute;
   padding: 1px 6px;
   border-radius: var(--radius-xs);
@@ -1227,14 +1227,14 @@ kbd {
 }
 
 /* Resize handles and container toggle */
-.react-flow__resize-control.handle.pianta-resize-handle {
+.react-flow__resize-control.handle.draw-resize-handle {
   width: 8px;
   height: 8px;
   border: 1.5px solid var(--accent);
   border-radius: 2px;
   background: var(--raised);
 }
-.react-flow__resize-control.line.pianta-resize-line {
+.react-flow__resize-control.line.draw-resize-line {
   border-color: var(--accent);
   opacity: 0.5;
 }

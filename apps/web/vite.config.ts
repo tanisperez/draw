@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Pianta',
-        short_name: 'Pianta',
+        name: 'Draw',
+        short_name: 'Draw',
         description: 'Diagramas de arquitectura en el navegador, como código.',
         lang: 'es',
         start_url: '/',
@@ -25,7 +25,7 @@ export default defineConfig({
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         file_handlers: [
-          { action: '/', accept: { 'application/yaml': ['.pianta.yaml', '.yaml', '.yml'] } },
+          { action: '/', accept: { 'application/yaml': ['.draw.yaml', '.yaml', '.yml'] } },
         ],
       },
       workbox: {

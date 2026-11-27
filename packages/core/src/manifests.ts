@@ -77,7 +77,7 @@ export function generateFromKubernetes(source: string, options: ManifestOptions)
     }
   }
 
-  let diagram: Diagram = { pianta: 1, nodes: [], edges: [] }
+  let diagram: Diagram = { draw: 1, nodes: [], edges: [] }
   const ids = new Map<string, string>()
   const key = (kind: string, name: string, ns?: string) => `${kind}/${ns ?? ''}/${name}`
   let skipped = 0
@@ -190,7 +190,7 @@ const COMPOSE_TYPES: [RegExp, string][] = [
 export function generateFromCompose(source: string): ManifestResult {
   const doc = obj(parseYaml(source))
   const services = obj(doc.services)
-  let diagram: Diagram = { pianta: 1, nodes: [], edges: [] }
+  let diagram: Diagram = { draw: 1, nodes: [], edges: [] }
   const ids = new Map<string, string>()
   for (const [name, raw] of Object.entries(services)) {
     const service = obj(raw)

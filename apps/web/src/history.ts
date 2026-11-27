@@ -11,13 +11,15 @@ export interface Version {
   source: string
 }
 
-const db = createStore('pianta-history', 'versions')
+const db = createStore('draw-history', 'versions')
+/** History kept before the rename to Draw. */
+const legacyDb = createStore('pianta-history', 'versions')
 const KEY = 'versions'
 const LIMIT = 30
 const MERGE_MS = 3 * 60 * 1000
 
 export async function listVersions(): Promise<Version[]> {
-  return (await get<Version[]>(KEY, db)) ?? []
+  return (await get<Version[]>(KEY, db)) ?? (await get<Version[]>(KEY, legacyDb)) ?? []
 }
 
 /** Records the current source. `milestone` starts a new version even within the merge window. */

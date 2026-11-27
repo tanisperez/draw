@@ -1,22 +1,22 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react'
-import { componentInfo, containerMarkup, cssPaint } from '@pianta/core'
+import { componentInfo, containerMarkup, cssPaint } from '@draw/core'
 import { useEditor } from '../store.ts'
 import { Icon } from '../components/Icon.tsx'
 import { icons } from '../components/icons.ts'
-import type { PiantaNode } from './toFlow.ts'
+import type { DrawNode } from './toFlow.ts'
 import { Resizer } from './Resizer.tsx'
 
 /** A container such as a namespace, drawn by the core renderer. Collapsed, it shows a summary card. */
-export function ContainerNode({ id, data, width = 480, height = 340, selected }: NodeProps<PiantaNode>) {
+export function ContainerNode({ id, data, width = 480, height = 340, selected }: NodeProps<DrawNode>) {
   const { node, summary } = data
   const label = node.label ?? node.id
   const collapsed = node.collapsed === true
   return (
     <>
       <Resizer id={id} visible={selected && !collapsed} minWidth={160} minHeight={80} />
-      <Handle type="target" position={Position.Left} className="pianta-handle" />
+      <Handle type="target" position={Position.Left} className="draw-handle" />
       <svg
-        className={collapsed ? 'pianta-node' : 'pianta-container'}
+        className={collapsed ? 'draw-node' : 'draw-container'}
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
@@ -24,7 +24,7 @@ export function ContainerNode({ id, data, width = 480, height = 340, selected }:
         aria-label={`${componentInfo(node.type).name} ${label}`}
       >
         <g dangerouslySetInnerHTML={{ __html: containerMarkup(node, cssPaint, { w: width, h: height }, summary) }} />
-        {selected && !collapsed && <rect className="pianta-container-selection" x={1} y={1} width={width - 2} height={height - 2} rx={12} />}
+        {selected && !collapsed && <rect className="draw-container-selection" x={1} y={1} width={width - 2} height={height - 2} rx={12} />}
       </svg>
       <button
         type="button"
@@ -38,7 +38,7 @@ export function ContainerNode({ id, data, width = 480, height = 340, selected }:
       >
         <Icon d={icons.chevronDown} size={14} />
       </button>
-      <Handle type="source" position={Position.Right} className="pianta-handle" />
+      <Handle type="source" position={Position.Right} className="draw-handle" />
     </>
   )
 }

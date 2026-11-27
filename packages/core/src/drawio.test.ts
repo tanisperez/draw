@@ -52,6 +52,6 @@ describe('importDrawio', () => {
 
   it('recognizes draw.io text', () => {
     expect(isDrawio('<?xml version="1.0"?>\n<mxfile host="x">')).toBe(true)
-    expect(isDrawio('pianta: 1')).toBe(false)
+    expect(isDrawio('draw: 1')).toBe(false)
   })
 })

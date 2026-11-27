@@ -17,7 +17,7 @@ import {
   type Diagram,
   type LayoutGraph,
   type ThemeId,
-} from '@pianta/core'
+} from '@draw/core'
 import { svgToPng } from './png.ts'
 
 export interface CheckReport {
@@ -26,7 +26,7 @@ export interface CheckReport {
   diagram?: Diagram
 }
 
-/** Validation and warnings with line numbers, as `pianta check` prints them. */
+/** Validation and warnings with line numbers, as `draw check` prints them. */
 export function check(source: string): CheckReport {
   const result = parseDiagram(source)
   if (!result.ok) {
@@ -89,7 +89,7 @@ export async function layout(diagram: Diagram, scope?: string): Promise<Diagram>
 
 /**
  * Converts a draw.io file, Kubernetes manifests or a docker-compose file to
- * Pianta YAML, with a short report. Generated diagrams are arranged with ELK.
+ * Draw YAML, with a short report. Generated diagrams are arranged with ELK.
  */
 export async function importFile(text: string, fileName: string): Promise<{ source: string; report: string[] }> {
   if (!isDrawio(text) && !/\.(drawio|xml)$/i.test(fileName)) {

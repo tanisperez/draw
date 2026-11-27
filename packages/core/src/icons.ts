@@ -1,4 +1,4 @@
-// Icons from the Iconos boards of the Pianta design (24x24 artwork).
+// Icons from the Iconos boards of the Draw design (24x24 artwork).
 // `{c}` is the category color and `{bg}` the node fill; see `iconMarkup` in render.ts.
 export const ICONS: Record<string, string> = {
   'k8s.cluster': '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke-dasharray="3 3"/><circle cx="8.5" cy="9" r="2.2" fill="{c}" fill-opacity="0.2"/><circle cx="15.5" cy="9" r="2.2" fill="{c}" fill-opacity="0.2"/><circle cx="12" cy="15.5" r="2.2" fill="{c}" fill-opacity="0.2"/><path d="M10.7 9h2.6 M9.6 10.9l1.6 2.8 M14.4 10.9l-1.6 2.8" fill="none"/>',

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ImportResult } from '@pianta/core'
+import type { ImportResult } from '@draw/core'
 
 /** What a drag on empty canvas does: draw a selection box or move the view. */
 export type Tool = 'select' | 'pan'

@@ -1,4 +1,4 @@
-import { THEMES, extractEmbeddedSource, renderSvg, type Diagram, type ThemeId } from '@pianta/core'
+import { THEMES, extractEmbeddedSource, renderSvg, type Diagram, type ThemeId } from '@draw/core'
 import geist400 from '@fontsource/geist/files/geist-latin-400-normal.woff2?url'
 import geist600 from '@fontsource/geist/files/geist-latin-600-normal.woff2?url'
 import geistMono400 from '@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url'
@@ -69,7 +69,7 @@ export async function svgToPng(svg: string, scale: number): Promise<Blob> {
 
 /**
  * Text of a document the user opened or dropped: YAML as is, or the diagram
- * embedded in an SVG exported by Pianta. Undefined when there is none.
+ * embedded in an SVG exported by Draw. Undefined when there is none.
  */
 export function sourceFromFile(name: string, text: string): string | undefined {
   if (name.toLowerCase().endsWith('.svg') || text.trimStart().startsWith('<')) return extractEmbeddedSource(text)

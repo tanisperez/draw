@@ -18,12 +18,12 @@ describe('parseDiagram', () => {
   })
 
   it('writes keys in a stable order', () => {
-    const text = serializeDiagram({ pianta: 1, nodes: [{ y: 2, x: 1, in: 'c', type: 't', id: 'a' }], edges: [] })
-    expect(text).toBe('pianta: 1\nnodes:\n  - id: a\n    type: t\n    in: c\n    x: 1\n    y: 2\nedges: []\n')
+    const text = serializeDiagram({ draw: 1, nodes: [{ y: 2, x: 1, in: 'c', type: 't', id: 'a' }], edges: [] })
+    expect(text).toBe('draw: 1\nnodes:\n  - id: a\n    type: t\n    in: c\n    x: 1\n    y: 2\nedges: []\n')
   })
 
   it('reports unknown references with their line', () => {
-    const source = 'pianta: 1\nnodes:\n  - id: a\n    type: app.microservice\nedges:\n  - from: a\n    to: missing\n'
+    const source = 'draw: 1\nnodes:\n  - id: a\n    type: app.microservice\nedges:\n  - from: a\n    to: missing\n'
     const result = parseDiagram(source)
     expect(result.ok).toBe(false)
     if (result.ok) return
@@ -31,7 +31,7 @@ describe('parseDiagram', () => {
   })
 
   it('points a missing key at the item that lacks it', () => {
-    const source = 'pianta: 1\nnodes:\n  - id: a\n    type: app.microservice\nedges:\n  - from: a\n'
+    const source = 'draw: 1\nnodes:\n  - id: a\n    type: app.microservice\nedges:\n  - from: a\n'
     const result = parseDiagram(source)
     expect(result.ok).toBe(false)
     if (result.ok) return
@@ -47,8 +47,16 @@ describe('parseDiagram', () => {
     expect(parseDiagram(withSteps.replace('[gateway, pedidos]', '[ghost]')).ok).toBe(false)
   })
 
+  it('reads files from before the rename to Draw', () => {
+    const legacy = sampleDiagram.replace(/^draw: 1/, 'pianta: 1')
+    const result = parseDiagram(legacy)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(serializeDiagram(result.diagram).startsWith('draw: 1\n')).toBe(true)
+  })
+
   it('reports YAML syntax errors', () => {
-    const result = parseDiagram('pianta: 1\nnodes: [\n')
+    const result = parseDiagram('draw: 1\nnodes: [\n')
     expect(result.ok).toBe(false)
   })
 })

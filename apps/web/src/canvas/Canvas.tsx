@@ -20,11 +20,11 @@ import { LegendPanel } from './LegendPanel.tsx'
 import { hasUnsavedChanges, openText } from '../document.ts'
 import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
-import { EdgeMarkers, PiantaEdge } from './PiantaEdge.tsx'
-import { edgeId, edgeIndex, toFlowEdges, toFlowNodes, type PiantaEdge as PiantaEdgeType, type PiantaNode } from './toFlow.ts'
+import { EdgeMarkers, DrawEdge } from './DrawEdge.tsx'
+import { edgeId, edgeIndex, toFlowEdges, toFlowNodes, type DrawEdge as DrawEdgeType, type DrawNode } from './toFlow.ts'
 
 const nodeTypes = { component: ComponentNode, container: ContainerNode }
-const edgeTypes = { pianta: PiantaEdge }
+const edgeTypes = { draw: DrawEdge }
 const fitOptions = { padding: '8%' as const, maxZoom: 1.25 }
 
 /** Fit options that frame the nodes of a presentation step (all of them when it has none). */
@@ -63,8 +63,8 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
   }, [focusKey, fitView])
 
   // Local copy so dragging stays smooth; the model is updated when a drag ends.
-  const [nodes, setNodes] = useState<PiantaNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection, view, focusSet))
-  const [edges, setEdges] = useState<PiantaEdgeType[]>(() => toFlowEdges(diagram, useEditor.getState().selection, view, focusSet))
+  const [nodes, setNodes] = useState<DrawNode[]>(() => toFlowNodes(diagram, useEditor.getState().selection, view, focusSet))
+  const [edges, setEdges] = useState<DrawEdgeType[]>(() => toFlowEdges(diagram, useEditor.getState().selection, view, focusSet))
   // Resync when the model or the view changes (code panel, inspector, undo), adjusting state during render.
   const selection = useEditor((s) => s.selection)
   const [synced, setSynced] = useState({ diagram, view, selection, focusKey })
@@ -81,17 +81,17 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
     setEdges((current) => current.map((e) => (selectedEdges.has(e.id) === Boolean(e.selected) ? e : { ...e, selected: selectedEdges.has(e.id) })))
   }
 
-  const onNodesChange: OnNodesChange<PiantaNode> = (changes) => setNodes((current) => changes.applyTo(current))
-  const onEdgesChange: OnEdgesChange<PiantaEdgeType> = (changes) => setEdges((current) => changes.applyTo(current))
+  const onNodesChange: OnNodesChange<DrawNode> = (changes) => setNodes((current) => changes.applyTo(current))
+  const onEdgesChange: OnEdgesChange<DrawEdgeType> = (changes) => setEdges((current) => changes.applyTo(current))
 
-  const onNodeDragStop: OnNodeDrag<PiantaNode> = (_event, _node, dragged) => {
+  const onNodeDragStop: OnNodeDrag<DrawNode> = (_event, _node, dragged) => {
     useEditor.getState().moveNodes(dragged.map((n) => ({ id: n.id, x: n.position.x, y: n.position.y })))
   }
-  const onSelectionChange: OnSelectionChangeFunc<PiantaNode, PiantaEdgeType> = ({ nodes: n, edges: e }) => {
+  const onSelectionChange: OnSelectionChangeFunc<DrawNode, DrawEdgeType> = ({ nodes: n, edges: e }) => {
     useEditor.getState().select({ nodes: n.map((x) => x.id), edges: e.map((x) => edgeIndex(x.id)) })
   }
   const onConnect: OnConnect = ({ source, target }) => useEditor.getState().connect(source, target)
-  const onReconnect: OnReconnect<PiantaEdgeType> = (old, { source, target }) => useEditor.getState().reconnect(edgeIndex(old.id), source, target)
+  const onReconnect: OnReconnect<DrawEdgeType> = (old, { source, target }) => useEditor.getState().reconnect(edgeIndex(old.id), source, target)
 
   const onDragOver = (event: DragEvent) => {
     const types = event.dataTransfer.types
@@ -121,13 +121,13 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
       {diagram.nodes.length === 0 && !readOnly && (
         <div className="canvas-empty">
           <strong>Diagrama vacío</strong>
-          <span>Arrastra un componente desde la biblioteca, escribe YAML en el panel de código o suelta aquí un archivo .pianta.yaml o .drawio.</span>
+          <span>Arrastra un componente desde la biblioteca, escribe YAML en el panel de código o suelta aquí un archivo .draw.yaml o .drawio.</span>
           <button type="button" className="button secondary" onClick={() => useUi.setState({ templatesOpen: true })}>
             Empezar desde una plantilla
           </button>
         </div>
       )}
-      <ReactFlow<PiantaNode, PiantaEdgeType>
+      <ReactFlow<DrawNode, DrawEdgeType>
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
