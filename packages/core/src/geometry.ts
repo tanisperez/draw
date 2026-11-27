@@ -149,3 +149,44 @@ export function withinContainer(diagram: Diagram, id: string, container: string)
   }
   return false
 }
+
+/** A side of a node box, where an edge leaves or enters. */
+export type Side = 'top' | 'right' | 'bottom' | 'left'
+
+/** Unit vector pointing out of a side. */
+export const SIDE_DIRECTION: Record<Side, Point> = {
+  top: { x: 0, y: -1 },
+  right: { x: 1, y: 0 },
+  bottom: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+}
+
+/** Middle of a side of a box. */
+export function sidePoint(box: Box, side: Side): Point {
+  switch (side) {
+    case 'top':
+      return { x: box.x + box.w / 2, y: box.y }
+    case 'right':
+      return { x: box.x + box.w, y: box.y + box.h / 2 }
+    case 'bottom':
+      return { x: box.x + box.w / 2, y: box.y + box.h }
+    case 'left':
+      return { x: box.x, y: box.y + box.h / 2 }
+  }
+}
+
+/**
+ * The sides an edge from box `a` to box `b` should use: facing sides along the
+ * axis where the boxes are further apart, so a node below connects from the
+ * bottom and one to the right from the right (GitHub #26).
+ */
+export function chooseSides(a: Box, b: Box): [Side, Side] {
+  const gapX = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w))
+  const gapY = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h))
+  const dx = b.x + b.w / 2 - (a.x + a.w / 2)
+  const dy = b.y + b.h / 2 - (a.y + a.h / 2)
+  // Overlapping boxes (both gaps negative) compare their centre offsets instead.
+  const horizontal = gapX >= 0 || gapY >= 0 ? gapX >= gapY : Math.abs(dx) / (a.w + b.w) >= Math.abs(dy) / (a.h + b.h)
+  if (horizontal) return dx >= 0 ? ['right', 'left'] : ['left', 'right']
+  return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom']
+}

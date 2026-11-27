@@ -1,14 +1,14 @@
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react'
-import { MARKER_ENDS, cssPaint, edgeGeometry, edgeMarkers, markerMarkup, type EdgeKind } from '@draw/core'
+import { MARKER_ENDS, cssPaint, edgeGeometry, edgeMarkers, markerMarkup, type EdgeKind, type Side } from '@draw/core'
 import type { DrawEdge as DrawEdgeType } from './toFlow.ts'
 
 /** Edge colored by its meaning (`kind`), with an optional reverse arrow and animation. */
 export function DrawEdge(props: EdgeProps<DrawEdgeType>) {
-  const { sourceX, sourceY, targetX, targetY, data } = props
+  const { sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data } = props
   const edge = data!.edge
   const kind = edge.kind ?? 'neutral'
   // Same geometry as the exports, from the core renderer.
-  const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', { x: sourceX, y: sourceY }, { x: targetX, y: targetY })
+  const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', { x: sourceX, y: sourceY }, { x: targetX, y: targetY }, sourcePosition as Side, targetPosition as Side)
   const [labelX, labelY] = [label.x, label.y]
 
   const heads = edgeMarkers(edge)

@@ -1,4 +1,5 @@
-import { Handle, Position, type NodeProps } from '@xyflow/react'
+import type { NodeProps } from '@xyflow/react'
+import { Handles } from './Handles.tsx'
 import { componentInfo, containerMarkup, cssPaint } from '@draw/core'
 import { useEditor } from '../store.ts'
 import { Icon } from '../components/Icon.tsx'
@@ -18,7 +19,7 @@ export function ContainerNode({ id, data, width = 480, height = 340, selected }:
   return (
     <>
       <Resizer id={id} visible={selected && !collapsed} minWidth={160} minHeight={80} />
-      <Handle type="target" position={Position.Left} className="draw-handle" />
+      <Handles />
       <svg
         className={collapsed ? 'draw-node' : 'draw-container'}
         width={width}
@@ -44,7 +45,6 @@ export function ContainerNode({ id, data, width = 480, height = 340, selected }:
       </button>
       {editing && <LabelEditor node={node} container />}
       <CommentBadge id={id} />
-      <Handle type="source" position={Position.Right} className="draw-handle" />
     </>
   )
 }

@@ -68,3 +68,29 @@ describe('edgeGeometry', () => {
     expect(g.path).toContain('-20')
   })
 })
+
+describe('edge sides', () => {
+  const box = (x: number, y: number) => ({ x, y, w: 100, h: 50 })
+
+  it('picks facing sides along the axis with the larger gap', async () => {
+    const { chooseSides } = await import('./index.ts')
+    expect(chooseSides(box(0, 0), box(300, 20))).toEqual(['right', 'left'])
+    expect(chooseSides(box(300, 0), box(0, 20))).toEqual(['left', 'right'])
+    expect(chooseSides(box(0, 0), box(20, 200))).toEqual(['bottom', 'top'])
+    expect(chooseSides(box(0, 200), box(20, 0))).toEqual(['top', 'bottom'])
+  })
+
+  it('routes vertically between bottom and top, and with one corner between mixed sides', () => {
+    const down = edgeGeometry('orthogonal', { x: 50, y: 50 }, { x: 150, y: 200 }, 'bottom', 'top')
+    expect(down.label).toEqual({ x: 100, y: 125 })
+    expect(down.path.startsWith('M 50 50 L 50 115')).toBe(true)
+    const corner = edgeGeometry('orthogonal', { x: 100, y: 25 }, { x: 300, y: 200 }, 'right', 'top')
+    expect(corner.path).toBe('M 100 25 L 290 25 Q 300 25 300 35 L 300 200')
+  })
+
+  it('draws a top-to-bottom diagram with vertical edges in the export', () => {
+    const d = { draw: 1 as const, nodes: [{ id: 'a', type: 'app.api', x: 0, y: 0 }, { id: 'b', type: 'data.database', x: 0, y: 200 }], edges: [{ from: 'a', to: 'b' }] }
+    // a's bottom centre is (96, 64); b's top centre is (96, 200).
+    expect(renderSvg(d, { paint: lightPaint, padding: 0 })).toContain('d="M 96 64 L 96 200"')
+  })
+})

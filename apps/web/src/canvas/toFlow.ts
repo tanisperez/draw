@@ -1,5 +1,5 @@
 import type { Edge, Node } from '@xyflow/react'
-import { collapsedSummary, isContainer, isHidden, nodeSize, visibleEdges, type Diagram, type DiagramEdge, type DiagramNode } from '@draw/core'
+import { collapsedSummary, edgeEnds, isContainer, isHidden, nodeSize, visibleEdges, type Diagram, type DiagramEdge, type DiagramNode } from '@draw/core'
 import { VIEWS, type Selection, type ViewId } from '../store.ts'
 
 export type DrawNodeData = { node: DiagramNode; summary?: string }
@@ -58,14 +58,20 @@ export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId
   const selected = new Set(selection.edges)
   const kinds = viewKinds(view)
   // Ends inside collapsed containers attach to the container.
-  return visibleEdges(diagram).map(({ index, from, to }) => ({
-    id: edgeId(index),
-    type: 'draw',
-    source: from,
-    target: to,
-    selected: selected.has(index),
-    className:
-      (kinds && !kinds.has(diagram.edges[index].kind ?? 'neutral')) || (focus && !(focus.has(from) && focus.has(to))) ? 'is-dimmed' : undefined,
-    data: { edge: diagram.edges[index], index },
-  }))
+  return visibleEdges(diagram).map(({ index, from, to }) => {
+    // The sides come from core, the same choice the exports make.
+    const ends = edgeEnds(diagram, { from, to })
+    return {
+      id: edgeId(index),
+      type: 'draw' as const,
+      source: from,
+      target: to,
+      sourceHandle: ends?.sourceSide ?? 'right',
+      targetHandle: ends?.targetSide ?? 'left',
+      selected: selected.has(index),
+      className:
+        (kinds && !kinds.has(diagram.edges[index].kind ?? 'neutral')) || (focus && !(focus.has(from) && focus.has(to))) ? 'is-dimmed' : undefined,
+      data: { edge: diagram.edges[index], index },
+    }
+  })
 }

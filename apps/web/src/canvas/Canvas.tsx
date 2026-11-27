@@ -3,6 +3,7 @@ import {
   Background,
   BackgroundVariant,
   ConnectionLineType,
+  ConnectionMode,
   ReactFlow,
   useReactFlow,
   type OnConnect,
@@ -142,6 +143,8 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
         onReconnect={onReconnect}
         edgesReconnectable={!locked}
         connectionLineType={ConnectionLineType.SmoothStep}
+        // Any of the four points of a node can start or end an edge.
+        connectionMode={ConnectionMode.Loose}
         // Deleting goes through the editor shortcuts so the model stays the source of truth.
         deleteKeyCode={null}
         nodesDraggable={!locked}

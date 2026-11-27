@@ -2,7 +2,7 @@ import { componentInfo, iconFor, isContainer } from './catalog.ts'
 import { outline } from './shapes.ts'
 import { withDescendants } from './ops.ts'
 import { legendEntries, legendMarkup, legendSize } from './legend.ts'
-import { absoluteBox, isHidden, nodeSize, visibleEdges, withinContainer, type Box, type Point } from './geometry.ts'
+import { SIDE_DIRECTION, absoluteBox, chooseSides, isHidden, nodeSize, sidePoint, visibleEdges, withinContainer, type Box, type Point, type Side } from './geometry.ts'
 import type { Paint } from './paint.ts'
 import type { Diagram, DiagramEdge, DiagramNode, EdgeEnd, EdgeKind, Route } from './schema.ts'
 
@@ -136,36 +136,73 @@ function midpoint(points: Point[]): Point {
 
 const STUB = 20
 
+const horizontal = (side: Side) => side === 'left' || side === 'right'
+
+/** Corner points of an orthogonal route between two sides, before rounding. */
+function orthogonalPoints(source: Point, target: Point, sourceSide: Side, targetSide: Side): Point[] {
+  const ds = SIDE_DIRECTION[sourceSide]
+  const dt = SIDE_DIRECTION[targetSide]
+  const a = { x: source.x + ds.x * STUB, y: source.y + ds.y * STUB }
+  const b = { x: target.x + dt.x * STUB, y: target.y + dt.y * STUB }
+  if (horizontal(sourceSide) && horizontal(targetSide)) {
+    // Facing sides with room between them: one vertical segment halfway.
+    if ((b.x - a.x) * ds.x >= 0 && ds.x === -dt.x) {
+      const midX = (source.x + target.x) / 2
+      return [source, { x: midX, y: source.y }, { x: midX, y: target.y }, target]
+    }
+    const midY = (source.y + target.y) / 2
+    return [source, a, { x: a.x, y: midY }, { x: b.x, y: midY }, b, target]
+  }
+  if (!horizontal(sourceSide) && !horizontal(targetSide)) {
+    if ((b.y - a.y) * ds.y >= 0 && ds.y === -dt.y) {
+      const midY = (source.y + target.y) / 2
+      return [source, { x: source.x, y: midY }, { x: target.x, y: midY }, target]
+    }
+    const midX = (source.x + target.x) / 2
+    return [source, a, { x: midX, y: a.y }, { x: midX, y: b.y }, b, target]
+  }
+  // One horizontal side and one vertical: a single corner when it lies ahead of both.
+  const corner = horizontal(sourceSide) ? { x: target.x, y: source.y } : { x: source.x, y: target.y }
+  const aheadOfSource = (corner.x - source.x) * ds.x + (corner.y - source.y) * ds.y > 0
+  const aheadOfTarget = (corner.x - target.x) * dt.x + (corner.y - target.y) * dt.y > 0
+  if (aheadOfSource && aheadOfTarget) return [source, corner, target]
+  return horizontal(sourceSide) ? [source, a, { x: a.x, y: b.y }, b, target] : [source, a, { x: b.x, y: a.y }, b, target]
+}
+
+/** Drops repeated points and the middle one of three in a line, so straight runs stay one segment. */
+function simplify(points: Point[]): Point[] {
+  const out: Point[] = []
+  for (const p of points) {
+    const last = out[out.length - 1]
+    if (last && Math.abs(last.x - p.x) < 0.01 && Math.abs(last.y - p.y) < 0.01) continue
+    const before = out[out.length - 2]
+    if (before && last && Math.abs((last.x - before.x) * (p.y - last.y) - (last.y - before.y) * (p.x - last.x)) < 0.01) out.pop()
+    out.push(p)
+  }
+  return out
+}
+
 /**
- * Path of an edge leaving `source` to the right and entering `target` from the
- * left, the handle sides the editor uses.
+ * Path of an edge between two points on the given sides of their nodes
+ * (right to left by default, the classic flow).
  */
-export function edgeGeometry(route: Route, source: Point, target: Point): EdgeGeometry {
+export function edgeGeometry(route: Route, source: Point, target: Point, sourceSide: Side = 'right', targetSide: Side = 'left'): EdgeGeometry {
   if (route === 'straight') {
     return { path: `M ${n(source.x)} ${n(source.y)} L ${n(target.x)} ${n(target.y)}`, label: midpoint([source, target]) }
   }
   if (route === 'curve') {
-    const c = Math.max(Math.abs(target.x - source.x) / 2, 40)
-    const path = `M ${n(source.x)} ${n(source.y)} C ${n(source.x + c)} ${n(source.y)} ${n(target.x - c)} ${n(target.y)} ${n(target.x)} ${n(target.y)}`
-    // The midpoint of this symmetric cubic is the average of its ends.
-    return { path, label: { x: (source.x + target.x) / 2, y: (source.y + target.y) / 2 } }
+    const ds = SIDE_DIRECTION[sourceSide]
+    const dt = SIDE_DIRECTION[targetSide]
+    const reach = horizontal(sourceSide) ? Math.abs(target.x - source.x) : Math.abs(target.y - source.y)
+    const c = Math.max(reach / 2, 40)
+    const c1 = { x: source.x + ds.x * c, y: source.y + ds.y * c }
+    const c2 = { x: target.x + dt.x * c, y: target.y + dt.y * c }
+    const path = `M ${n(source.x)} ${n(source.y)} C ${n(c1.x)} ${n(c1.y)} ${n(c2.x)} ${n(c2.y)} ${n(target.x)} ${n(target.y)}`
+    // Point of the cubic at t = 0.5.
+    const label = { x: (source.x + 3 * c1.x + 3 * c2.x + target.x) / 8, y: (source.y + 3 * c1.y + 3 * c2.y + target.y) / 8 }
+    return { path, label }
   }
-  let points: Point[]
-  if (target.x - source.x >= 2 * STUB) {
-    const midX = (source.x + target.x) / 2
-    points = [source, { x: midX, y: source.y }, { x: midX, y: target.y }, target]
-  } else {
-    // The target is behind the source: step out, cross over halfway and step back in.
-    const midY = (source.y + target.y) / 2
-    points = [
-      source,
-      { x: source.x + STUB, y: source.y },
-      { x: source.x + STUB, y: midY },
-      { x: target.x - STUB, y: midY },
-      { x: target.x - STUB, y: target.y },
-      target,
-    ]
-  }
+  const points = simplify(orthogonalPoints(source, target, sourceSide, targetSide))
   return { path: roundedPolyline(points, 10), label: midpoint(points) }
 }
 
@@ -219,11 +256,15 @@ export function collapsedSummary(diagram: Diagram, id: string): string {
 }
 
 /** Handle points of an edge in diagram coordinates, between the nodes that show its ends. */
-export function edgeEnds(diagram: Diagram, edge: { from: string; to: string }): { source: Point; target: Point } | undefined {
+export function edgeEnds(
+  diagram: Diagram,
+  edge: { from: string; to: string },
+): { source: Point; target: Point; sourceSide: Side; targetSide: Side } | undefined {
   const from = absoluteBox(diagram, edge.from)
   const to = absoluteBox(diagram, edge.to)
   if (!from || !to) return undefined
-  return { source: { x: from.x + from.w, y: from.y + from.h / 2 }, target: { x: to.x, y: to.y + to.h / 2 } }
+  const [sourceSide, targetSide] = chooseSides(from, to)
+  return { source: sidePoint(from, sourceSide), target: sidePoint(to, targetSide), sourceSide, targetSide }
 }
 
 /** Bounding box of every node, in diagram coordinates. */
@@ -353,7 +394,7 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
   const kind = edge.kind ?? 'neutral'
   const style = edge.style ?? 'solid'
   const color = paint.edge[kind]
-  const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', ends.source, ends.target)
+  const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', ends.source, ends.target, ends.sourceSide, ends.targetSide)
   const dash = STROKE_DASH[style]
   const heads = edgeMarkers(edge)
   const markerAttr = (attr: string, shape: EdgeEnd) => (shape === 'none' ? '' : ` ${attr}="url(#draw-${shape}-${kind})"`)
