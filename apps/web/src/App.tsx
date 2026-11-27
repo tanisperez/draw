@@ -4,12 +4,14 @@ import { ToolRail } from './components/ToolRail.tsx'
 import { Library } from './components/Library.tsx'
 import { Canvas } from './canvas/Canvas.tsx'
 import { Inspector } from './components/Inspector.tsx'
-import { CodePanel } from './components/CodePanel.tsx'
 import { StatusBar } from './components/StatusBar.tsx'
 import { useShortcuts } from './shortcuts.ts'
 import { PanelResizer } from './components/PanelResizer.tsx'
 import { INSPECTOR_WIDTH, LIBRARY_WIDTH, setInspectorWidth, setLibraryWidth, useUi } from './ui.ts'
-import type { CSSProperties } from 'react'
+import { lazy, Suspense, type CSSProperties } from 'react'
+
+// CodeMirror only downloads when the code panel is opened (GitHub #30).
+const CodePanel = lazy(() => import('./components/CodePanel.tsx').then((m) => ({ default: m.CodePanel })))
 
 export function App() {
   useShortcuts()
@@ -29,7 +31,11 @@ export function App() {
         </main>
         <Inspector />
         {inspectorOpen && <PanelResizer side="right" label="Ancho de las propiedades" width={inspectorWidth} range={INSPECTOR_WIDTH} onResize={setInspectorWidth} />}
-        {codeOpen && <CodePanel />}
+        {codeOpen && (
+          <Suspense fallback={<section className="codepanel" aria-label="Código" />}>
+            <CodePanel />
+          </Suspense>
+        )}
         <StatusBar showCode />
       </div>
     </ReactFlowProvider>

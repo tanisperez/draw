@@ -3,17 +3,10 @@ import { useEditor } from '../store.ts'
 import { newDocument, openFile, openSample, saveFile, useDocument } from '../document.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
-import { ExportDialog } from './ExportDialog.tsx'
-import { CommandPalette } from './CommandPalette.tsx'
-import { ImportDialog } from './ImportDialog.tsx'
-import { ShareDialog } from './ShareDialog.tsx'
-import { TemplateGallery } from './TemplateGallery.tsx'
-import { HistoryDialog } from './HistoryDialog.tsx'
-import { GenerateDialog } from './GenerateDialog.tsx'
-import { DriveConflictDialog, DriveFilesDialog } from './DriveDialogs.tsx'
 import { driveAvailable, isConnected } from '../drive/auth.ts'
 import { disconnectDrive, openFromDrive, saveToDrive } from '../drive/sync.ts'
 import { useUi } from '../ui.ts'
+import { Dialogs } from './Dialogs.tsx'
 import { toggleTheme, useTheme } from '../theme.ts'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -24,7 +17,6 @@ export function TopBar() {
   const title = useEditor((s) => s.diagram.title)
   const canUndo = useEditor((s) => s.past.length > 0)
   const canRedo = useEditor((s) => s.future.length > 0)
-  const { exportOpen, paletteOpen } = useUi()
 
   return (
     <header className="topbar">
@@ -62,18 +54,10 @@ export function TopBar() {
         <button type="button" className="button secondary" onClick={() => useUi.setState({ shareOpen: true })}>
           Compartir
         </button>
-        <ShareDialog />
         <button type="button" className="button primary" onClick={() => useUi.setState({ exportOpen: true })}>
           Exportar
         </button>
-        <ExportDialog open={exportOpen} onOpenChange={(open) => useUi.setState({ exportOpen: open })} />
-        <ImportDialog />
-        <DriveFilesDialog />
-        <DriveConflictDialog />
-        <TemplateGallery />
-        <HistoryDialog />
-        <GenerateDialog />
-        <CommandPalette open={paletteOpen} onOpenChange={(open) => useUi.setState({ paletteOpen: open })} />
+        <Dialogs />
       </div>
     </header>
   )
