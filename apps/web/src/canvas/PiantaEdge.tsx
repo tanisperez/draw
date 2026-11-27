@@ -1,5 +1,5 @@
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react'
-import { edgeGeometry } from '@pianta/core'
+import { MARKER_ENDS, cssPaint, edgeGeometry, edgeMarkers, markerMarkup, type EdgeKind } from '@pianta/core'
 import type { PiantaEdge as PiantaEdgeType } from './toFlow.ts'
 
 /** Edge colored by its meaning (`kind`), with an optional reverse arrow and animation. */
@@ -11,6 +11,7 @@ export function PiantaEdge(props: EdgeProps<PiantaEdgeType>) {
   const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', { x: sourceX, y: sourceY }, { x: targetX, y: targetY })
   const [labelX, labelY] = [label.x, label.y]
 
+  const heads = edgeMarkers(edge)
   const classes = ['pianta-edge', `kind-${kind}`, `style-${edge.style ?? 'solid'}`]
   if (props.selected) classes.push('is-selected')
   return (
@@ -18,8 +19,8 @@ export function PiantaEdge(props: EdgeProps<PiantaEdgeType>) {
       <BaseEdge
         path={path}
         className={classes.join(' ')}
-        markerEnd={`url(#pianta-arrow-${kind})`}
-        markerStart={edge.both ? `url(#pianta-arrow-${kind})` : undefined}
+        markerEnd={heads.end === 'none' ? undefined : `url(#pianta-${heads.end}-${kind})`}
+        markerStart={heads.start === 'none' ? undefined : `url(#pianta-${heads.start}-${kind})`}
       />
       {edge.anim && edge.anim !== 'none' && <path d={path} className={`pianta-edge-anim kind-${kind} anim-${edge.anim}`} />}
       {edge.label && (
@@ -33,29 +34,14 @@ export function PiantaEdge(props: EdgeProps<PiantaEdgeType>) {
   )
 }
 
-const kinds = ['sync', 'data', 'event', 'security', 'observability', 'network', 'neutral'] as const
+const kinds: EdgeKind[] = ['sync', 'data', 'event', 'security', 'observability', 'network', 'neutral']
+const markers = kinds.flatMap((kind) => MARKER_ENDS.map((shape) => markerMarkup(shape, kind, cssPaint.edge[kind]))).join('')
 
-/** Arrowhead markers, one per meaning, so their fill follows the theme variables. */
+/** Arrowhead markers for every shape and meaning, painted with the theme variables. */
 export function EdgeMarkers() {
   return (
     <svg className="pianta-markers" aria-hidden="true">
-      <defs>
-        {kinds.map((kind) => (
-          <marker
-            key={kind}
-            id={`pianta-arrow-${kind}`}
-            viewBox="0 0 10 10"
-            refX={8}
-            refY={5}
-            markerWidth={10}
-            markerHeight={10}
-            markerUnits="userSpaceOnUse"
-            orient="auto-start-reverse"
-          >
-            <path d="M1 1 L9 5 L1 9 Z" style={{ fill: `var(--edge-${kind})` }} />
-          </marker>
-        ))}
-      </defs>
+      <defs dangerouslySetInnerHTML={{ __html: markers }} />
     </svg>
   )
 }

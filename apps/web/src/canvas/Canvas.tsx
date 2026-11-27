@@ -6,6 +6,7 @@ import {
   ReactFlow,
   useReactFlow,
   type OnConnect,
+  type OnReconnect,
   type OnEdgesChange,
   type OnNodeDrag,
   type OnNodesChange,
@@ -69,6 +70,7 @@ export function Canvas() {
     useEditor.getState().select({ nodes: n.map((x) => x.id), edges: e.map((x) => edgeIndex(x.id)) })
   }
   const onConnect: OnConnect = ({ source, target }) => useEditor.getState().connect(source, target)
+  const onReconnect: OnReconnect<PiantaEdgeType> = (old, { source, target }) => useEditor.getState().reconnect(edgeIndex(old.id), source, target)
 
   const onDragOver = (event: DragEvent) => {
     const types = event.dataTransfer.types
@@ -111,6 +113,8 @@ export function Canvas() {
         onNodeDragStop={onNodeDragStop}
         onSelectionChange={onSelectionChange}
         onConnect={onConnect}
+        onReconnect={onReconnect}
+        edgesReconnectable={!locked}
         connectionLineType={ConnectionLineType.SmoothStep}
         // Deleting goes through the editor shortcuts so the model stays the source of truth.
         deleteKeyCode={null}

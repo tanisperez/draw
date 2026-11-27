@@ -1,5 +1,5 @@
 import { useEditor } from '../store.ts'
-import { categoryName, componentInfo, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
+import { categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@pianta/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'sync', label: 'Síncrona' },
@@ -22,6 +22,13 @@ const animations = [
   { value: 'flow', label: 'Flujo' },
   { value: 'packets', label: 'Paquetes' },
   { value: 'pulse', label: 'Pulso' },
+] as const
+const ends = [
+  { value: 'filled', label: 'Relleno' },
+  { value: 'open', label: 'Abierto' },
+  { value: 'dot', label: 'Punto' },
+  { value: 'diamond', label: 'Rombo' },
+  { value: 'none', label: 'Ninguno' },
 ] as const
 const routes = [
   { value: 'straight', label: 'Recta' },
@@ -106,12 +113,13 @@ function EdgeFields({ edge, index }: { edge: DiagramEdge; index: number }) {
   const diagram = useEditor((s) => s.diagram)
   const update = (patch: Partial<DiagramEdge>, key: string) => useEditor.getState().updateEdge(index, patch, `edge:${index}:${key}`)
   const name = (id: string) => diagram.nodes.find((n) => n.id === id)?.label ?? id
+  const heads = edgeMarkers(edge)
   return (
     <div className="inspector-body">
       <div className="inspector-head">
         <strong>Conexión</strong>
         <code>
-          {name(edge.from)} {edge.both ? '↔' : '→'} {name(edge.to)}
+          {name(edge.from)} {heads.start !== 'none' ? '↔' : '→'} {name(edge.to)}
         </code>
       </div>
       <label className="field">
@@ -129,8 +137,14 @@ function EdgeFields({ edge, index }: { edge: DiagramEdge; index: number }) {
       <Segmented label="Trazo" options={strokes} value={edge.style ?? 'solid'} onChange={(style) => update({ style: style === 'solid' ? undefined : style }, 'style')} />
       <Segmented label="Animación" options={animations} value={edge.anim ?? 'none'} onChange={(anim) => update({ anim: anim === 'none' ? undefined : anim }, 'anim')} />
       <Segmented label="Ruta" options={routes} value={edge.route ?? 'orthogonal'} onChange={(route) => update({ route: route === 'orthogonal' ? undefined : route }, 'route')} />
+      <Segmented label="Origen" options={ends} value={heads.start} onChange={(start) => update({ both: undefined, start: start === 'none' ? undefined : start }, 'start')} />
+      <Segmented label="Destino" options={ends} value={heads.end} onChange={(end) => update({ both: undefined, start: heads.start === 'none' ? undefined : heads.start, end: end === 'filled' ? undefined : end }, 'end')} />
       <label className="check">
-        <input type="checkbox" checked={edge.both ?? false} onChange={(e) => update({ both: e.target.checked || undefined }, 'both')} />
+        <input
+          type="checkbox"
+          checked={heads.start !== 'none'}
+          onChange={(e) => update({ both: undefined, start: e.target.checked ? heads.end === 'none' ? 'filled' : heads.end : undefined }, 'both')}
+        />
         <span>Doble sentido</span>
       </label>
       <TextField label="Etiqueta" value={edge.label} onChange={(label) => update({ label }, 'label')} />

@@ -13,6 +13,10 @@ export type EdgeStyle = z.infer<typeof EdgeStyle>
 export const EdgeAnimation = z.enum(['none', 'flow', 'packets', 'pulse'])
 export type EdgeAnimation = z.infer<typeof EdgeAnimation>
 
+/** Arrowhead shapes, from the Conectores board. */
+export const EdgeEnd = z.enum(['filled', 'open', 'dot', 'diamond', 'none'])
+export type EdgeEnd = z.infer<typeof EdgeEnd>
+
 export const Route = z.enum(['straight', 'orthogonal', 'curve'])
 export type Route = z.infer<typeof Route>
 
@@ -41,7 +45,12 @@ export const EdgeSchema = z.strictObject({
   from: Id,
   to: Id,
   kind: EdgeKind.optional(),
+  /** Shorthand for an arrowhead at both ends, the same as `end`. */
   both: z.boolean().optional(),
+  /** Marker at the source end. Default: none (or the end marker with `both`). */
+  start: EdgeEnd.optional(),
+  /** Marker at the target end. Default: filled. */
+  end: EdgeEnd.optional(),
   style: EdgeStyle.optional(),
   anim: EdgeAnimation.optional(),
   route: Route.optional(),

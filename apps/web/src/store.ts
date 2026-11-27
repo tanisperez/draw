@@ -78,6 +78,8 @@ interface EditorState {
   /** Adds a library component centered on `center` (diagram coordinates). */
   addComponent: (type: string, center: Point) => void
   connect: (from: string, to: string) => void
+  /** Moves an edge's ends to other nodes. */
+  reconnect: (index: number, from: string, to: string) => void
   /** Applies a drag: new positions, then nests each moved node in the container under its center. */
   moveNodes: (moves: { id: string; x: number; y: number }[]) => void
   deleteSelection: () => void
@@ -239,6 +241,11 @@ export const useEditor = create<EditorState>()((set, get) => {
       if (exists) return
       const next = addEdge(diagram, { from, to, kind: 'sync' })
       commit(next, { selection: { nodes: [], edges: [next.edges.length - 1] } })
+    },
+
+    reconnect: (index, from, to) => {
+      if (from === to) return
+      commit(updateEdge(get().diagram, index, { from, to }), { selection: { nodes: [], edges: [index] } })
     },
 
     moveNodes: (moves) => {

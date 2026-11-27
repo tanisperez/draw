@@ -2,7 +2,7 @@ import { componentInfo, iconFor, isContainer } from './catalog.ts'
 import { outline } from './shapes.ts'
 import { absoluteBox, isHidden, nodeSize, visibleEdges, withinContainer, type Box, type Point } from './geometry.ts'
 import type { Paint } from './paint.ts'
-import type { Diagram, DiagramEdge, DiagramNode, Route } from './schema.ts'
+import type { Diagram, DiagramEdge, DiagramNode, EdgeEnd, EdgeKind, Route } from './schema.ts'
 
 /**
  * SVG rendering shared by the canvas and the exports. Everything here returns
@@ -179,6 +179,27 @@ export const STROKE_DASH: Partial<Record<NonNullable<DiagramEdge['style']>, stri
   dotted: '0.1 5',
 }
 
+/** The markers an edge shows at each end, resolving the defaults and `both`. */
+export function edgeMarkers(edge: DiagramEdge): { start: EdgeEnd; end: EdgeEnd } {
+  const end = edge.end ?? 'filled'
+  return { start: edge.start ?? (edge.both ? end : 'none'), end }
+}
+
+export const MARKER_ENDS: EdgeEnd[] = ['filled', 'open', 'dot', 'diamond']
+
+/** SVG `<marker>` for an end shape, in the given color. Ids look like `pianta-filled-sync`. */
+export function markerMarkup(shape: EdgeEnd, kind: EdgeKind, color: string): string {
+  const art = {
+    filled: `<path d="M1 1 L9 5 L1 9 Z" fill="${color}"/>`,
+    open: `<path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+    dot: `<circle cx="5" cy="5" r="3" fill="${color}"/>`,
+    diamond: `<path d="M1 5 L5 1.6 L9 5 L5 8.4 Z" fill="${color}"/>`,
+    none: '',
+  }[shape]
+  const refX = shape === 'dot' || shape === 'diamond' ? 5 : 8
+  return `<marker id="pianta-${shape}-${kind}" viewBox="0 0 10 10" refX="${refX}" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">${art}</marker>`
+}
+
 /** Rough text width, enough to size an edge label background without a DOM. */
 export function estimateTextWidth(text: string, fontSize: number, mono = true): number {
   return text.length * fontSize * (mono ? 0.6 : 0.55)
@@ -253,12 +274,18 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
   const ox = padding - bounds.x
   const oy = padding - bounds.y
 
-  const kinds = [...new Set(view.edges.map((e) => e.kind ?? 'neutral'))]
-  const markers = kinds
-    .map(
-      (kind) =>
-        `<marker id="pianta-arrow-${kind}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="${paint.edge[kind]}"/></marker>`,
-    )
+  // Only the markers the diagram uses.
+  const used = new Set<string>()
+  for (const edge of view.edges) {
+    const kind = edge.kind ?? 'neutral'
+    const { start, end } = edgeMarkers(edge)
+    for (const shape of [start, end]) if (shape !== 'none') used.add(`${shape}|${kind}`)
+  }
+  const markers = [...used]
+    .map((key) => {
+      const [shape, kind] = key.split('|') as [EdgeEnd, EdgeKind]
+      return markerMarkup(shape, kind, paint.edge[kind])
+    })
     .join('')
 
   const parts: string[] = []
@@ -312,8 +339,10 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
   const color = paint.edge[kind]
   const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', ends.source, ends.target)
   const dash = STROKE_DASH[style]
+  const heads = edgeMarkers(edge)
+  const markerAttr = (attr: string, shape: EdgeEnd) => (shape === 'none' ? '' : ` ${attr}="url(#pianta-${shape}-${kind})"`)
   const out = [
-    `<path d="${path}" fill="none" stroke="${color}" stroke-width="${STROKE_WIDTH[style]}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''} marker-end="url(#pianta-arrow-${kind})"${edge.both ? ` marker-start="url(#pianta-arrow-${kind})"` : ''}/>`,
+    `<path d="${path}" fill="none" stroke="${color}" stroke-width="${STROKE_WIDTH[style]}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}${markerAttr('marker-start', heads.start)}${markerAttr('marker-end', heads.end)}/>`,
   ]
   if (edge.anim && edge.anim !== 'none') {
     const anim = {

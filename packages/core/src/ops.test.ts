@@ -60,3 +60,12 @@ describe('fragments', () => {
     expect(diagram.edges.at(-1)).toMatchObject({ from: 'pedidos-2', to: 'postgres-2', label: 'SQL' })
   })
 })
+
+describe('edge markers', () => {
+  it('resolves defaults and the both shorthand', async () => {
+    const { edgeMarkers } = await import('./index.ts')
+    expect(edgeMarkers({ from: 'a', to: 'b' })).toEqual({ start: 'none', end: 'filled' })
+    expect(edgeMarkers({ from: 'a', to: 'b', both: true, end: 'open' })).toEqual({ start: 'open', end: 'open' })
+    expect(edgeMarkers({ from: 'a', to: 'b', start: 'dot', end: 'none' })).toEqual({ start: 'dot', end: 'none' })
+  })
+})
