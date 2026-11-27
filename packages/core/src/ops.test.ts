@@ -81,3 +81,16 @@ describe('reconnectEdge', () => {
     expect(next.edges[2]).toMatchObject({ from: 'pedidos', to: 'kafka' })
   })
 })
+
+describe('comments', () => {
+  it('validates threads, keeps them in the YAML and drops them with their node', async () => {
+    const { parseDiagram: parse, serializeDiagram: serialize, removeNodes: remove } = await import('./index.ts')
+    const source = sampleDiagram + 'comments:\n  - id: c1\n    on: pagos\n    messages:\n      - author: Tanis\n        at: 2026-11-27T10:00:00Z\n        text: Falta el timeout\n'
+    const parsed = parse(source)
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(serialize(parsed.diagram)).toContain('comments:\n  - id: c1\n    on: pagos')
+    expect(remove(parsed.diagram, ['pagos']).comments).toEqual([])
+    expect(parse(source.replace('on: pagos', 'on: ghost')).ok).toBe(false)
+  })
+})

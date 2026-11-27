@@ -72,6 +72,11 @@ interface EditorState {
   load: (source: string) => void
   setTitle: (title: string | undefined) => void
   setLegend: (legend: Diagram['legend']) => void
+  /** Starts a comment thread on a node. */
+  addComment: (on: string, author: string, text: string) => void
+  reply: (threadId: string, author: string, text: string) => void
+  setResolved: (threadId: string, resolved: boolean) => void
+  deleteThread: (threadId: string) => void
   /** Adds a presentation step focused on the current selection. */
   addStep: () => void
   updateStep: (index: number, patch: Partial<PresentationStep>) => void
@@ -182,6 +187,34 @@ export const useEditor = create<EditorState>()((set, get) => {
     },
 
     replaceDiagram: (diagram) => commit(diagram),
+
+    addComment: (on, author, text) => {
+      const { diagram } = get()
+      const comments = diagram.comments ?? []
+      let n = comments.length + 1
+      while (comments.some((c) => c.id === `c${n}`)) n++
+      commit({ ...diagram, comments: [...comments, { id: `c${n}`, on, messages: [{ author, at: new Date().toISOString(), text }] }] })
+    },
+    reply: (threadId, author, text) => {
+      const { diagram } = get()
+      const comments = (diagram.comments ?? []).map((c) =>
+        c.id === threadId ? { ...c, messages: [...c.messages, { author, at: new Date().toISOString(), text }] } : c,
+      )
+      commit({ ...diagram, comments })
+    },
+    setResolved: (threadId, resolved) => {
+      const { diagram } = get()
+      const comments = (diagram.comments ?? []).map((c) => {
+        if (c.id !== threadId) return c
+        const { resolved: _old, ...rest } = c
+        return resolved ? { ...rest, resolved: true } : rest
+      })
+      commit({ ...diagram, comments })
+    },
+    deleteThread: (threadId) => {
+      const { diagram } = get()
+      commit({ ...diagram, comments: (diagram.comments ?? []).filter((c) => c.id !== threadId) })
+    },
 
     addStep: () => {
       const { diagram, selection } = get()

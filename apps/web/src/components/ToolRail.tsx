@@ -18,6 +18,7 @@ const upcoming = [
 
 export function ToolRail() {
   const tool = useUi((s) => s.tool)
+  const inspectorTab = useUi((s) => s.inspectorTab)
   const add = useAddAtCenter()
   return (
     <nav className="toolrail" aria-label="Herramientas">
@@ -46,7 +47,14 @@ export function ToolRail() {
       <button type="button" className="tool" aria-label="Generar con Claude (próximamente)" title="Generar con Claude: próximamente" disabled>
         <Icon d={icons.magic} size={18} />
       </button>
-      <button type="button" className="tool" aria-label="Comentarios (próximamente)" title="Comentarios: próximamente" disabled>
+      <button
+        type="button"
+        className={inspectorTab === 'comments' ? 'tool is-active' : 'tool'}
+        aria-label="Comentarios"
+        aria-pressed={inspectorTab === 'comments'}
+        title="Comentarios"
+        onClick={() => useUi.setState({ inspectorTab: inspectorTab === 'comments' ? 'properties' : 'comments' })}
+      >
         <Icon d={icons.comment} size={18} />
       </button>
     </nav>

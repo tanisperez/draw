@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon.tsx'
 import { icons } from '../components/icons.ts'
 import type { DrawNode } from './toFlow.ts'
 import { Resizer } from './Resizer.tsx'
+import { CommentBadge } from './CommentBadge.tsx'
 
 /** A container such as a namespace, drawn by the core renderer. Collapsed, it shows a summary card. */
 export function ContainerNode({ id, data, width = 480, height = 340, selected }: NodeProps<DrawNode>) {
@@ -38,6 +39,7 @@ export function ContainerNode({ id, data, width = 480, height = 340, selected }:
       >
         <Icon d={icons.chevronDown} size={14} />
       </button>
+      <CommentBadge id={id} />
       <Handle type="source" position={Position.Right} className="draw-handle" />
     </>
   )

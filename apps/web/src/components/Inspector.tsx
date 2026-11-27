@@ -1,5 +1,6 @@
 import { useEditor } from '../store.ts'
 import { useUi } from '../ui.ts'
+import { CommentsPanel } from './CommentsPanel.tsx'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 import { categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@draw/core'
@@ -45,6 +46,8 @@ export function Inspector() {
   // Editing is paused while the YAML has errors, so the text being typed is never overwritten.
   const locked = useEditor((s) => s.issues.length > 0)
   const count = selection.nodes.length + selection.edges.length
+  const tab = useUi((s) => s.inspectorTab)
+  const openThreads = useEditor((s) => s.diagram.comments?.filter((c) => !c.resolved).length ?? 0)
   const node = selection.nodes.length === 1 && count === 1 ? diagram.nodes.find((n) => n.id === selection.nodes[0]) : undefined
   const edgeIndex = selection.edges.length === 1 && count === 1 ? selection.edges[0] : undefined
   const edge = edgeIndex === undefined ? undefined : diagram.edges[edgeIndex]
@@ -52,24 +55,34 @@ export function Inspector() {
   return (
     <aside className="panel inspector" aria-label="Propiedades">
       <div className="tabs" role="tablist">
-        <span className="tab is-active" role="tab" aria-selected="true">
+        <button type="button" className={tab === 'properties' ? 'tab is-active' : 'tab'} role="tab" aria-selected={tab === 'properties'} onClick={() => useUi.setState({ inspectorTab: 'properties' })}>
           Propiedades
-        </span>
+        </button>
+        <button type="button" className={tab === 'comments' ? 'tab is-active' : 'tab'} role="tab" aria-selected={tab === 'comments'} onClick={() => useUi.setState({ inspectorTab: 'comments' })}>
+          Comentarios
+          {openThreads > 0 && <span className="tab-count">{openThreads}</span>}
+        </button>
       </div>
-      <fieldset className="inspector-fields" disabled={locked}>
-        {node && <NodeFields node={node} />}
-        {edge && edgeIndex !== undefined && <EdgeFields edge={edge} index={edgeIndex} />}
-        {count === 0 && <DiagramFields />}
-        {count > 1 && (
-          <div className="inspector-body">
-            <p className="field-note">{count} elementos seleccionados.</p>
-            <button type="button" className="button secondary" onClick={() => useEditor.getState().deleteSelection()}>
-              Eliminar selección
-            </button>
-            <AddStepButton />
-          </div>
-        )}
-      </fieldset>
+      {tab === 'comments' ? (
+        <fieldset className="inspector-fields" disabled={locked}>
+          <CommentsPanel />
+        </fieldset>
+      ) : (
+        <fieldset className="inspector-fields" disabled={locked}>
+          {node && <NodeFields node={node} />}
+          {edge && edgeIndex !== undefined && <EdgeFields edge={edge} index={edgeIndex} />}
+          {count === 0 && <DiagramFields />}
+          {count > 1 && (
+            <div className="inspector-body">
+              <p className="field-note">{count} elementos seleccionados.</p>
+              <button type="button" className="button secondary" onClick={() => useEditor.getState().deleteSelection()}>
+                Eliminar selección
+              </button>
+              <AddStepButton />
+            </div>
+          )}
+        </fieldset>
+      )}
       {locked && <p className="inspector-locked">Corrige el código para seguir editando.</p>}
     </aside>
   )

@@ -49,6 +49,8 @@ export function removeNodes(diagram: Diagram, ids: Iterable<string>): Diagram {
   const gone = withDescendants(diagram, ids)
   return {
     ...diagram,
+    // Comments on removed nodes go with them.
+    ...(diagram.comments ? { comments: diagram.comments.filter((c) => !gone.has(c.on)) } : {}),
     // Presentation steps forget removed nodes.
     ...(diagram.steps ? { steps: diagram.steps.map((s) => ({ ...s, focus: s.focus.filter((id) => !gone.has(id)) })) } : {}),
     nodes: diagram.nodes.filter((n) => !gone.has(n.id)),

@@ -4,7 +4,14 @@ import type { ImportResult } from '@draw/core'
 /** What a drag on empty canvas does: draw a selection box or move the view. */
 export type Tool = 'select' | 'pan'
 
+export type InspectorTab = 'properties' | 'comments'
+
+const AUTHOR_KEY = 'draw.author'
+
 interface UiState {
+  inspectorTab: InspectorTab
+  /** Name signed on comments, remembered in this browser. */
+  author: string
   tool: Tool
   exportOpen: boolean
   paletteOpen: boolean
@@ -21,4 +28,21 @@ interface UiState {
 }
 
 /** Open dialogs, kept apart from the document state. */
-export const useUi = create<UiState>()(() => ({ tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, viewer: false }))
+export const useUi = create<UiState>()(() => ({ inspectorTab: 'properties', author: readAuthor(), tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, viewer: false }))
+
+function readAuthor(): string {
+  try {
+    return localStorage.getItem(AUTHOR_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function setAuthor(author: string): void {
+  useUi.setState({ author })
+  try {
+    localStorage.setItem(AUTHOR_KEY, author)
+  } catch {
+    // Without storage the name lasts for this visit only.
+  }
+}

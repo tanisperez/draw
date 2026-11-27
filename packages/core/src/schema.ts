@@ -66,6 +66,24 @@ export const StepSchema = z.strictObject({
 })
 export type PresentationStep = z.infer<typeof StepSchema>
 
+/** A message in a comment thread. */
+export const CommentMessageSchema = z.strictObject({
+  author: z.string(),
+  /** ISO 8601 date and time. */
+  at: z.string(),
+  text: z.string(),
+})
+
+/** A comment thread on a node, stored in the file so it travels with the diagram. */
+export const CommentThreadSchema = z.strictObject({
+  id: Id,
+  on: Id,
+  resolved: z.boolean().optional(),
+  messages: z.array(CommentMessageSchema).min(1),
+})
+export type CommentThread = z.infer<typeof CommentThreadSchema>
+export type CommentMessage = z.infer<typeof CommentMessageSchema>
+
 export const DiagramSchema = z
   .strictObject({
     draw: z.literal(1),
@@ -75,6 +93,7 @@ export const DiagramSchema = z
     nodes: z.array(NodeSchema).default([]),
     edges: z.array(EdgeSchema).default([]),
     steps: z.array(StepSchema).optional(),
+    comments: z.array(CommentThreadSchema).optional(),
   })
   .superRefine((diagram, ctx) => {
     const ids = new Set<string>()
@@ -93,6 +112,9 @@ export const DiagramSchema = z
       step.focus.forEach((id, j) => {
         if (!ids.has(id)) ctx.addIssue({ code: 'custom', path: ['steps', i, 'focus', j], message: `unknown node "${id}"` })
       })
+    })
+    diagram.comments?.forEach((thread, i) => {
+      if (!ids.has(thread.on)) ctx.addIssue({ code: 'custom', path: ['comments', i, 'on'], message: `unknown node "${thread.on}"` })
     })
     diagram.edges.forEach((edge, i) => {
       for (const end of ['from', 'to'] as const) {
