@@ -62,6 +62,8 @@ export const DiagramSchema = z
   .strictObject({
     pianta: z.literal(1),
     title: z.string().optional(),
+    /** Where the automatic legend of connection meanings shows; absent means no legend. */
+    legend: z.enum(['bottom-left', 'top-right']).optional(),
     nodes: z.array(NodeSchema).default([]),
     edges: z.array(EdgeSchema).default([]),
   })

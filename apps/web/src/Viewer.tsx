@@ -42,11 +42,14 @@ export function Viewer() {
         </header>
         <main className="editor-canvas" aria-label="Diagrama">
           <Canvas readOnly />
-          <a className="made-with" href="/" target="_blank" rel="noreferrer">
-            Hecho con Pianta
-          </a>
         </main>
-        <StatusBar />
+        <StatusBar
+          extra={
+            <a className="made-with" href="/" target="_blank" rel="noreferrer">
+              Hecho con Pianta
+            </a>
+          }
+        />
       </div>
     </ReactFlowProvider>
   )

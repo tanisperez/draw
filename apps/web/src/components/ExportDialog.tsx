@@ -3,10 +3,13 @@ import { Dialog } from 'radix-ui'
 import { useEditor } from '../store.ts'
 import { download } from '../document.ts'
 import { exportSvg, svgToPng } from '../export.ts'
+import { exportDrawio, exportMermaid } from '@pianta/core'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
-type Format = 'svg' | 'png'
+type Format = 'svg' | 'png' | 'drawio' | 'mermaid'
+
+const EXTENSIONS: Record<Format, string> = { svg: 'svg', png: 'png', drawio: 'drawio', mermaid: 'mmd' }
 
 const prefersDark = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
 
@@ -31,6 +34,7 @@ function ExportBody({ onDone }: { onDone: () => void }) {
   const [format, setFormat] = useState<Format>('svg')
   const [scale, setScale] = useState(2)
   const [onlySelection, setOnlySelection] = useState(false)
+  const [withLegend, setWithLegend] = useState(diagram.legend !== undefined)
   const [options, setOptions] = useState<{ theme: 'light' | 'dark'; transparent: boolean; embed: boolean; animations: boolean }>(() => ({
     theme: prefersDark() ? 'dark' : 'light',
     transparent: false,
@@ -41,8 +45,8 @@ function ExportBody({ onDone }: { onDone: () => void }) {
   const [message, setMessage] = useState<string | null>(null)
 
   const svg = useMemo(
-    () => exportSvg(diagram, source, { ...options, only: onlySelection ? selected : [] }),
-    [diagram, source, options, onlySelection, selected],
+    () => exportSvg(diagram, source, { ...options, only: onlySelection ? selected : [], legend: withLegend ? (diagram.legend ?? 'bottom-left') : undefined }),
+    [diagram, source, options, onlySelection, selected, withLegend],
   )
   const preview = useMemo(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, [svg])
   const width = Number(/width="(\d+)"/.exec(svg)?.[1] ?? 0)
@@ -52,13 +56,26 @@ function ExportBody({ onDone }: { onDone: () => void }) {
 
   const set = <K extends keyof typeof options>(key: K, value: (typeof options)[K]) => setOptions((o) => ({ ...o, [key]: value }))
 
+  const isText = format === 'drawio' || format === 'mermaid'
+  const text = useMemo(() => (format === 'drawio' ? exportDrawio(diagram) : format === 'mermaid' ? exportMermaid(diagram) : ''), [format, diagram])
+
   const run = async (action: 'download' | 'copy') => {
     setBusy(true)
     setMessage(null)
     try {
+      if (isText) {
+        if (action === 'download') {
+          download(new Blob([text], { type: format === 'drawio' ? 'application/xml' : 'text/plain' }), `${name}.${EXTENSIONS[format]}`)
+          onDone()
+        } else {
+          await navigator.clipboard.writeText(text)
+          setMessage('Texto copiado al portapapeles.')
+        }
+        return
+      }
       const blob = format === 'svg' ? new Blob([svg], { type: 'image/svg+xml' }) : await svgToPng(svg, scale)
       if (action === 'download') {
-        download(blob, `${name}.${format}`)
+        download(blob, `${name}.${EXTENSIONS[format]}`)
         onDone()
       } else {
         const png = format === 'png' ? blob : await svgToPng(svg, scale)
@@ -81,25 +98,44 @@ function ExportBody({ onDone }: { onDone: () => void }) {
         </Dialog.Close>
       </header>
       <div className="export-body">
-        <div className={`export-preview ${options.transparent ? 'is-transparent' : ''}`}>
-          <img src={preview} alt="Vista previa de la exportación" />
-          <span className="export-size">
-            {Math.round(width * factor)} × {Math.round(height * factor)} px
-            {format === 'svg' && ` · ≈ ${Math.max(1, Math.round(new Blob([svg]).size / 1024))} KB`}
-          </span>
-        </div>
+        {isText ? (
+          <pre className="export-text">{text}</pre>
+        ) : (
+          <div className={`export-preview ${options.transparent ? 'is-transparent' : ''}`}>
+            <img src={preview} alt="Vista previa de la exportación" />
+            <span className="export-size">
+              {Math.round(width * factor)} × {Math.round(height * factor)} px
+              {format === 'svg' && ` · ≈ ${Math.max(1, Math.round(new Blob([svg]).size / 1024))} KB`}
+            </span>
+          </div>
+        )}
         <div className="export-options">
-          <Choice label="Formato" value={format} options={[['svg', 'SVG'], ['png', 'PNG']]} onChange={setFormat} />
+          <Choice label="Formato" value={format} options={[['svg', 'SVG'], ['png', 'PNG'], ['drawio', 'draw.io'], ['mermaid', 'Mermaid']]} onChange={setFormat} />
+          {isText && (
+            <p className="field-note">
+              {format === 'drawio'
+                ? 'Formas básicas y etiquetas, sin los iconos de Pianta, para abrirlo en draw.io.'
+                : 'Diagrama de flujo de Mermaid, con los contenedores como subgrafos.'}
+            </p>
+          )}
           {format === 'png' && <Choice label="Escala" value={String(scale)} options={[['1', '1×'], ['2', '2×'], ['4', '4×']]} onChange={(v) => setScale(Number(v))} />}
-          <Choice label="Tema de exportación" value={options.theme} options={[['light', 'Claro'], ['dark', 'Oscuro']]} onChange={(v) => set('theme', v)} />
-          <label className="check">
-            <input type="checkbox" checked={options.transparent} onChange={(e) => set('transparent', e.target.checked)} />
-            <span>Fondo transparente</span>
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={onlySelection} disabled={selected.length === 0} onChange={(e) => setOnlySelection(e.target.checked)} />
-            <span>Solo la selección{selected.length === 0 ? ' (no hay nada seleccionado)' : ''}</span>
-          </label>
+          {!isText && <Choice label="Tema de exportación" value={options.theme} options={[['light', 'Claro'], ['dark', 'Oscuro']]} onChange={(v) => set('theme', v)} />}
+          {!isText && (
+            <>
+              <label className="check">
+                <input type="checkbox" checked={withLegend} onChange={(e) => setWithLegend(e.target.checked)} />
+                <span>Incluir leyenda</span>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={options.transparent} onChange={(e) => set('transparent', e.target.checked)} />
+                <span>Fondo transparente</span>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={onlySelection} disabled={selected.length === 0} onChange={(e) => setOnlySelection(e.target.checked)} />
+                <span>Solo la selección{selected.length === 0 ? ' (no hay nada seleccionado)' : ''}</span>
+              </label>
+            </>
+          )}
           {format === 'svg' && (
             <>
               <label className="check">
@@ -124,10 +160,10 @@ function ExportBody({ onDone }: { onDone: () => void }) {
       </div>
       <footer className="dialog-footer">
         <button type="button" className="button secondary" disabled={busy} onClick={() => void run('copy')}>
-          Copiar imagen
+          {isText ? 'Copiar texto' : 'Copiar imagen'}
         </button>
         <button type="button" className="button primary" disabled={busy} onClick={() => void run('download')}>
-          Descargar {format.toUpperCase()}
+          Descargar {format === 'drawio' ? '.drawio' : format === 'mermaid' ? '.mmd' : format.toUpperCase()}
         </button>
       </footer>
     </>

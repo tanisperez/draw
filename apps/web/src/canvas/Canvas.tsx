@@ -15,6 +15,7 @@ import {
 import { useEditor } from '../store.ts'
 import { COMPONENT_MIME } from './dnd.ts'
 import { CanvasToolbar } from './CanvasToolbar.tsx'
+import { LegendPanel } from './LegendPanel.tsx'
 import { hasUnsavedChanges, openText } from '../document.ts'
 import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
@@ -131,6 +132,7 @@ export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1.6} color="var(--grid-dot)" />
       </ReactFlow>
+      <LegendPanel />
       <CanvasToolbar readOnly={readOnly} />
     </div>
   )

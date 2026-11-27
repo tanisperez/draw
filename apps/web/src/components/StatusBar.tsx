@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react'
 import { useViewport } from '@xyflow/react'
 import { VIEWS, useEditor, type ViewId } from '../store.ts'
 
-export function StatusBar() {
+export function StatusBar({ extra }: { extra?: ReactNode }) {
   const { zoom } = useViewport()
   const view = useEditor((s) => s.view)
   return (
@@ -21,6 +22,7 @@ export function StatusBar() {
         ))}
       </span>
       <span className="statusbar-spacer" />
+      {extra}
       <span className="statusbar-detail">Cuadrícula 8 px</span>
       <span>{Math.round(zoom * 100)} %</span>
     </footer>

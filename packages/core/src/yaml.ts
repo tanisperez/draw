@@ -59,6 +59,7 @@ export function serializeDiagram(diagram: Diagram): string {
   const clean: Diagram = {
     pianta: diagram.pianta,
     ...(diagram.title !== undefined ? { title: diagram.title } : {}),
+    ...(diagram.legend !== undefined ? { legend: diagram.legend } : {}),
     nodes: diagram.nodes.map((n) => ordered(n, NODE_KEYS)),
     edges: diagram.edges.map((e) => ordered(e, EDGE_KEYS)),
   }

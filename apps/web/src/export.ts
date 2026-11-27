@@ -10,6 +10,7 @@ export interface ExportOptions {
   animations: boolean
   /** Node ids to export; everything when empty. */
   only: string[]
+  legend?: 'bottom-left' | 'top-right'
 }
 
 export function exportSvg(diagram: Diagram, source: string, options: ExportOptions): string {
@@ -19,6 +20,7 @@ export function exportSvg(diagram: Diagram, source: string, options: ExportOptio
     animations: options.animations,
     embedSource: options.embed ? source : undefined,
     only: options.only.length > 0 ? new Set(options.only) : undefined,
+    legend: options.legend,
   })
 }
 

@@ -29,20 +29,20 @@ export function CanvasToolbar({ readOnly = false }: { readOnly?: boolean }) {
       </button>
       {!readOnly && <span className="toolbar-divider" />}
       {!readOnly && (
-      <button
-        type="button"
-        className="toolbar-button"
-        disabled={layingOut}
-        title={scoped ? 'Ordena el contenido del contenedor seleccionado' : 'Ordena todo el diagrama'}
-        onClick={() => void useEditor.getState().autolayout()}
-      >
-        <Icon d={icons.layout} />
-        {layingOut ? 'Ordenando…' : 'Autolayout'}
-        <span className="keys">
-          <kbd>{isMac ? '⌥' : 'Alt'}</kbd>
-          <kbd>L</kbd>
-        </span>
-      </button>
+        <button
+          type="button"
+          className="toolbar-button"
+          disabled={layingOut}
+          title={scoped ? 'Ordena el contenido del contenedor seleccionado' : 'Ordena todo el diagrama'}
+          onClick={() => void useEditor.getState().autolayout()}
+        >
+          <Icon d={icons.layout} />
+          {layingOut ? 'Ordenando…' : 'Autolayout'}
+          <span className="keys">
+            <kbd>{isMac ? '⌥' : 'Alt'}</kbd>
+            <kbd>L</kbd>
+          </span>
+        </button>
       )}
     </div>
   )

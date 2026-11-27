@@ -1,5 +1,6 @@
 import { componentInfo, iconFor, isContainer } from './catalog.ts'
 import { outline } from './shapes.ts'
+import { legendEntries, legendMarkup, legendSize } from './legend.ts'
 import { absoluteBox, isHidden, nodeSize, visibleEdges, withinContainer, type Box, type Point } from './geometry.ts'
 import type { Paint } from './paint.ts'
 import type { Diagram, DiagramEdge, DiagramNode, EdgeEnd, EdgeKind, Route } from './schema.ts'
@@ -254,6 +255,8 @@ export interface RenderOptions {
   embedSource?: string
   /** Only render these nodes (and the edges between them). */
   only?: Set<string>
+  /** Draw the legend of connection meanings at this corner, outside the diagram. */
+  legend?: 'bottom-left' | 'top-right'
 }
 
 const ANIMATION_CSS =
@@ -263,16 +266,20 @@ const ANIMATION_CSS =
 
 /** Renders the whole diagram as a standalone SVG document. */
 export function renderSvg(diagram: Diagram, options: RenderOptions): string {
-  const { paint, padding = 32, background = true, animations = true, embedSource, only } = options
+  const { paint, padding = 32, background = true, animations = true, embedSource, only, legend } = options
   const view: Diagram = only
     ? { ...diagram, nodes: diagram.nodes, edges: diagram.edges.filter((e) => only.has(e.from) && only.has(e.to)) }
     : diagram
   const visible = view.nodes.filter((node) => (!only || only.has(node.id)) && !isHidden(view, node.id))
   const bounds = diagramBounds({ ...view, nodes: visible.length > 0 ? visible : view.nodes })
-  const width = Math.ceil(bounds.w + padding * 2)
-  const height = Math.ceil(bounds.h + padding * 2)
+  const entries = legend ? legendEntries(view) : []
+  const legendBox = entries.length > 0 ? legendSize(entries) : undefined
+  const legendGap = legendBox ? legendBox.h + 24 : 0
+  const width = Math.ceil(Math.max(bounds.w, legendBox?.w ?? 0) + padding * 2)
+  const height = Math.ceil(bounds.h + legendGap + padding * 2)
   const ox = padding - bounds.x
-  const oy = padding - bounds.y
+  // A top-right legend sits above the diagram, a bottom-left one below it.
+  const oy = padding - bounds.y + (legend === 'top-right' ? legendGap : 0)
 
   // Only the markers the diagram uses.
   const used = new Set<string>()
@@ -327,7 +334,13 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
     const box = absoluteBox(view, node.id)!
     parts.push(`<g transform="translate(${n(box.x)} ${n(box.y)})">${nodeMarkup(node, paint, box)}</g>`)
   }
-  parts.push('</g></svg>')
+  parts.push('</g>')
+  if (legendBox) {
+    const lx = legend === 'top-right' ? width - padding - legendBox.w : padding
+    const ly = legend === 'top-right' ? padding : height - padding - legendBox.h
+    parts.push(`<g transform="translate(${n(lx)} ${n(ly)})">${legendMarkup(entries, paint, { sans: escapeXml(FONT_SANS), mono: escapeXml(FONT_MONO) })}</g>`)
+  }
+  parts.push('</svg>')
   return parts.join('')
 }
 

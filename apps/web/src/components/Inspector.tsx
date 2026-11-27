@@ -56,7 +56,7 @@ export function Inspector() {
       <fieldset className="inspector-fields" disabled={locked}>
         {node && <NodeFields node={node} />}
         {edge && edgeIndex !== undefined && <EdgeFields edge={edge} index={edgeIndex} />}
-        {count === 0 && <p className="empty">Selecciona un elemento del lienzo para ver sus propiedades.</p>}
+        {count === 0 && <DiagramFields />}
         {count > 1 && (
           <div className="inspector-body">
             <p className="field-note">{count} elementos seleccionados.</p>
@@ -68,6 +68,35 @@ export function Inspector() {
       </fieldset>
       {locked && <p className="inspector-locked">Corrige el código para seguir editando.</p>}
     </aside>
+  )
+}
+
+const legendPositions = [
+  { value: 'none', label: 'Sin leyenda' },
+  { value: 'bottom-left', label: 'Abajo izq.' },
+  { value: 'top-right', label: 'Arriba der.' },
+] as const
+
+/** Properties of the whole diagram, shown when nothing is selected. */
+function DiagramFields() {
+  const diagram = useEditor((s) => s.diagram)
+  return (
+    <div className="inspector-body">
+      <div className="inspector-head">
+        <strong>Diagrama</strong>
+        <code>
+          {diagram.nodes.length} nodos · {diagram.edges.length} conexiones
+        </code>
+      </div>
+      <TextField label="Nombre" value={diagram.title} onChange={(title) => useEditor.getState().setTitle(title)} />
+      <Segmented
+        label="Leyenda automática"
+        options={legendPositions}
+        value={diagram.legend ?? 'none'}
+        onChange={(legend) => useEditor.getState().setLegend(legend === 'none' ? undefined : legend)}
+      />
+      <p className="field-note">Selecciona un elemento del lienzo para ver sus propiedades.</p>
+    </div>
   )
 }
 

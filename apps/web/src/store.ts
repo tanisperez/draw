@@ -69,6 +69,7 @@ interface EditorState {
   /** Loads a whole new document, clearing history. Invalid text is kept so it can be fixed. */
   load: (source: string) => void
   setTitle: (title: string | undefined) => void
+  setLegend: (legend: Diagram['legend']) => void
   undo: () => void
   redo: () => void
   select: (selection: Selection) => void
@@ -167,6 +168,11 @@ export const useEditor = create<EditorState>()((set, get) => {
       const reset = { source, past: [], future: [], lastEdit: null, selection: emptySelection, documentVersion: get().documentVersion + 1 }
       if (result.ok) set({ ...reset, diagram: result.diagram, issues: [] })
       else set({ ...reset, diagram: emptyDiagram, issues: result.issues })
+    },
+
+    setLegend: (legend) => {
+      const { legend: _old, ...rest } = get().diagram
+      commit(legend ? { ...rest, legend } : rest)
     },
 
     setTitle: (title) => {

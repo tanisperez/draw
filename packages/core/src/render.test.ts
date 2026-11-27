@@ -33,6 +33,18 @@ describe('renderSvg', () => {
   })
 })
 
+describe('legend', () => {
+  it('lists the meanings used, with counts, below the diagram', () => {
+    const plain = renderSvg(sample(), { paint: lightPaint, padding: 10 })
+    const svg = renderSvg(sample(), { paint: lightPaint, padding: 10, legend: 'bottom-left' })
+    expect(plain).not.toContain('CONEXIONES')
+    expect(svg).toContain('CONEXIONES')
+    for (const label of ['Síncrona', 'Datos', 'Eventos']) expect(svg).toContain(label)
+    // 3 rows: 30 + 3 * 22 + 8 = 104 px, plus a 24 px gap.
+    expect(svg).toContain('width="1092" height="488"')
+  })
+})
+
 describe('edgeGeometry', () => {
   it('routes forward edges with one vertical segment halfway', () => {
     const g = edgeGeometry('orthogonal', { x: 0, y: 0 }, { x: 100, y: 50 })
