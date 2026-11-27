@@ -14,9 +14,26 @@ The visual language comes from the Telaio design system. `apps/web/src/styles/to
 - Canvas nodes are drawn in plain SVG with `<text>` labels, never HTML, so the core SVG renderer can produce the same output.
 - Responsive layout is done in CSS (grid and media queries), never by measuring the window in JavaScript.
 
-## Planned stack (not built yet)
+## Stack
 
-ELK.js in a Web Worker for autolayout, CodeMirror 6 for the code panel, Radix for menus and dialogs, undo with patches, PWA with `vite-plugin-pwa` and IndexedDB for offline drafts, Google Drive through Google Identity Services and the REST API, hosting on Cloudflare Pages.
+| Piece | Choice |
+| --- | --- |
+| Canvas | React Flow (`@xyflow/react` 13) with nodes drawn by the core SVG renderer |
+| State | Zustand; undo keeps whole immutable diagrams (structural sharing) |
+| Format | YAML (`yaml`) validated with Zod 4 |
+| Autolayout | ELK.js in a Web Worker; core builds the graph and applies the result |
+| Code panel | CodeMirror 6 |
+| Menus and dialogs | Radix (`radix-ui`) with Telaio tokens as CSS variables |
+| Offline | PWA with `vite-plugin-pwa`; drafts in IndexedDB (`idb-keyval`) |
+| Hosting | Cloudflare Pages, static output in `apps/web/dist` |
+
+Not built yet: Google Drive (Google Identity Services and REST), the CLI and the MCP server, templates, presentation mode, comments and version history. They are tracked in the GitHub milestones.
+
+## Notes for React Flow 13
+
+- Change handlers receive a changeset: `changes.applyTo(nodes)`.
+- A numeric `fitView` padding is read as pixels; the editor uses `'8%'`.
+- The attribution stays visible, as its authors ask for use without React Flow Pro.
 
 ## Conventions
 

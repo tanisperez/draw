@@ -12,6 +12,7 @@ describe('ops', () => {
     const d = sample()
     expect(uniqueId(d, 'Nuevo pod')).toBe('nuevo-pod')
     expect(uniqueId(d, 'kafka')).toBe('kafka-2')
+    expect(uniqueId(d, 'Caché')).toBe('cache')
   })
 
   it('removes a container with its children and their edges', () => {

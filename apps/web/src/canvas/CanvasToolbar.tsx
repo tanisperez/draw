@@ -37,7 +37,7 @@ export function CanvasToolbar({ readOnly = false }: { readOnly?: boolean }) {
           onClick={() => void useEditor.getState().autolayout()}
         >
           <Icon d={icons.layout} />
-          {layingOut ? 'Ordenando…' : 'Autolayout'}
+          <span className="toolbar-label">{layingOut ? 'Ordenando…' : 'Autolayout'}</span>
           <span className="keys">
             <kbd>{isMac ? '⌥' : 'Alt'}</kbd>
             <kbd>L</kbd>

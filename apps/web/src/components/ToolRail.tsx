@@ -1,36 +1,52 @@
+import { useUi, type Tool } from '../ui.ts'
+import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
-const tools = [
-  { id: 'select', name: 'Seleccionar', icon: icons.pointer },
-  { id: 'pan', name: 'Mover el lienzo', icon: icons.hand },
+const modes: { id: Tool; name: string; icon: string; hint: string }[] = [
+  { id: 'select', name: 'Seleccionar', icon: icons.pointer, hint: 'Arrastra en el lienzo para seleccionar varios elementos' },
+  { id: 'pan', name: 'Mover el lienzo', icon: icons.hand, hint: 'Arrastra en el lienzo para desplazarlo' },
+]
+
+/** Tools not built yet stay visible, as in the design, but disabled. */
+const upcoming = [
   { id: 'connect', name: 'Conectar', icon: icons.connector },
   { id: 'text', name: 'Texto', icon: icons.text },
   { id: 'note', name: 'Nota', icon: icons.note },
-  { id: 'container', name: 'Contenedor', icon: icons.container },
   { id: 'image', name: 'Imagen', icon: icons.image },
-] as const
+]
 
 export function ToolRail() {
+  const tool = useUi((s) => s.tool)
+  const add = useAddAtCenter()
   return (
     <nav className="toolrail" aria-label="Herramientas">
-      {tools.map((tool) => (
+      {modes.map((mode) => (
         <button
-          key={tool.id}
+          key={mode.id}
           type="button"
-          className={tool.id === 'select' ? 'tool is-active' : 'tool'}
-          aria-label={tool.name}
-          aria-pressed={tool.id === 'select'}
-          title={tool.name}
+          className={tool === mode.id ? 'tool is-active' : 'tool'}
+          aria-label={mode.name}
+          aria-pressed={tool === mode.id}
+          title={`${mode.name}: ${mode.hint}`}
+          onClick={() => useUi.setState({ tool: mode.id })}
         >
-          <Icon d={tool.icon} size={18} />
+          <Icon d={mode.icon} size={18} />
+        </button>
+      ))}
+      <button type="button" className="tool" aria-label="Añadir contenedor" title="Añadir un contenedor (grupo) en el centro" onClick={() => add('group')}>
+        <Icon d={icons.container} size={18} />
+      </button>
+      {upcoming.map((item) => (
+        <button key={item.id} type="button" className="tool" aria-label={`${item.name} (próximamente)`} title={`${item.name}: próximamente`} disabled>
+          <Icon d={item.icon} size={18} />
         </button>
       ))}
       <span className="toolrail-spacer" />
-      <button type="button" className="tool" aria-label="Generar con Claude" title="Generar con Claude" disabled>
+      <button type="button" className="tool" aria-label="Generar con Claude (próximamente)" title="Generar con Claude: próximamente" disabled>
         <Icon d={icons.magic} size={18} />
       </button>
-      <button type="button" className="tool" aria-label="Comentarios" title="Comentarios" disabled>
+      <button type="button" className="tool" aria-label="Comentarios (próximamente)" title="Comentarios: próximamente" disabled>
         <Icon d={icons.comment} size={18} />
       </button>
     </nav>

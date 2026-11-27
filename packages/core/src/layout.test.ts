@@ -37,4 +37,20 @@ describe('layout', () => {
     const child = absoluteBox(out, 'pagos')!
     expect(child.x >= ns.x && child.y >= ns.y && child.x + child.w <= ns.x + ns.w && child.y + child.h <= ns.y + ns.h).toBe(true)
   })
+
+  it('arranges only the contents of a container and fits the container to them', async () => {
+    const d = sample()
+    const result = await new ELK().layout(toLayoutGraph(d, 'shop-api') as never)
+    const out = applyLayout(d, result as never, 'shop-api')
+    // Nodes outside keep their place, and so does the container.
+    for (const id of ['gateway', 'postgres', 'kafka']) expect(out.nodes.find((n) => n.id === id)).toEqual(d.nodes.find((n) => n.id === id))
+    expect(absoluteBox(out, 'shop-api')).toMatchObject({ x: 280, y: 40 })
+    const ns = absoluteBox(out, 'shop-api')!
+    for (const id of ['pedidos', 'pagos']) {
+      const c = absoluteBox(out, id)!
+      expect(c.x >= ns.x && c.y >= ns.y && c.x + c.w <= ns.x + ns.w && c.y + c.h <= ns.y + ns.h).toBe(true)
+    }
+    expect(overlaps(out, 'pedidos', 'pagos')).toBe(false)
+    expect(ns.w % 8).toBe(0)
+  })
 })

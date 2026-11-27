@@ -24,7 +24,7 @@ export function StatusBar({ extra }: { extra?: ReactNode }) {
       <span className="statusbar-spacer" />
       {extra}
       <span className="statusbar-detail">Cuadrícula 8 px</span>
-      <span>{Math.round(zoom * 100)} %</span>
+      <span className="statusbar-detail">{Math.round(zoom * 100)} %</span>
     </footer>
   )
 }

@@ -8,7 +8,8 @@ import type { Diagram, DiagramEdge, DiagramNode } from './schema.ts'
 
 /** Returns an id based on `base` that no node uses yet: `kafka`, `kafka-2`, `kafka-3`... */
 export function uniqueId(diagram: Diagram, base: string): string {
-  const clean = base.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'node'
+  // Accents go first, so "Caché" becomes "cache" rather than "cach".
+  const clean = base.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'node'
   const taken = new Set(diagram.nodes.map((n) => n.id))
   if (!taken.has(clean)) return clean
   let i = 2

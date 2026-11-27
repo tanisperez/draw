@@ -1,7 +1,11 @@
 import { create } from 'zustand'
 import type { ImportResult } from '@pianta/core'
 
+/** What a drag on empty canvas does: draw a selection box or move the view. */
+export type Tool = 'select' | 'pan'
+
 interface UiState {
+  tool: Tool
   exportOpen: boolean
   paletteOpen: boolean
   /** A draw.io file read and waiting for the user to confirm the import. */
@@ -12,4 +16,4 @@ interface UiState {
 }
 
 /** Open dialogs, kept apart from the document state. */
-export const useUi = create<UiState>()(() => ({ exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, viewer: false }))
+export const useUi = create<UiState>()(() => ({ tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, viewer: false }))

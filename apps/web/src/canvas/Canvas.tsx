@@ -14,6 +14,7 @@ import {
 } from '@xyflow/react'
 import { useEditor } from '../store.ts'
 import { COMPONENT_MIME } from './dnd.ts'
+import { useUi } from '../ui.ts'
 import { CanvasToolbar } from './CanvasToolbar.tsx'
 import { LegendPanel } from './LegendPanel.tsx'
 import { hasUnsavedChanges, openText } from '../document.ts'
@@ -33,6 +34,7 @@ export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
   const documentVersion = useEditor((s) => s.documentVersion)
   const fitRequest = useEditor((s) => s.fitRequest)
   const view = useEditor((s) => s.view)
+  const tool = useUi((s) => s.tool)
   useEffect(() => {
     if (documentVersion === 0 && fitRequest === 0) return
     // Wait two frames so React Flow has rendered and measured the new positions.
@@ -122,13 +124,17 @@ export function Canvas({ readOnly = false }: { readOnly?: boolean }) {
         nodesDraggable={!locked}
         nodesConnectable={!locked}
         elementsSelectable={!readOnly}
+        // Select tool: drag draws a selection box and the wheel or a middle drag pans.
+        selectionOnDrag={!readOnly && tool === 'select'}
+        panOnDrag={readOnly || tool === 'pan' ? true : [1, 2]}
+        panOnScroll={!readOnly && tool === 'select'}
         snapToGrid
         snapGrid={[8, 8]}
         fitView
         fitViewOptions={fitOptions}
         minZoom={0.2}
         maxZoom={4}
-        proOptions={{ hideAttribution: true }}
+        attributionPosition="top-left"
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1.6} color="var(--grid-dot)" />
       </ReactFlow>

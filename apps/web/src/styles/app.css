@@ -493,8 +493,7 @@ kbd {
   flex-direction: column;
   gap: 6px;
 }
-.field > span,
-.readout > span {
+.field > span {
   font-size: 12px;
   color: var(--fg-muted);
 }
@@ -517,27 +516,6 @@ kbd {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-}
-.readout {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.readout output {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: var(--control-height);
-  padding: 0 var(--input-padding-x);
-  background: var(--raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-}
-.readout small {
-  font-size: 11px;
-  color: var(--fg-subtle);
 }
 .field-note,
 .empty {
@@ -596,6 +574,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
   padding: 0 14px;
   background: var(--surface);
   border-top: 1px solid var(--border);
@@ -613,6 +592,7 @@ kbd {
 }
 .segmented button {
   height: 22px;
+  white-space: nowrap;
   padding: 0 10px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -653,11 +633,6 @@ kbd {
 }
 .pianta-node > g > rect:first-child {
   filter: drop-shadow(0 1px 1.5px rgba(20, 22, 40, 0.14));
-}
-.pianta-node-selection {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
 }
 .pianta-container-selection {
   fill: var(--accent);
@@ -1504,10 +1479,33 @@ kbd {
 }
 
 @media (max-width: 600px) {
+  .statusbar {
+    padding: 0 6px;
+  }
+  .statusbar .segmented {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .canvas-legend,
+  .toolbar-label,
+  .toolbar-divider {
+    display: none;
+  }
   .doc-ext,
   .topbar .badge,
   .topbar .button.ghost,
   .topbar .button.secondary {
     display: none;
   }
+}
+
+/* React Flow attribution, kept visible as its authors ask for non-Pro use. */
+.react-flow__attribution {
+  background: transparent;
+  font-size: 10px;
+  opacity: 0.6;
+}
+.react-flow__attribution a {
+  color: var(--fg-subtle);
 }
