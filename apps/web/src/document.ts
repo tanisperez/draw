@@ -3,6 +3,7 @@ import { createStore, get as idbGet, set as idbSet } from 'idb-keyval'
 import { importDrawio, isDrawio, sampleDiagram } from '@draw/core'
 import { useUi } from './ui.ts'
 import { recordVersion } from './history.ts'
+import { recordRecent } from './recents.ts'
 import { NEW_DOCUMENT, useEditor } from './store.ts'
 import { sourceFromFile } from './export.ts'
 
@@ -165,6 +166,13 @@ export function openText(name: string, text: string, handle: FileSystemFileHandl
 export function openSource(source: string, fileName: string | null, fileHandle: FileSystemFileHandle | null = null): void {
   useEditor.getState().load(source)
   useDocument.setState({ drive: null, driveStatus: 'idle', driveError: null, fileHandle, fileName, savedSource: source })
+  if (fileName) rememberFile(fileName, fileHandle)
+}
+
+/** Adds the current document, as a file on disk, to the home screen's recents. */
+function rememberFile(name: string, fileHandle: FileSystemFileHandle | null): void {
+  const { source, diagram } = useEditor.getState()
+  void recordRecent({ kind: 'file', name, title: diagram.title ?? 'sin-titulo', source, fileHandle })
 }
 
 export async function openFile(): Promise<void> {
@@ -201,6 +209,7 @@ export async function saveFile(as = false): Promise<void> {
       await writable.close()
       // Saving to disk moves the document there; it is no longer linked to Drive.
       useDocument.setState({ drive: null, driveStatus: 'idle', fileHandle: handle, fileName: handle.name, savedSource: source })
+      rememberFile(handle.name, handle)
     } catch (error) {
       if (!isAbort(error)) throw error
     }
@@ -210,6 +219,7 @@ export async function saveFile(as = false): Promise<void> {
   // Browsers without the API get a download; there is no file to keep writing to.
   download(new Blob([source], { type: 'application/yaml' }), suggestedName)
   useDocument.setState({ drive: null, driveStatus: 'idle', fileName: suggestedName, savedSource: source })
+  rememberFile(suggestedName, null)
 }
 
 export function download(blob: Blob, name: string): void {

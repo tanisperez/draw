@@ -4,6 +4,7 @@ import { useUi } from '../ui.ts'
 import { accessToken, disconnect } from './auth.ts'
 import { createFile, download, getMetadata, saveDecision, updateFile, type DriveFile } from './api.ts'
 import { pick } from './picker.ts'
+import { recordRecent } from '../recents.ts'
 
 /**
  * Opening, saving and autosaving to Google Drive, on top of the local draft:
@@ -24,6 +25,8 @@ function link(file: DriveFile, source: string) {
     fileName: file.name,
     savedSource: source,
   })
+  const title = useEditor.getState().diagram.title ?? 'sin-titulo'
+  void recordRecent({ kind: 'drive', driveId: file.id, name: file.name, title, source })
 }
 
 /** Loads a Drive file into the editor and links the document to it. */
