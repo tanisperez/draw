@@ -29,6 +29,10 @@ export function StatusBar({ extra, showCode = false }: { extra?: ReactNode; show
       {showCode && <CodeToggle />}
       <span className="statusbar-detail">Cuadrícula 8 px</span>
       <span className="statusbar-detail">{Math.round(zoom * 100)} %</span>
+      <span className="statusbar-divider statusbar-detail" />
+      <a className="statusbar-version statusbar-detail" href="https://github.com/tanisperez/draw/releases" title="Notas de la versión" target="_blank" rel="noreferrer">
+        v{__APP_VERSION__}
+      </a>
     </footer>
   )
 }

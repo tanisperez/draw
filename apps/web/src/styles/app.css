@@ -593,6 +593,21 @@ kbd {
 .statusbar-spacer {
   flex: 1;
 }
+.statusbar-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--border);
+}
+.statusbar-version {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.statusbar-version:hover {
+  color: var(--fg);
+}
 .segmented {
   display: inline-flex;
   padding: 2px;
