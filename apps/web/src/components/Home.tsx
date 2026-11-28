@@ -40,19 +40,17 @@ function HomeBody() {
   const [query, setQuery] = useState('')
   const [connected, setConnected] = useState(isConnected)
   const [driveError, setDriveError] = useState<string | null>(null)
+  // Ages on the cards are read once, when the home screen opens.
+  const [now] = useState(Date.now)
 
-  const reload = async (withDrive: boolean) => {
-    const local = await listRecents()
-    setRecents(local)
-    if (!withDrive) return
-    try {
-      setRecents(mergeDriveFiles(local, await listDiagrams(await accessToken(false))))
-    } catch (error) {
-      setDriveError(error instanceof Error ? error.message : String(error))
-    }
-  }
+  const loadWithDrive = () =>
+    Promise.all([listRecents(), accessToken(false).then(listDiagrams)])
+      .then(([local, files]) => setRecents(mergeDriveFiles(local, files)))
+      .catch((error: unknown) => setDriveError(error instanceof Error ? error.message : String(error)))
+  // Local recents show at once, even offline; Drive's list is merged in when it arrives.
   useEffect(() => {
-    void reload(isConnected())
+    void listRecents().then(setRecents)
+    if (isConnected()) void loadWithDrive()
   }, [])
 
   const connect = async () => {
@@ -60,7 +58,7 @@ function HomeBody() {
       await accessToken(true)
       setConnected(true)
       setDriveError(null)
-      await reload(true)
+      await loadWithDrive()
     } catch (error) {
       setDriveError(error instanceof Error ? error.message : String(error))
     }
@@ -165,7 +163,7 @@ function HomeBody() {
           <ul className="home-grid">
             {shown.map((recent) => (
               <li key={recent.key}>
-                <RecentCard recent={recent} onPin={() => void togglePin(recent)} />
+                <RecentCard recent={recent} now={now} onPin={() => void togglePin(recent)} />
               </li>
             ))}
           </ul>
@@ -203,7 +201,7 @@ function NewItem({ icon, label, onClick }: { icon: string; label: string; onClic
   )
 }
 
-function RecentCard({ recent, onPin }: { recent: Recent; onPin: () => void }) {
+function RecentCard({ recent, now, onPin }: { recent: Recent; now: number; onPin: () => void }) {
   const thumbnail = useMemo(() => {
     if (!recent.source) return null
     const parsed = parseDiagram(recent.source)
@@ -231,7 +229,7 @@ function RecentCard({ recent, onPin }: { recent: Recent; onPin: () => void }) {
         <span className="home-card-meta">
           <Icon d={recent.kind === 'drive' ? icons.drive : icons.folder} size={12} />
           {recent.kind === 'drive' ? 'Google Drive' : 'Este equipo'}
-          <span className="home-card-when">· {relativeTime(recent.at, Date.now())}</span>
+          <span className="home-card-when">· {relativeTime(recent.at, now)}</span>
         </span>
       </button>
       <button
