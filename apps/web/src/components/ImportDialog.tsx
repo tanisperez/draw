@@ -86,7 +86,7 @@ function ImportBody({ result, close }: { result: ImportResult; close: () => void
                     {componentInfo(m.to).name}
                   </span>
                 </td>
-                <td>
+                <td className="import-code">
                   <code>{m.to}</code>
                 </td>
                 <td className="import-count">{m.count}</td>

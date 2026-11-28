@@ -555,6 +555,17 @@ kbd {
   white-space: nowrap;
   overflow: hidden;
 }
+/* On phones the topbar already names the file, so the status gets the room. */
+.codepanel-file,
+.codepanel-head .chip {
+  display: none;
+}
+@media (min-width: 641px) {
+  .codepanel-file,
+  .codepanel-head .chip {
+    display: inline-flex;
+  }
+}
 .codepanel-file {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1305,6 +1316,7 @@ kbd {
 }
 .import-file {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
@@ -1316,7 +1328,7 @@ kbd {
 .import-file div {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
 }
 .import-file strong {
@@ -1375,6 +1387,15 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+/* The component id column only fits from tablet width up. */
+.import-code {
+  display: none;
+}
+@media (min-width: 641px) {
+  .import-code {
+    display: table-cell;
+  }
 }
 .import-count {
   text-align: right;
@@ -1443,6 +1464,7 @@ kbd {
 }
 .made-with {
   font-size: 11.5px;
+  white-space: nowrap;
   color: var(--fg-subtle);
   text-decoration: none;
 }
@@ -1638,8 +1660,9 @@ kbd {
   align-self: stretch;
 }
 .generate-input .segmented button {
+  flex: 1 1 auto;
   height: 32px;
-  padding: 0 2px;
+  padding: 0 4px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -2157,7 +2180,7 @@ kbd {
   .panel-resizer,
   .inspector,
   .topbar-history,
-  .statusbar-detail,
+  .statusbar .statusbar-detail,
   .toolbar-button .keys {
     display: none;
   }
@@ -2180,8 +2203,12 @@ kbd {
   .doc-ext,
   .topbar .badge,
   .topbar .button.ghost,
-  .topbar .button.secondary {
+  .topbar .button.secondary,
+  .home-link .brand {
     display: none;
+  }
+  .doc-name {
+    min-width: 0;
   }
 }
 
@@ -2583,5 +2610,30 @@ kbd {
   }
   .home-main {
     padding: 16px;
+  }
+}
+
+/* Touch screens: every control at least 32px tall, so it can be hit with a finger. */
+@media (pointer: coarse) {
+  :root {
+    --control-height: 32px;
+    --menu-row-height: 32px;
+    --icon-button-lg: 32px;
+  }
+  .segmented button,
+  .code-toggle,
+  .doc-name,
+  .home-link,
+  .home-back,
+  .home-nav-item {
+    height: 32px;
+  }
+  .made-with {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+  }
+  .statusbar .segmented {
+    padding: 1px;
   }
 }
