@@ -74,6 +74,7 @@ npm run dev        # editor at http://localhost:5173
 npm test           # core tests (Vitest)
 npm run typecheck
 npm run build      # static output in apps/web/dist
+npm run e2e -w @draw/web   # end-to-end tests with Playwright, after the build
 ```
 
 ## Google Drive

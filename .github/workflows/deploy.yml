@@ -47,6 +47,12 @@ jobs:
           VITE_GOOGLE_API_KEY: ${{ vars.GOOGLE_API_KEY }}
           VITE_GOOGLE_APP_ID: ${{ vars.GOOGLE_APP_ID }}
 
+      - name: Install the browser for the end-to-end tests
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run e2e -w @draw/web
+
       - uses: actions/configure-pages@v6
         if: github.event_name != 'pull_request'
 
