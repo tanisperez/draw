@@ -5,6 +5,8 @@ import { Library } from './components/Library.tsx'
 import { Canvas } from './canvas/Canvas.tsx'
 import { Inspector } from './components/Inspector.tsx'
 import { StatusBar } from './components/StatusBar.tsx'
+import { BottomBar } from './components/BottomBar.tsx'
+import { Sheets } from './components/Sheets.tsx'
 import { useShortcuts } from './shortcuts.ts'
 import { PanelResizer } from './components/PanelResizer.tsx'
 import { INSPECTOR_WIDTH, LIBRARY_WIDTH, setInspectorWidth, setLibraryWidth, useUi } from './ui.ts'
@@ -37,6 +39,8 @@ export function App() {
           </Suspense>
         )}
         <StatusBar showCode />
+        <BottomBar />
+        <Sheets />
       </div>
     </ReactFlowProvider>
   )

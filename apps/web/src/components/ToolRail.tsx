@@ -1,4 +1,4 @@
-import { togglePanel, useUi, type Tool } from '../ui.ts'
+import { togglePanel, toggleSheet, useUi, type Tool } from '../ui.ts'
 import { useAddAtCenter } from '../canvas/useAddAtCenter.ts'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
@@ -22,11 +22,18 @@ export function ToolRail() {
   const inspectorOpen = useUi((s) => s.inspectorOpen)
   const add = useAddAtCenter()
   const libraryOpen = useUi((s) => s.libraryOpen)
+  const sheet = useUi((s) => s.sheet)
+  const commentsSheet = sheet === 'inspector' && inspectorTab === 'comments'
+  const propertiesSheet = sheet === 'inspector' && inspectorTab === 'properties'
+  // Each panel has two triggers: CSS shows the side-panel one on wide screens and the sheet one below 960px.
   return (
     <nav className="toolrail" aria-label="Herramientas">
+      <button type="button" className={sheet === 'library' ? 'tool for-sheet is-active' : 'tool for-sheet'} aria-label="Biblioteca" aria-pressed={sheet === 'library'} onClick={() => toggleSheet('library')}>
+        <Icon d={icons.library} size={18} />
+      </button>
       <button
         type="button"
-        className={libraryOpen ? 'tool is-active' : 'tool'}
+        className={libraryOpen ? 'tool for-panel is-active' : 'tool for-panel'}
         aria-label="Biblioteca"
         aria-pressed={libraryOpen}
         title={`${libraryOpen ? 'Plegar' : 'Desplegar'} la biblioteca (Alt+1)`}
@@ -60,9 +67,15 @@ export function ToolRail() {
       <button type="button" className="tool" aria-label="Generar con Claude (próximamente)" title="Generar con Claude: próximamente" disabled>
         <Icon d={icons.magic} size={18} />
       </button>
+      <button type="button" className={propertiesSheet ? 'tool for-sheet is-active' : 'tool for-sheet'} aria-label="Propiedades" aria-pressed={propertiesSheet} onClick={() => toggleSheet('inspector', 'properties')}>
+        <Icon d={icons.sliders} size={18} />
+      </button>
+      <button type="button" className={commentsSheet ? 'tool for-sheet is-active' : 'tool for-sheet'} aria-label="Comentarios" aria-pressed={commentsSheet} onClick={() => toggleSheet('inspector', 'comments')}>
+        <Icon d={icons.comment} size={18} />
+      </button>
       <button
         type="button"
-        className={inspectorOpen && inspectorTab === 'comments' ? 'tool is-active' : 'tool'}
+        className={inspectorOpen && inspectorTab === 'comments' ? 'tool for-panel is-active' : 'tool for-panel'}
         aria-label="Comentarios"
         aria-pressed={inspectorOpen && inspectorTab === 'comments'}
         title="Comentarios"

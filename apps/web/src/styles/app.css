@@ -2210,6 +2210,22 @@ kbd {
   .doc-name {
     min-width: 0;
   }
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 48px minmax(0, 1fr) 180px 36px 56px;
+    grid-template-areas:
+      'top'
+      'canvas'
+      'code'
+      'status'
+      'bottom';
+  }
+  .editor.code-hidden {
+    grid-template-rows: 48px minmax(0, 1fr) 0 36px 56px;
+  }
+  .toolrail {
+    display: none;
+  }
 }
 
 /* React Flow attribution, kept visible as its authors ask for non-Pro use. */
@@ -2611,6 +2627,270 @@ kbd {
   .home-main {
     padding: 16px;
   }
+}
+
+/* Phone editor, from the "Editor-movil" board. Base styles are the phone; wider screens hide them. */
+.bottombar {
+  grid-area: bottom;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--raised);
+  border-top: 1px solid var(--border);
+}
+.bottombar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 10.5px;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.bottombar button.is-active {
+  color: var(--fg);
+}
+.bottombar button.is-accent {
+  color: var(--accent-text);
+}
+@media (min-width: 601px) {
+  .bottombar {
+    display: none;
+  }
+}
+
+/* Each side panel has a rail trigger for the panel and one for its sheet; one shows at a time. */
+.tool.for-panel {
+  display: none;
+}
+@media (min-width: 961px) {
+  .tool.for-panel {
+    display: inline-flex;
+  }
+  .tool.for-sheet {
+    display: none;
+  }
+}
+
+/* Top bar: on phones the theme and file menu move into "Más"; below 960px undo and "Más" show. */
+.topbar-wide,
+.file-menu-trigger {
+  display: none;
+}
+@media (min-width: 601px) {
+  .topbar-wide,
+  .file-menu-trigger {
+    display: inline-flex;
+  }
+}
+.topbar-undo,
+.more-trigger {
+  width: 40px;
+  height: 40px;
+}
+/* Below 961px the name gives way to the save badge, and the extension waits for 768px. */
+.topbar-doc .doc-name {
+  min-width: 0;
+}
+.topbar-doc .doc-ext {
+  display: none;
+}
+@media (min-width: 768px) {
+  .topbar-doc .doc-ext {
+    display: inline;
+  }
+}
+@media (min-width: 961px) {
+  .topbar-doc .doc-name {
+    min-width: 8ch;
+  }
+}
+
+/* Share and present live in "Más" until the top bar has room for them. */
+.topbar .button.ghost,
+.topbar .button.secondary {
+  display: none;
+}
+@media (min-width: 961px) {
+  .topbar-undo,
+  .more-trigger {
+    display: none;
+  }
+  .topbar .button.ghost,
+  .topbar .button.secondary {
+    display: revert;
+  }
+}
+.menu-touch {
+  max-width: calc(100vw - 16px);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+}
+.menu-touch .menu-item > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-touch .menu-item {
+  height: 44px;
+  font-size: 13.5px;
+}
+/* Shortcuts mean nothing without a keyboard. */
+.menu-touch .keys {
+  display: none;
+}
+.menu-label {
+  padding: 8px 8px 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--fg-subtle);
+}
+.menu-item-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.menu-item-label .icon {
+  color: var(--fg-muted);
+}
+
+/* Bottom sheets: the library with a scrim, the inspector without one so the canvas stays usable. */
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 48px);
+  background: var(--modal);
+  border-top: 1px solid var(--border-strong);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 24px rgba(20, 22, 40, 0.12);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  outline: none;
+}
+.sheet-tall {
+  height: min(600px, 75dvh);
+}
+.sheet-half {
+  z-index: 30;
+  height: min(420px, 50dvh);
+}
+.sheet-grabber {
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin: 8px 0 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 16px;
+}
+.sheet-header .icon-button {
+  width: 40px;
+  height: 40px;
+}
+.sheet-library {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px 16px;
+  overflow: auto;
+}
+/* 16px keeps mobile Safari from zooming in when the field takes focus. */
+.sheet-search {
+  flex: none;
+  height: 40px;
+  margin: 0;
+}
+.sheet-search input {
+  font-size: 16px;
+}
+.sheet-chips {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chip-button {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip-button.is-active {
+  border-color: transparent;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet-grid .library-item {
+  min-height: 76px;
+}
+.sheet-grid .library-item span {
+  font-size: 11.5px;
+  line-height: 14px;
+  color: var(--fg);
+  /* Two lines rather than an ellipsis: a long name is all a tile has. */
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sheet .tabs {
+  flex: none;
+  height: 44px;
+}
+.inspector-sheet {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.sheet-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.sheet-actions .button {
+  flex: 1;
+  height: 40px;
+}
+.danger-text {
+  color: var(--danger);
 }
 
 /* Touch screens: every control at least 32px tall, so it can be hit with a finger. */

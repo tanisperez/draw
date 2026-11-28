@@ -28,7 +28,7 @@ export function TopBar() {
           </svg>
           <span className="brand">Draw</span>
         </button>
-        <span className="divider" />
+        <span className="divider topbar-wide" />
         <FileMenu />
         <input
           className="doc-name"
@@ -41,6 +41,10 @@ export function TopBar() {
         <SaveBadge />
       </div>
       <ThemeButton />
+      <button type="button" className="icon-button topbar-undo" aria-label="Deshacer" disabled={!canUndo} onClick={() => useEditor.getState().undo()}>
+        <Icon d={icons.undo} />
+      </button>
+      <MoreMenu canRedo={canRedo} />
       <div className="topbar-history">
         <button type="button" className="icon-button" aria-label="Deshacer" title={`Deshacer (${MOD}+Z)`} disabled={!canUndo} onClick={() => useEditor.getState().undo()}>
           <Icon d={icons.undo} />
@@ -65,8 +69,48 @@ export function TopBar() {
   )
 }
 
+/** What does not fit in the top bar below 960px, from the "Editor-movil" board. */
+function MoreMenu({ canRedo }: { canRedo: boolean }) {
+  const { choice, system } = useTheme()
+  const dark = (choice === 'system' ? system : choice) === 'dark'
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button type="button" className="icon-button more-trigger" aria-label="Más acciones">
+          <Icon d={icons.more} size={20} />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="menu menu-touch" align="end" sideOffset={6} collisionPadding={8}>
+          <IconItem icon={icons.redo} label="Rehacer" disabled={!canRedo} onSelect={() => useEditor.getState().redo()} />
+          <DropdownMenu.Separator className="menu-separator" />
+          <IconItem icon={icons.link} label="Compartir…" onSelect={() => useUi.setState({ shareOpen: true })} />
+          <IconItem icon={icons.play} label="Presentar" onSelect={() => useUi.setState({ presenting: 0 })} />
+          <IconItem icon={icons.search} label="Buscar en el diagrama" onSelect={() => useUi.setState({ paletteOpen: true })} />
+          <DropdownMenu.Separator className="menu-separator" />
+          <IconItem icon={dark ? icons.sun : icons.moon} label={dark ? 'Tema claro' : 'Tema oscuro'} onSelect={toggleTheme} />
+          {/* A side submenu has no room on a phone, so the file actions follow as a section. */}
+          <DropdownMenu.Separator className="menu-separator" />
+          <DropdownMenu.Label className="menu-label">Archivo</DropdownMenu.Label>
+          <FileMenuItems />
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
+
+function IconItem({ icon, label, disabled, onSelect }: { icon: string; label: string; disabled?: boolean; onSelect: () => void }) {
+  return (
+    <DropdownMenu.Item className="menu-item" disabled={disabled} onSelect={onSelect}>
+      <span className="menu-item-label">
+        <Icon d={icon} size={18} />
+        {label}
+      </span>
+    </DropdownMenu.Item>
+  )
+}
+
 function FileMenu() {
-  const linkedToDrive = useDocument((s) => s.drive !== null)
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -77,23 +121,34 @@ function FileMenu() {
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content className="menu" align="start" sideOffset={6}>
-          <MenuItem label="Inicio y recientes" onSelect={() => useUi.setState({ homeOpen: true })} />
-          <DropdownMenu.Separator className="menu-separator" />
-          <MenuItem label="Nuevo diagrama" onSelect={newDocument} />
-          <MenuItem label="Nuevo desde plantilla…" onSelect={() => useUi.setState({ templatesOpen: true })} />
-          <MenuItem label="Abrir…" keys={[MOD, 'O']} onSelect={() => void openFile()} />
-          <MenuItem label="Abrir ejemplo" onSelect={openSample} />
-          <MenuItem label="Generar desde Kubernetes, Compose o Terraform…" onSelect={() => useUi.setState({ generateOpen: true })} />
-          <DropdownMenu.Separator className="menu-separator" />
-          <MenuItem label="Guardar" keys={[MOD, 'S']} onSelect={() => void saveFile()} />
-          <MenuItem label="Guardar como…" keys={[SHIFT, MOD, 'S']} onSelect={() => void saveFile(true)} />
-          <DropdownMenu.Separator className="menu-separator" />
-          {driveAvailable() ? (
-            <>
-              <MenuItem label="Abrir desde Google Drive…" onSelect={() => void openFromDrive()} />
-              <MenuItem label={linkedToDrive ? 'Guardar en Drive' : 'Guardar en Drive…'} onSelect={() => void saveToDrive()} />
-              {linkedToDrive && <MenuItem label="Guardar en Drive como…" onSelect={() => void saveToDrive(true)} />}
-              {isConnected() && <MenuItem label="Desconectar Google Drive" onSelect={disconnectDrive} />}
+          <FileMenuItems />
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}
+
+function FileMenuItems() {
+  const linkedToDrive = useDocument((s) => s.drive !== null)
+  return (
+    <>
+      <MenuItem label="Inicio y recientes" onSelect={() => useUi.setState({ homeOpen: true })} />
+      <DropdownMenu.Separator className="menu-separator" />
+      <MenuItem label="Nuevo diagrama" onSelect={newDocument} />
+      <MenuItem label="Nuevo desde plantilla…" onSelect={() => useUi.setState({ templatesOpen: true })} />
+      <MenuItem label="Abrir…" keys={[MOD, 'O']} onSelect={() => void openFile()} />
+      <MenuItem label="Abrir ejemplo" onSelect={openSample} />
+      <MenuItem label="Generar desde Kubernetes, Compose o Terraform…" onSelect={() => useUi.setState({ generateOpen: true })} />
+      <DropdownMenu.Separator className="menu-separator" />
+      <MenuItem label="Guardar" keys={[MOD, 'S']} onSelect={() => void saveFile()} />
+      <MenuItem label="Guardar como…" keys={[SHIFT, MOD, 'S']} onSelect={() => void saveFile(true)} />
+      <DropdownMenu.Separator className="menu-separator" />
+      {driveAvailable() ? (
+        <>
+          <MenuItem label="Abrir desde Google Drive…" onSelect={() => void openFromDrive()} />
+          <MenuItem label={linkedToDrive ? 'Guardar en Drive' : 'Guardar en Drive…'} onSelect={() => void saveToDrive()} />
+          {linkedToDrive && <MenuItem label="Guardar en Drive como…" onSelect={() => void saveToDrive(true)} />}
+          {isConnected() && <MenuItem label="Desconectar Google Drive" onSelect={disconnectDrive} />}
             </>
           ) : (
             <DropdownMenu.Item className="menu-item" disabled>
@@ -102,9 +157,7 @@ function FileMenu() {
           )}
           <DropdownMenu.Separator className="menu-separator" />
           <MenuItem label="Historial de versiones" keys={[isMac ? '⌥' : 'Alt', MOD, 'H']} onSelect={() => useUi.setState({ historyOpen: true })} />
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+    </>
   )
 }
 
@@ -188,7 +241,7 @@ function ThemeButton() {
   return (
     <button
       type="button"
-      className="icon-button"
+      className="icon-button topbar-wide"
       aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
       title={`${dark ? 'Tema claro' : 'Tema oscuro'}${choice === 'system' ? ' (ahora sigue al sistema)' : ''}`}
       onClick={toggleTheme}

@@ -13,6 +13,48 @@ function matches(item: ComponentInfo, query: string): boolean {
   return q === '' || [item.name, item.id, categoryName(item.category), ...item.keywords].some((text) => text.toLowerCase().includes(q))
 }
 
+/** The library as a bottom sheet on phones: search, category chips and a grid; a tap adds and closes. */
+export function LibrarySheetBody() {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<string>(CATEGORIES[0].id)
+  const add = useAddAtCenter()
+  const searching = query.trim() !== ''
+  const items = catalog.filter((item) => (searching ? matches(item, query) : item.category === category))
+  const pick = (type: string) => {
+    add(type)
+    useUi.setState({ sheet: null })
+  }
+  return (
+    <div className="sheet-library">
+      <label className="search sheet-search">
+        <Icon d={icons.search} size={16} />
+        <input type="search" placeholder="Buscar componente" aria-label="Buscar componente" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      {!searching && (
+        <div className="sheet-chips" role="group" aria-label="Categoría">
+          {CATEGORIES.map((c) => (
+            <button key={c.id} type="button" className={c.id === category ? 'chip-button is-active' : 'chip-button'} aria-pressed={c.id === category} onClick={() => setCategory(c.id)}>
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {items.length === 0 && <p className="empty">Ningún componente coincide con «{query}».</p>}
+      <ul className="sheet-grid">
+        {items.map((item) => (
+          <li key={item.id}>
+            <button type="button" className="library-item" title={`${item.name} · ${item.id}`} onClick={() => pick(item.id)}>
+              <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconMarkup(item.id, cssPaint, 0, 0, 32) }} />
+              <span>{item.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="field-note">Toca un componente para añadirlo en el centro de la vista.</p>
+    </div>
+  )
+}
+
 export function Library() {
   const [query, setQuery] = useState('')
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())

@@ -40,7 +40,8 @@ const routes = [
   { value: 'curve', label: 'Curva' },
 ] as const
 
-export function Inspector() {
+/** Side panel on wide screens; with `inSheet`, the content of the phone bottom sheet. */
+export function Inspector({ inSheet = false }: { inSheet?: boolean }) {
   const selection = useEditor((s) => s.selection)
   const diagram = useEditor((s) => s.diagram)
   // Editing is paused while the YAML has errors, so the text being typed is never overwritten.
@@ -53,10 +54,10 @@ export function Inspector() {
   const edge = edgeIndex === undefined ? undefined : diagram.edges[edgeIndex]
 
   const open = useUi((s) => s.inspectorOpen)
-  if (!open) return <FoldedInspector openThreads={openThreads} />
+  if (!open && !inSheet) return <FoldedInspector openThreads={openThreads} />
 
   return (
-    <aside className="panel inspector" aria-label="Propiedades">
+    <aside className={inSheet ? 'inspector-sheet' : 'panel inspector'} aria-label="Propiedades">
       <div className="tabs" role="tablist">
         <button type="button" className={tab === 'properties' ? 'tab is-active' : 'tab'} role="tab" aria-selected={tab === 'properties'} onClick={() => useUi.setState({ inspectorTab: 'properties' })}>
           Propiedades
@@ -65,9 +66,15 @@ export function Inspector() {
           Comentarios
           {openThreads > 0 && <span className="tab-count">{openThreads}</span>}
         </button>
-        <button type="button" className="icon-button panel-fold" aria-label="Plegar el panel de propiedades" title="Plegar (Alt+2)" onClick={() => setPanelOpen('inspector', false)}>
-          <Icon d={icons.foldRight} />
-        </button>
+        {inSheet ? (
+          <button type="button" className="icon-button panel-fold" aria-label="Cerrar" onClick={() => useUi.setState({ sheet: null })}>
+            <Icon d={icons.close} />
+          </button>
+        ) : (
+          <button type="button" className="icon-button panel-fold" aria-label="Plegar el panel de propiedades" title="Plegar (Alt+2)" onClick={() => setPanelOpen('inspector', false)}>
+            <Icon d={icons.foldRight} />
+          </button>
+        )}
       </div>
       {tab === 'comments' ? (
         <fieldset className="inspector-fields" disabled={locked}>
@@ -76,6 +83,16 @@ export function Inspector() {
       ) : (
         <fieldset className="inspector-fields" disabled={locked}>
           {node && <NodeFields node={node} />}
+          {node && inSheet && (
+            <div className="sheet-actions">
+              <button type="button" className="button secondary" onClick={() => useEditor.getState().duplicate()}>
+                Duplicar
+              </button>
+              <button type="button" className="button secondary danger-text" onClick={() => useEditor.getState().deleteSelection()}>
+                Eliminar
+              </button>
+            </div>
+          )}
           {edge && edgeIndex !== undefined && <EdgeFields edge={edge} index={edgeIndex} />}
           {count === 0 && <DiagramFields />}
           {count > 1 && (

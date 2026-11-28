@@ -7,6 +7,9 @@ export type Tool = 'select' | 'pan'
 
 export type InspectorTab = 'properties' | 'comments'
 
+/** Bottom sheet that stands in for a side panel on narrow screens. */
+export type Sheet = 'library' | 'inspector'
+
 const AUTHOR_KEY = 'draw.author'
 const CODE_KEY = 'draw.code'
 const LIBRARY_KEY = 'draw.library-width'
@@ -36,6 +39,8 @@ interface UiState {
   /** The library folds away completely; the inspector folds to a narrow strip. */
   libraryOpen: boolean
   inspectorOpen: boolean
+  /** Bottom sheet open on narrow screens; the side panels' own state is left alone. */
+  sheet: Sheet | null
   /** Name signed on comments, remembered in this browser. */
   author: string
   tool: Tool
@@ -60,7 +65,7 @@ interface UiState {
 }
 
 /** Open dialogs, kept apart from the document state. */
-export const useUi = create<UiState>()(() => ({ editingNode: null, codeOpen: readStored(CODE_KEY) === 'open', libraryWidth: clamp(Number(readStored(LIBRARY_KEY)) || LIBRARY_WIDTH.initial, LIBRARY_WIDTH), inspectorWidth: clamp(Number(readStored(INSPECTOR_KEY)) || INSPECTOR_WIDTH.initial, INSPECTOR_WIDTH), ...readPanels(), inspectorTab: 'properties', author: readAuthor(), tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, homeOpen: false, driveOpen: false, driveConflict: null, viewer: false }))
+export const useUi = create<UiState>()(() => ({ editingNode: null, codeOpen: readStored(CODE_KEY) === 'open', libraryWidth: clamp(Number(readStored(LIBRARY_KEY)) || LIBRARY_WIDTH.initial, LIBRARY_WIDTH), inspectorWidth: clamp(Number(readStored(INSPECTOR_KEY)) || INSPECTOR_WIDTH.initial, INSPECTOR_WIDTH), ...readPanels(), sheet: null, inspectorTab: 'properties', author: readAuthor(), tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, homeOpen: false, driveOpen: false, driveConflict: null, viewer: false }))
 
 function readAuthor(): string {
   try {
@@ -120,6 +125,13 @@ export function setPanelOpen(panel: 'library' | 'inspector', open: boolean): voi
   useUi.setState(panel === 'library' ? { libraryOpen: open } : { inspectorOpen: open })
   const { libraryOpen, inspectorOpen } = useUi.getState()
   store(PANELS_KEY, [libraryOpen && 'library', inspectorOpen && 'inspector'].filter(Boolean).join(','))
+}
+
+/** Opens a bottom sheet, or closes it when it is already showing that content. */
+export function toggleSheet(sheet: Sheet, tab?: InspectorTab): void {
+  const state = useUi.getState()
+  const showing = state.sheet === sheet && (tab === undefined || state.inspectorTab === tab)
+  useUi.setState({ sheet: showing ? null : sheet, ...(tab && !showing ? { inspectorTab: tab } : {}) })
 }
 
 export function togglePanel(panel: 'library' | 'inspector'): void {
