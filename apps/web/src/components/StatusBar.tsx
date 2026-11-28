@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useViewport } from '@xyflow/react'
 import { VIEWS, useEditor, type ViewId } from '../store.ts'
 import { setCodeOpen, useUi } from '../ui.ts'
@@ -30,6 +30,7 @@ export function StatusBar({ extra, showCode = false }: { extra?: ReactNode; show
       <span className="statusbar-detail">Cuadrícula 8 px</span>
       <span className="statusbar-detail">{Math.round(zoom * 100)} %</span>
       <span className="statusbar-divider statusbar-detail" />
+      <ReleaseNotice />
       <a className="statusbar-version statusbar-detail" href="https://github.com/tanisperez/draw/releases" title="Notas de la versión" target="_blank" rel="noreferrer">
         v{__APP_VERSION__}
       </a>
@@ -52,5 +53,41 @@ function CodeToggle() {
       <Icon d={icons.code} size={14} />
       Código
     </button>
+  )
+}
+
+const SEEN_KEY = 'draw.seen-version'
+
+function seenVersion(): string | null {
+  try {
+    return localStorage.getItem(SEEN_KEY)
+  } catch {
+    // Without storage the notice cannot remember being closed, so it stays hidden.
+    return __APP_VERSION__
+  }
+}
+
+/** "Novedades de la X" pill, once per version: opening the notes or closing it hides it until the next one. */
+function ReleaseNotice() {
+  const [seen, setSeen] = useState(seenVersion)
+  if (seen === __APP_VERSION__) return null
+  const dismiss = () => {
+    setSeen(__APP_VERSION__)
+    try {
+      localStorage.setItem(SEEN_KEY, __APP_VERSION__)
+    } catch {
+      // Hidden for this visit only.
+    }
+  }
+  return (
+    <span className="release-notice statusbar-detail">
+      <span className="release-notice-dot" />
+      <a href={`https://github.com/tanisperez/draw/releases/tag/${__APP_VERSION__}`} target="_blank" rel="noreferrer" onClick={dismiss}>
+        Novedades de la {__APP_VERSION__}
+      </a>
+      <button type="button" aria-label="Cerrar el aviso" title="Cerrar el aviso" onClick={dismiss}>
+        <Icon d={icons.close} size={12} />
+      </button>
+    </span>
   )
 }

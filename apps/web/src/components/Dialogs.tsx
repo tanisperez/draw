@@ -17,6 +17,7 @@ const TemplateGallery = named(() => import('./TemplateGallery.tsx'), 'TemplateGa
 const HistoryDialog = named(() => import('./HistoryDialog.tsx'), 'HistoryDialog')
 const GenerateDialog = named(() => import('./GenerateDialog.tsx'), 'GenerateDialog')
 const DriveFilesDialog = named(() => import('./DriveDialogs.tsx'), 'DriveFilesDialog')
+const Home = named(() => import('./Home.tsx'), 'Home')
 const DriveConflictDialog = named(() => import('./DriveDialogs.tsx'), 'DriveConflictDialog')
 
 function When({ open, component: Component }: { open: boolean; component: LazyExoticComponent<ComponentType<object>> }) {
@@ -49,6 +50,7 @@ export function Dialogs() {
       <When open={ui.generateOpen} component={GenerateDialog} />
       <When open={ui.driveOpen} component={DriveFilesDialog} />
       <When open={ui.driveConflict !== null} component={DriveConflictDialog} />
+      <When open={ui.homeOpen} component={Home} />
     </>
   )
 }

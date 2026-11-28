@@ -21,11 +21,13 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="topbar-doc">
-        <svg className="logo" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-          <rect width="24" height="24" rx="7" />
-          <path d="M6.5 6.5h11v11h-11z M12 6.5v6 M12 12.5h5.5" />
-        </svg>
-        <span className="brand">Draw</span>
+        <button type="button" className="home-link" title="Inicio: recientes y diagramas nuevos" onClick={() => useUi.setState({ homeOpen: true })}>
+          <svg className="logo" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+            <rect width="24" height="24" rx="7" />
+            <path d="M6.5 6.5h11v11h-11z M12 6.5v6 M12 12.5h5.5" />
+          </svg>
+          <span className="brand">Draw</span>
+        </button>
         <span className="divider" />
         <FileMenu />
         <input
@@ -75,6 +77,8 @@ function FileMenu() {
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content className="menu" align="start" sideOffset={6}>
+          <MenuItem label="Inicio y recientes" onSelect={() => useUi.setState({ homeOpen: true })} />
+          <DropdownMenu.Separator className="menu-separator" />
           <MenuItem label="Nuevo diagrama" onSelect={newDocument} />
           <MenuItem label="Nuevo desde plantilla…" onSelect={() => useUi.setState({ templatesOpen: true })} />
           <MenuItem label="Abrir…" keys={[MOD, 'O']} onSelect={() => void openFile()} />

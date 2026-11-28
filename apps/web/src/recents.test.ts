@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LIMIT, sortRecents, upsertRecent, type Recent, type RecentInput } from './recents.ts'
+import { LIMIT, mergeDriveFiles, relativeTime, sortRecents, upsertRecent, type Recent, type RecentInput } from './recents.ts'
 
 const file = (name: string): RecentInput => ({ kind: 'file', name, title: name, source: `draw: 1\ntitle: ${name}\n` })
 
@@ -35,5 +35,28 @@ describe('sortRecents', () => {
   it('orders by the last time each entry was used', () => {
     const list = [upsertRecent([], file('old'), 1)[0], upsertRecent([], file('new'), 5)[0]]
     expect(sortRecents(list).map((r) => r.name)).toEqual(['new', 'old'])
+  })
+})
+
+describe('mergeDriveFiles', () => {
+  it('adds Drive files not seen here yet, without a source, in date order', () => {
+    const local = upsertRecent([], { kind: 'drive', driveId: 'a', name: 'a.draw.yml', title: 'A', source: 'draw: 1\n' }, Date.parse('2026-11-20T00:00:00Z'))
+    const merged = mergeDriveFiles(local, [
+      { id: 'a', name: 'a.draw.yml', modifiedTime: '2026-11-25T00:00:00Z' },
+      { id: 'b', name: 'b.draw.yml', modifiedTime: '2026-11-26T00:00:00Z' },
+    ])
+    expect(merged.map((r) => r.key)).toEqual(['drive:b', 'drive:a'])
+    expect(merged[0]).toMatchObject({ title: 'b', source: '' })
+    expect(merged[1].source).toBe('draw: 1\n')
+  })
+})
+
+describe('relativeTime', () => {
+  const now = Date.parse('2026-11-28T12:00:00Z')
+  it('reads like the design', () => {
+    expect(relativeTime(now - 2 * 3_600_000, now)).toBe('hace 2 horas')
+    expect(relativeTime(now - 30 * 3_600_000, now)).toBe('ayer')
+    expect(relativeTime(now - 8 * 86_400_000, now)).toBe('hace 1 semana')
+    expect(relativeTime(now - 5000, now)).toBe('ahora mismo')
   })
 })

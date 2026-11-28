@@ -51,6 +51,8 @@ interface UiState {
   driveOpen: boolean
   /** Newer Drive version found while saving; the conflict dialog shows while set. */
   driveConflict: DriveFile | null
+  /** The home screen with recents, opened on demand over the editor. */
+  homeOpen: boolean
   /** Step being presented, or null when not presenting. */
   presenting: number | null
   /** Read-only view of a diagram opened from a share link. */
@@ -58,7 +60,7 @@ interface UiState {
 }
 
 /** Open dialogs, kept apart from the document state. */
-export const useUi = create<UiState>()(() => ({ editingNode: null, codeOpen: readStored(CODE_KEY) === 'open', libraryWidth: clamp(Number(readStored(LIBRARY_KEY)) || LIBRARY_WIDTH.initial, LIBRARY_WIDTH), inspectorWidth: clamp(Number(readStored(INSPECTOR_KEY)) || INSPECTOR_WIDTH.initial, INSPECTOR_WIDTH), ...readPanels(), inspectorTab: 'properties', author: readAuthor(), tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, driveOpen: false, driveConflict: null, viewer: false }))
+export const useUi = create<UiState>()(() => ({ editingNode: null, codeOpen: readStored(CODE_KEY) === 'open', libraryWidth: clamp(Number(readStored(LIBRARY_KEY)) || LIBRARY_WIDTH.initial, LIBRARY_WIDTH), inspectorWidth: clamp(Number(readStored(INSPECTOR_KEY)) || INSPECTOR_WIDTH.initial, INSPECTOR_WIDTH), ...readPanels(), inspectorTab: 'properties', author: readAuthor(), tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, homeOpen: false, driveOpen: false, driveConflict: null, viewer: false }))
 
 function readAuthor(): string {
   try {

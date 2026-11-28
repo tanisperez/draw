@@ -113,3 +113,34 @@ test('a share link opens the diagram in the viewer', async ({ page, context }) =
   await expect(viewer.locator('.viewer-title')).toHaveText('e2e')
   await expect(viewer.locator('.react-flow__node')).toHaveCount(2)
 })
+
+test('the release notice shows once per version', async ({ page }) => {
+  const notice = page.locator('.release-notice')
+  await expect(notice).toContainText(/Novedades de la \d+\.\d+\.\d+/)
+  await notice.getByRole('button', { name: 'Cerrar el aviso' }).click()
+  await expect(notice).toHaveCount(0)
+  await page.reload()
+  await expect(nodes(page).first()).toBeVisible()
+  await expect(notice).toHaveCount(0)
+})
+
+test('the home screen lists a saved file and opens it again', async ({ page }) => {
+  await typeYaml(page, twoNodes)
+  await expect(nodes(page)).toHaveCount(2)
+  await page.getByRole('button', { name: 'Menú Archivo' }).click()
+  await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: /^Guardar (Ctrl|⌘)/ }).click()])
+
+  await page.getByRole('button', { name: 'Menú Archivo' }).click()
+  await page.getByRole('menuitem', { name: 'Nuevo diagrama' }).click()
+  await expect(nodes(page)).toHaveCount(0)
+
+  await page.getByTitle('Inicio: recientes y diagramas nuevos').click()
+  const home = page.getByRole('dialog', { name: 'Draw' })
+  await expect(home.getByRole('heading', { name: 'Nuevo diagrama' })).toBeVisible()
+  await home.getByRole('button', { name: 'Fijar e2e' }).click()
+  await home.getByRole('button', { name: /^Fijados/ }).click()
+  await home.getByRole('button', { name: /e2e/ }).first().click()
+  await expect(home).toHaveCount(0)
+  await expect(nodes(page)).toHaveCount(2)
+  await expect(page.getByLabel('Nombre del diagrama')).toHaveValue('e2e')
+})
