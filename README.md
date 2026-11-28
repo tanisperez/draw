@@ -12,7 +12,7 @@ Draw is a browser-based architecture diagram editor, an alternative to draw.io. 
 
 ## The .draw.yml format
 
-A diagram is a YAML document. The editor writes keys in a fixed order, so edits never reshuffle the file. The node and edge keys marked as from the design come from the design Artifact (still titled Pianta, the project's first name); the rest were added while building the editor.
+A diagram is a YAML document. The editor writes keys in a fixed order, so edits never reshuffle the file. The node and edge keys marked as from the design come from the design Artifact; the rest were added while building the editor.
 
 ```yaml
 draw: 1
