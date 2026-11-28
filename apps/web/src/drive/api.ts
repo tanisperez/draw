@@ -89,7 +89,7 @@ export function download(token: string, id: string): Promise<string> {
 
 /** Draw files this app can see (with drive.file: the ones it created or the user opened with it). */
 export async function listDiagrams(token: string): Promise<DriveFile[]> {
-  const q = encodeURIComponent(`(mimeType='${DRAW_MIME}' or name contains '.draw.yaml') and trashed=false`)
+  const q = encodeURIComponent(`(mimeType='${DRAW_MIME}' or name contains '.draw.yml' or name contains '.draw.yaml') and trashed=false`)
   const result = await call<{ files: DriveFile[] }>(token, `${API}/files?q=${q}&orderBy=modifiedTime desc&pageSize=50&fields=files(${FIELDS})`)
   return result.files
 }

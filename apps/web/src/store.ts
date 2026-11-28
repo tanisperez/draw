@@ -193,11 +193,7 @@ export const useEditor = create<EditorState>()((set, get) => {
     load: (source) => {
       const result = parseDiagram(source)
       const reset = { source, past: [], future: [], lastEdit: null, selection: emptySelection, documentVersion: get().documentVersion + 1 }
-      // A file from before the rename to Draw is rewritten at once with the new key.
-      if (result.ok && /^pianta:/m.test(source)) {
-        const upgraded = serializeDiagram(result.diagram)
-        set({ ...reset, source: upgraded, validSource: upgraded, diagram: result.diagram, issues: [] })
-      } else if (result.ok) set({ ...reset, validSource: source, diagram: result.diagram, issues: [] })
+      if (result.ok) set({ ...reset, validSource: source, diagram: result.diagram, issues: [] })
       else set({ ...reset, validSource: serializeDiagram(emptyDiagram), diagram: emptyDiagram, issues: result.issues })
     },
 

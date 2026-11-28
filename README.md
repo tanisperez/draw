@@ -1,6 +1,6 @@
 # Draw
 
-Draw is a browser-based architecture diagram editor, an alternative to draw.io. Diagrams are plain `.draw.yaml` files: the code panel and the canvas edit the same model. It is a static web app, to be served from `draw.tanis.codes`.
+Draw is a browser-based architecture diagram editor, an alternative to draw.io. Diagrams are plain `.draw.yml` files: the code panel and the canvas edit the same model. It is a static web app, to be served from `draw.tanis.codes`.
 
 ## Structure
 
@@ -10,7 +10,7 @@ Draw is a browser-based architecture diagram editor, an alternative to draw.io. 
 | `packages/cli` | The `draw` command line and MCP server for agents such as Claude Code. Runs on Node 24 straight from the TypeScript sources. |
 | `apps/web` | The editor: React, Vite and React Flow, state in Zustand, CodeMirror for the code panel, Radix for menus and dialogs. |
 
-## The .draw.yaml format
+## The .draw.yml format
 
 A diagram is a YAML document. The editor writes keys in a fixed order, so edits never reshuffle the file. The node and edge keys marked as from the design come from the design Artifact (still titled Pianta, the project's first name); the rest were added while building the editor.
 
@@ -92,11 +92,11 @@ Access tokens last one hour and a static site gets no refresh token. Google's re
 The CLI renders exactly what the editor shows, because both use the core renderer. PNG output uses resvg with the system fonts (Geist when it is installed).
 
 ```bash
-npm run draw -- check diagram.draw.yaml
-npm run draw -- render diagram.draw.yaml -o diagram.png --theme dark --legend bottom-left
-npm run draw -- render diagram.draw.yaml -o diagram.svg
-npm run draw -- layout diagram.draw.yaml --in shop-api
-npm run draw -- import legacy.drawio -o legacy.draw.yaml
+npm run draw -- check diagram.draw.yml
+npm run draw -- render diagram.draw.yml -o diagram.png --theme dark --legend bottom-left
+npm run draw -- render diagram.draw.yml -o diagram.svg
+npm run draw -- layout diagram.draw.yml --in shop-api
+npm run draw -- import legacy.drawio -o legacy.draw.yml
 npm run draw -- import ./k8s          # Kubernetes or OpenShift manifests
 npm run draw -- import ./infra        # Terraform .tf files
 ```

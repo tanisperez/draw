@@ -25,7 +25,7 @@ export default defineConfig({
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         file_handlers: [
-          { action: '/', accept: { 'application/yaml': ['.draw.yaml', '.yaml', '.yml'] } },
+          { action: '/', accept: { 'application/yaml': ['.draw.yml', '.yaml', '.yml'] } },
         ],
       },
       workbox: {

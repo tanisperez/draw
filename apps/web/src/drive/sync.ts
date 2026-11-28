@@ -13,7 +13,7 @@ import { pick } from './picker.ts'
 const AUTOSAVE_MS = 3000
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
-const fileName = (title: string | undefined) => `${(title ?? 'sin-titulo').replace(/[\\/:*?"<>|]+/g, '-')}.draw.yaml`
+const fileName = (title: string | undefined) => `${(title ?? 'sin-titulo').replace(/[\\/:*?"<>|]+/g, '-')}.draw.yml`
 
 function link(file: DriveFile, source: string) {
   useDocument.setState({

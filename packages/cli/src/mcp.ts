@@ -22,7 +22,7 @@ export function createServer(): McpServer {
     throw new Error('Pass either "path" or "source".')
   }
   const input = {
-    path: z.string().optional().describe('Path to a .draw.yaml file'),
+    path: z.string().optional().describe('Path to a .draw.yml file'),
     source: z.string().optional().describe('Draw YAML, instead of a path'),
   }
 
@@ -73,8 +73,8 @@ export function createServer(): McpServer {
     {
       title: 'Apply small changes',
       description:
-        'Applies operations to a .draw.yaml file without rewriting it by hand: add_node, update_node, remove_node, add_edge, update_edge, remove_edge, set_title. Edges are addressed by {from, to}. Writes the file and returns the summary.',
-      inputSchema: { path: z.string().describe('Path to the .draw.yaml file to change'), ops: Patch },
+        'Applies operations to a .draw.yml file without rewriting it by hand: add_node, update_node, remove_node, add_edge, update_edge, remove_edge, set_title. Edges are addressed by {from, to}. Writes the file and returns the summary.',
+      inputSchema: { path: z.string().describe('Path to the .draw.yml file to change'), ops: Patch },
     },
     async ({ path, ops }) => {
       try {
@@ -118,7 +118,7 @@ export function createServer(): McpServer {
     {
       title: 'Import from another tool',
       description: 'Converts a draw.io file (.drawio or .xml), Kubernetes or OpenShift manifests, a docker-compose file or Terraform (.tf) to Draw YAML. Returns the YAML and a report; writes it when "output" is given.',
-      inputSchema: { path: z.string().describe('Path to the file to import'), output: z.string().optional().describe('Where to write the .draw.yaml') },
+      inputSchema: { path: z.string().describe('Path to the file to import'), output: z.string().optional().describe('Where to write the .draw.yml') },
     },
     async ({ path, output }) => {
       try {

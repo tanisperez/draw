@@ -12,18 +12,7 @@ export interface DiagramIssue {
 
 export type ParseResult = { ok: true; diagram: Diagram } | { ok: false; issues: DiagramIssue[] }
 
-/**
- * Files written before the rename to Draw start with `pianta: 1`; they are read
- * as `draw: 1` and saved with the new key.
- */
-function upgradeLegacy(value: unknown): unknown {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return value
-  const { pianta, ...rest } = value as Record<string, unknown>
-  if (pianta === undefined || 'draw' in rest) return value
-  return { draw: pianta, ...rest }
-}
-
-/** Parses and validates a `.draw.yaml` source. Never throws. */
+/** Parses and validates a `.draw.yml` source. Never throws. */
 export function parseDiagram(source: string): ParseResult {
   const doc = parseDocument(source)
   const lineOf = (offset: number | undefined) =>
@@ -45,7 +34,7 @@ export function parseDiagram(source: string): ParseResult {
     return undefined
   }
 
-  const result = DiagramSchema.safeParse(upgradeLegacy(doc.toJS()))
+  const result = DiagramSchema.safeParse(doc.toJS())
   if (result.success) return { ok: true, diagram: result.data }
 
   return {

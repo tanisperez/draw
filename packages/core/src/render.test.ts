@@ -30,7 +30,6 @@ describe('renderSvg', () => {
     const svg = renderSvg(sample(), { paint: lightPaint, embedSource: source })
     expect(extractEmbeddedSource(svg)).toBe(source)
     expect(extractEmbeddedSource('<svg></svg>')).toBeUndefined()
-    expect(extractEmbeddedSource('<svg><metadata id="pianta-source"><![CDATA[x: 1]]></metadata></svg>')).toBe('x: 1')
   })
 })
 

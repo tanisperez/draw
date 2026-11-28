@@ -52,25 +52,23 @@ interface StoredDraft {
 }
 
 const db = createStore('draw', 'drafts')
-/** Where drafts lived before the rename to Draw; read once if there is no new draft. */
-const legacyDb = createStore('pianta', 'drafts')
 const DRAFT_KEY = 'current'
 const AUTOSAVE_MS = 400
 
 const yamlTypes: FilePickerAcceptType[] = [
-  { description: 'Diagrama de Draw', accept: { 'application/yaml': ['.draw.yaml', '.yaml', '.yml'] } },
+  { description: 'Diagrama de Draw', accept: { 'application/yaml': ['.draw.yml', '.yaml', '.yml'] } },
 ]
 const openTypes: FilePickerAcceptType[] = [
   {
     description: 'Diagrama de Draw, SVG exportado o draw.io',
-    accept: { 'application/yaml': ['.draw.yaml', '.yaml', '.yml'], 'image/svg+xml': ['.svg'], 'application/xml': ['.drawio', '.xml'] },
+    accept: { 'application/yaml': ['.draw.yml', '.yaml', '.yml'], 'image/svg+xml': ['.svg'], 'application/xml': ['.drawio', '.xml'] },
   },
 ]
 
 /** Restores the last draft, if any. Called once before the first render. */
 export async function restoreDraft(): Promise<void> {
   try {
-    const draft = (await idbGet<StoredDraft>(DRAFT_KEY, db)) ?? (await idbGet<StoredDraft>(DRAFT_KEY, legacyDb))
+    const draft = (await idbGet<StoredDraft>(DRAFT_KEY, db))
     if (!draft) return
     useEditor.getState().load(draft.source)
     useDocument.setState({ drive: draft.drive ?? null, fileHandle: draft.fileHandle, fileName: draft.fileName, savedSource: draft.savedSource })
@@ -189,7 +187,7 @@ export async function openFile(): Promise<void> {
 export async function saveFile(as = false): Promise<void> {
   const { source, diagram } = useEditor.getState()
   const { fileHandle } = useDocument.getState()
-  const suggestedName = `${diagram.title ?? 'sin-titulo'}.draw.yaml`
+  const suggestedName = `${diagram.title ?? 'sin-titulo'}.draw.yml`
 
   if (window.showSaveFilePicker) {
     try {
@@ -242,7 +240,7 @@ interface LaunchParams {
   files: FileSystemFileHandle[]
 }
 
-/** When the installed app is chosen to open a .draw.yaml file, load it. */
+/** When the installed app is chosen to open a .draw.yml file, load it. */
 export function handleLaunchFiles(): void {
   const queue = (window as unknown as { launchQueue?: { setConsumer(consumer: (params: LaunchParams) => void): void } }).launchQueue
   queue?.setConsumer(async ({ files }) => {

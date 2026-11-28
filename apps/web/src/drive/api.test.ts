@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DRAW_MIME, createFile, multipartBody, saveDecision, updateFile, type DriveFile } from './api.ts'
 
-const file = (headRevisionId: string, version = '9'): DriveFile => ({ id: 'f1', name: 'a.draw.yaml', modifiedTime: '2026-11-27T10:00:00Z', version, headRevisionId })
+const file = (headRevisionId: string, version = '9'): DriveFile => ({ id: 'f1', name: 'a.draw.yml', modifiedTime: '2026-11-27T10:00:00Z', version, headRevisionId })
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('multipartBody', () => {
   it('puts the metadata first and the YAML second', () => {
-    const body = multipartBody({ name: 'a.draw.yaml' }, 'draw: 1\n', 'B')
-    expect(body).toBe(`--B\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{"name":"a.draw.yaml"}\r\n--B\r\nContent-Type: ${DRAW_MIME}\r\n\r\ndraw: 1\n\r\n--B--\r\n`)
+    const body = multipartBody({ name: 'a.draw.yml' }, 'draw: 1\n', 'B')
+    expect(body).toBe(`--B\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{"name":"a.draw.yml"}\r\n--B\r\nContent-Type: ${DRAW_MIME}\r\n\r\ndraw: 1\n\r\n--B--\r\n`)
   })
 })
 
@@ -32,7 +32,7 @@ describe('uploads', () => {
       calls.push({ url, init })
       return new Response(JSON.stringify(file('3')), { status: 200 })
     })
-    await createFile('tok', 'a.draw.yaml', 'draw: 1\n', 'folder-1')
+    await createFile('tok', 'a.draw.yml', 'draw: 1\n', 'folder-1')
     await updateFile('tok', 'f1', 'draw: 1\n')
     expect(calls[0].url).toMatch(/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?uploadType=multipart&fields=/)
     expect(calls[0].init.method).toBe('POST')

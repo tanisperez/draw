@@ -26,7 +26,7 @@ describe('MCP server', () => {
   it('validates, renders, patches and lists', async () => {
     const client = await connect()
     const dir = await mkdtemp(join(tmpdir(), 'draw-'))
-    const path = join(dir, 'demo.draw.yaml')
+    const path = join(dir, 'demo.draw.yml')
     await writeFile(path, sampleDiagram)
 
     const valid = await client.callTool({ name: 'validate_diagram', arguments: { path } })

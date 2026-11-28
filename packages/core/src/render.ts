@@ -421,8 +421,7 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
 
 /** Reads the diagram source embedded by `renderSvg`, if the SVG has one. */
 export function extractEmbeddedSource(svg: string): string | undefined {
-  // "pianta-source" is the id SVGs exported before the rename to Draw carry.
-  const match = /<metadata[^>]*id="(?:draw|pianta)-source"[^>]*>([\s\S]*?)<\/metadata>/.exec(svg)
+  const match = /<metadata[^>]*id="draw-source"[^>]*>([\s\S]*?)<\/metadata>/.exec(svg)
   if (!match) return undefined
   return match[1].replace(/<!\[CDATA\[|\]\]>/g, '')
 }

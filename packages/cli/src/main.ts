@@ -9,10 +9,10 @@ import { serveStdio } from './mcp.ts'
 const HELP = `draw: architecture diagrams as code
 
 Usage:
-  draw check <file.draw.yaml>
-  draw render <file.draw.yaml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
-  draw layout <file.draw.yaml> [--in <container-id>] [-o <out.draw.yaml>]
-  draw import <file.drawio|manifests.yaml|docker-compose.yaml|main.tf|folder> [-o <out.draw.yaml>]
+  draw check <file.draw.yml>
+  draw render <file.draw.yml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
+  draw layout <file.draw.yml> [--in <container-id>] [-o <out.draw.yml>]
+  draw import <file.drawio|manifests.yaml|docker-compose.yaml|main.tf|folder> [-o <out.draw.yml>]
   draw mcp            MCP server over stdio (render_diagram, validate_diagram, apply_patch, list_components, import_source)
 `
 
@@ -92,7 +92,7 @@ async function main(argv: string[]): Promise<number> {
         : await readFile(file, 'utf8')
       const name = basename(file)
       const { source, report } = await importFile(text, name)
-      const target = values.output ?? file.replace(/\/$/, '').replace(/\.(drawio|xml|ya?ml|tf)$/i, '') + '.draw.yaml'
+      const target = values.output ?? file.replace(/\/$/, '').replace(/\.(drawio|xml|ya?ml|tf)$/i, '') + '.draw.yml'
       await writeFile(target, source)
       console.log(`${report.join('\n')}\n✓ ${target}`)
       return 0

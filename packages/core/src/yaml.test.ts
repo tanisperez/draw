@@ -47,14 +47,6 @@ describe('parseDiagram', () => {
     expect(parseDiagram(withSteps.replace('[gateway, pedidos]', '[ghost]')).ok).toBe(false)
   })
 
-  it('reads files from before the rename to Draw', () => {
-    const legacy = sampleDiagram.replace(/^draw: 1/, 'pianta: 1')
-    const result = parseDiagram(legacy)
-    expect(result.ok).toBe(true)
-    if (!result.ok) return
-    expect(serializeDiagram(result.diagram).startsWith('draw: 1\n')).toBe(true)
-  })
-
   it('reports YAML syntax errors', () => {
     const result = parseDiagram('draw: 1\nnodes: [\n')
     expect(result.ok).toBe(false)

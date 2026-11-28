@@ -35,7 +35,7 @@ export function TopBar() {
           placeholder="sin-titulo"
           onChange={(e) => useEditor.getState().setTitle(e.target.value || undefined)}
         />
-        <span className="doc-ext">.draw.yaml</span>
+        <span className="doc-ext">.draw.yml</span>
         <SaveBadge />
       </div>
       <ThemeButton />
