@@ -155,6 +155,9 @@ export function startDriveAutosave(): () => void {
   const unsubscribe = useEditor.subscribe((state, prev) => {
     if (state.source !== prev.source && useDocument.getState().drive) schedule()
   })
+  // A draft restored with changes not yet in Drive tries right away: without a Google
+  // session the badge offers to connect again instead of waiting for the next edit.
+  if (useDocument.getState().drive) schedule()
   window.addEventListener('online', schedule)
   return () => {
     clearTimeout(timer)
