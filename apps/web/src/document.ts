@@ -68,7 +68,7 @@ const openTypes: FilePickerAcceptType[] = [
 /** Restores the last draft, if any. Called once before the first render. */
 export async function restoreDraft(): Promise<void> {
   try {
-    const draft = (await idbGet<StoredDraft>(DRAFT_KEY, db))
+    const draft = await idbGet<StoredDraft>(DRAFT_KEY, db)
     if (!draft) return
     useEditor.getState().load(draft.source)
     useDocument.setState({ drive: draft.drive ?? null, fileHandle: draft.fileHandle, fileName: draft.fileName, savedSource: draft.savedSource })
