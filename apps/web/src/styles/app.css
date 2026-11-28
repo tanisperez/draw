@@ -1621,7 +1621,7 @@ kbd {
 }
 .generate-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: var(--modal-padding);
   overflow: auto;
@@ -1631,10 +1631,21 @@ kbd {
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
+  min-width: 0;
+}
+/* The source switcher spans the column, so its labels never overlap. */
+.generate-input .segmented {
+  align-self: stretch;
+}
+.generate-input .segmented button {
+  height: 32px;
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .generate-input textarea {
   width: 100%;
-  min-height: 300px;
+  min-height: 200px;
   padding: 10px 12px;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-md);
@@ -1654,9 +1665,16 @@ kbd {
   flex-direction: column;
   gap: 12px;
 }
-@media (max-width: 640px) {
+@media (min-width: 641px) {
   .generate-body {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+  .generate-input .segmented button {
+    height: 26px;
+    padding: 0 8px;
+  }
+  .generate-input textarea {
+    min-height: 300px;
   }
 }
 

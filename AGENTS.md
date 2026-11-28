@@ -13,6 +13,7 @@ The visual language comes from the Telaio design system. `apps/web/src/styles/to
 - `packages/core` must stay free of React and DOM APIs. Model, schema, importers, layout and SVG rendering belong there.
 - Canvas nodes are drawn in plain SVG with `<text>` labels, never HTML, so the core SVG renderer can produce the same output.
 - Responsive layout is done in CSS (grid and media queries), never by measuring the window in JavaScript.
+- Mobile first: base styles target a phone (375px wide) and `min-width` media queries add the wider layouts. Phone use is occasional, but every screen and dialog must look right and stay usable there: no overflowing text, touch targets of at least 32px, nothing wider than the viewport. Check new UI at 375px before calling it done.
 
 ## Stack
 
