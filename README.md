@@ -78,14 +78,34 @@ npm run build      # static output in apps/web/dist
 
 ## Google Drive
 
-Drive support runs entirely in the browser with Google Identity Services and the Drive REST API; there is no backend. It stays off until a client ID is configured.
-
-1. In Google Cloud Console, enable the Google Drive API and the Google Picker API.
-2. Create an OAuth client ID of type "Web application" with the authorized JavaScript origins `https://draw.tanis.codes` and `http://localhost:5173`. The consent screen only needs the `drive.file` scope, which Google does not review: Draw only sees the files it creates or the ones opened with it.
-3. For the Picker, create an API key restricted to the Picker API and the same origins, and note the project number.
-4. Add them as repository variables `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY` and `GOOGLE_APP_ID` (Settings, Secrets and variables, Actions, Variables). For local development, copy `apps/web/.env.example` to `apps/web/.env.local`.
+Drive support runs entirely in the browser with Google Identity Services and the Drive REST API; there is no backend. It stays off until a client ID is configured. Setting it up is described in "Running Draw on another server", step 3.
 
 Access tokens last one hour and a static site gets no refresh token. Google's renewal needs a popup, which browsers only allow during a click, so the editor renews the token on the first click in its last five minutes (the popup closes by itself). After a reload, or if the token expires without a click, the save badge asks to connect again. Every change is saved to the local draft first and uploaded a few seconds later; offline, uploads wait for the connection. If Drive has a newer version than the one being edited, the editor asks whether to keep this copy, use Drive's or save this one as a copy.
+
+### What protects the Google credentials
+
+The client ID, the API key and the project number end up in the JavaScript bundle, so anyone can read them. That is expected for a browser app, and none of them is a secret. Two settings in Google Cloud keep them from being misused:
+
+- **The OAuth client's authorized JavaScript origins.** Google only opens the sign-in popup for pages served from those origins. Another site that copies the client ID cannot get a token for it.
+- **The API key restrictions.** The key is limited to the Picker API and to HTTP referrers of the allowed origins. Browsers always send the real referrer, so other websites cannot use it. A script outside a browser can fake the header, but the key only gives access to the Picker, which shows nothing without the user's own token.
+
+The `drive.file` scope limits the damage further: a token only reaches the files Draw created or the user opened with it.
+
+## Running Draw on another server
+
+Draw is a static site. Any web server or static host can serve it: nginx, Caddy, Netlify, Cloudflare Pages or GitHub Pages in a fork.
+
+1. **Build.** With Node 24, run `npm ci` and `npm run build` from the repository root. The site is in `apps/web/dist`.
+2. **Serve it at the root of a domain over HTTPS**, for example `https://draw.example.com/`. The PWA manifest and the service worker expect the root path, and browsers only register a service worker over HTTPS (or on `localhost`). No rewrite rules are needed: share links keep the diagram in the URL fragment.
+3. **Google Drive (optional).** Without this step the editor works the same, with local files and drafts only.
+   1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project, or pick one, and note its project number (on the project's dashboard).
+   2. In APIs and services, Library, enable the **Google Drive API** and the **Google Picker API**.
+   3. In APIs and services, OAuth consent screen, set up the app name and support email, and add the `https://www.googleapis.com/auth/drive.file` scope. Google does not review this scope. While the app is in testing mode, only the test users listed there can sign in; publish it to open it to every Google account.
+   4. In APIs and services, Credentials, create an **OAuth client ID** of type "Web application". Under authorized JavaScript origins, add the site's origin (`https://draw.example.com`) and `http://localhost:5173` for development. No redirect URI is needed.
+   5. In the same page, create an **API key**. In its settings, under application restrictions, choose "Websites" and add `https://draw.example.com/*` and `http://localhost:5173/*`. Under API restrictions, choose "Restrict key" and select only the Google Picker API.
+   6. Build with the three values as environment variables: `VITE_GOOGLE_CLIENT_ID` (the client ID), `VITE_GOOGLE_API_KEY` (the API key) and `VITE_GOOGLE_APP_ID` (the project number). For local development they go in `apps/web/.env.local`, copied from `apps/web/.env.example`. In a fork deployed with the included workflow, they are the repository variables `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY` and `GOOGLE_APP_ID` (Settings, Secrets and variables, Actions, Variables).
+
+A real example: the site is `https://draw.example.com`. After step 3, the build gets `VITE_GOOGLE_CLIENT_ID=1234-abc.apps.googleusercontent.com`, the API key and `VITE_GOOGLE_APP_ID=1234`. The File menu then shows "Guardar en Google Drive", and the first save asks the user to sign in with Google.
 
 ## Command line and MCP server
 
