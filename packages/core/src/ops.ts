@@ -134,3 +134,32 @@ export function reconnectEdge(diagram: Diagram, index: number, from: string, to:
   const keep = (old: string, next: string) => (next === visibleId(diagram, old) ? old : next)
   return updateEdge(diagram, index, { from: keep(edge.from, from), to: keep(edge.to, to) })
 }
+
+export type Arrange = 'front' | 'forward' | 'backward' | 'back'
+
+/**
+ * Changes which nodes draw on top. The order of `nodes` is the drawing order, so
+ * this only moves the given nodes in that list: to either end, or one step past
+ * their next unselected neighbor. Returns the same diagram when nothing moves.
+ */
+export function arrangeNodes(diagram: Diagram, ids: Iterable<string>, where: Arrange): Diagram {
+  const moving = new Set(ids)
+  const nodes = [...diagram.nodes]
+  if (where === 'front' || where === 'back') {
+    const picked = nodes.filter((n) => moving.has(n.id))
+    const rest = nodes.filter((n) => !moving.has(n.id))
+    const next = where === 'front' ? [...rest, ...picked] : [...picked, ...rest]
+    return next.every((n, i) => n === diagram.nodes[i]) ? diagram : { ...diagram, nodes: next }
+  }
+  let changed = false
+  const swap = (i: number, j: number) => {
+    ;[nodes[i], nodes[j]] = [nodes[j], nodes[i]]
+    changed = true
+  }
+  if (where === 'forward') {
+    for (let i = nodes.length - 2; i >= 0; i--) if (moving.has(nodes[i].id) && !moving.has(nodes[i + 1].id)) swap(i, i + 1)
+  } else {
+    for (let i = 1; i < nodes.length; i++) if (moving.has(nodes[i].id) && !moving.has(nodes[i - 1].id)) swap(i, i - 1)
+  }
+  return changed ? { ...diagram, nodes } : diagram
+}

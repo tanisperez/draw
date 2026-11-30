@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addEdge, extractFragment, insertFragment, parseDiagram, removeNodes, sampleDiagram, uniqueId, updateEdge, updateNode, type Diagram } from './index.ts'
+import { addEdge, arrangeNodes, extractFragment, insertFragment, parseDiagram, removeNodes, sampleDiagram, uniqueId, updateEdge, updateNode, type Diagram } from './index.ts'
 
 function sample(): Diagram {
   const result = parseDiagram(sampleDiagram)
@@ -92,5 +92,22 @@ describe('comments', () => {
     expect(serialize(parsed.diagram)).toContain('comments:\n  - id: c1\n    on: pagos')
     expect(remove(parsed.diagram, ['pagos']).comments).toEqual([])
     expect(parse(source.replace('on: pagos', 'on: ghost')).ok).toBe(false)
+  })
+
+  it('arranges nodes by moving them in the drawing order', () => {
+    const d = sample()
+    const ids = (x: Diagram) => x.nodes.map((n) => n.id)
+    expect(ids(d)).toEqual(['shop-api', 'gateway', 'pedidos', 'pagos', 'postgres', 'kafka'])
+    expect(ids(arrangeNodes(d, ['pedidos'], 'front'))).toEqual(['shop-api', 'gateway', 'pagos', 'postgres', 'kafka', 'pedidos'])
+    expect(ids(arrangeNodes(d, ['pedidos', 'gateway'], 'back'))).toEqual(['gateway', 'pedidos', 'shop-api', 'pagos', 'postgres', 'kafka'])
+    expect(ids(arrangeNodes(d, ['pedidos'], 'forward'))).toEqual(['shop-api', 'gateway', 'pagos', 'pedidos', 'postgres', 'kafka'])
+    expect(ids(arrangeNodes(d, ['pedidos', 'pagos'], 'backward'))).toEqual(['shop-api', 'pedidos', 'pagos', 'gateway', 'postgres', 'kafka'])
+  })
+
+  it('returns the same diagram when the order does not change', () => {
+    const d = sample()
+    expect(arrangeNodes(d, ['kafka'], 'front')).toBe(d)
+    expect(arrangeNodes(d, ['shop-api'], 'backward')).toBe(d)
+    expect(arrangeNodes(d, [], 'back')).toBe(d)
   })
 })

@@ -22,6 +22,7 @@ import { hasUnsavedChanges, openText } from '../document.ts'
 import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
 import { EdgeMarkers, DrawEdge } from './DrawEdge.tsx'
+import { CanvasContextMenu } from './CanvasContextMenu.tsx'
 import { edgeId, edgeIndex, toFlowEdges, toFlowNodes, type DrawEdge as DrawEdgeType, type DrawNode } from './toFlow.ts'
 
 const nodeTypes = { component: ComponentNode, container: ContainerNode }
@@ -128,42 +129,47 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
           </button>
         </div>
       )}
-      <ReactFlow<DrawNode, DrawEdgeType>
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onNodeDragStop={onNodeDragStop}
-        onSelectionChange={onSelectionChange}
-        onConnect={onConnect}
-        onNodeDoubleClick={(_event, node) => !locked && useUi.setState({ editingNode: node.id })}
-        zoomOnDoubleClick={false}
-        onReconnect={onReconnect}
-        edgesReconnectable={!locked}
-        connectionLineType={ConnectionLineType.SmoothStep}
-        // Any of the four points of a node can start or end an edge.
-        connectionMode={ConnectionMode.Loose}
-        // Deleting goes through the editor shortcuts so the model stays the source of truth.
-        deleteKeyCode={null}
-        nodesDraggable={!locked}
-        nodesConnectable={!locked}
-        elementsSelectable={!readOnly}
-        // Select tool: drag draws a selection box and the wheel or a middle drag pans.
-        selectionOnDrag={!readOnly && tool === 'select'}
-        panOnDrag={readOnly || tool === 'pan' ? true : [1, 2]}
-        panOnScroll={!readOnly && tool === 'select'}
-        snapToGrid
-        snapGrid={[8, 8]}
-        fitView
-        fitViewOptions={focusKey === undefined ? fitOptions : focusFit(focusKey)}
-        minZoom={0.2}
-        maxZoom={4}
-        attributionPosition="top-left"
-      >
-        <Background variant={BackgroundVariant.Dots} gap={24} size={1.6} color="var(--grid-dot)" />
-      </ReactFlow>
+      <CanvasContextMenu disabled={readOnly}>
+        <ReactFlow<DrawNode, DrawEdgeType>
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onNodeDragStop={onNodeDragStop}
+          onSelectionChange={onSelectionChange}
+          onConnect={onConnect}
+          onNodeDoubleClick={(_event, node) => !locked && useUi.setState({ editingNode: node.id })}
+          zoomOnDoubleClick={false}
+          onReconnect={onReconnect}
+          edgesReconnectable={!locked}
+          connectionLineType={ConnectionLineType.SmoothStep}
+          // Any of the four points of a node can start or end an edge.
+          connectionMode={ConnectionMode.Loose}
+          // Deleting goes through the editor shortcuts so the model stays the source of truth.
+          deleteKeyCode={null}
+          // The order of `nodes` decides what draws on top, also while a node is selected.
+          elevateNodesOnSelect={false}
+          nodesDraggable={!locked}
+          nodesConnectable={!locked}
+          elementsSelectable={!readOnly}
+          // Select tool: drag draws a selection box and the wheel or a middle drag pans.
+          // The right button is left to the context menu: React Flow cancels it on the pane otherwise.
+          selectionOnDrag={!readOnly && tool === 'select'}
+          panOnDrag={readOnly || tool === 'pan' ? true : [1]}
+          panOnScroll={!readOnly && tool === 'select'}
+          snapToGrid
+          snapGrid={[8, 8]}
+          fitView
+          fitViewOptions={focusKey === undefined ? fitOptions : focusFit(focusKey)}
+          minZoom={0.2}
+          maxZoom={4}
+          attributionPosition="top-left"
+        >
+          <Background variant={BackgroundVariant.Dots} gap={24} size={1.6} color="var(--grid-dot)" />
+        </ReactFlow>
+      </CanvasContextMenu>
       <LegendPanel />
       <CanvasToolbar readOnly={readOnly} />
     </div>

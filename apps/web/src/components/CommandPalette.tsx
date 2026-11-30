@@ -60,6 +60,8 @@ function PaletteBody({ close }: { close: () => void }) {
   const diagram = useEditor((s) => s.diagram)
   const add = useAddAtCenter()
   const { setCenter } = useReactFlow()
+  // Read while open: closing the palette clears it before the chosen action runs.
+  const addAt = useUi((s) => s.paletteAddAt)
 
   const items = useMemo(() => {
     const mode = query.startsWith('>') ? 'actions' : query.startsWith('@') ? 'diagram' : 'all'
@@ -74,7 +76,7 @@ function PaletteBody({ close }: { close: () => void }) {
       keywords: c.keywords,
       icon: iconMarkup(c.id, cssPaint, 0, 0, 24),
       keys: ['↵'],
-      run: () => add(c.id),
+      run: () => (addAt ? editor.addComponent(c.id, addAt) : add(c.id)),
     }))
     const actions: Item[] = [
       { key: 'a:layout', group: 'Acciones', title: 'Autolayout', detail: 'del diagrama o del contenedor seleccionado', keys: [ALT, 'L'], run: () => void editor.autolayout() },
@@ -132,7 +134,7 @@ function PaletteBody({ close }: { close: () => void }) {
       .sort((a, b) => b.s - a.s)
       .slice(0, 40)
       .map((x) => x.item)
-  }, [query, diagram, add, setCenter])
+  }, [query, diagram, add, setCenter, addAt])
 
   const current = Math.min(active, Math.max(items.length - 1, 0))
   const choose = (item: Item | undefined) => {

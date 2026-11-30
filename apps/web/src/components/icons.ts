@@ -43,5 +43,8 @@ export const icons = {
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   play: 'M8 5l11 7-11 7z',
   copy: 'M9 9h10v10H9z M5 15V5h10',
+  toFront: 'M9 9h11v11H9z M4 15V4h11',
+  toBack: 'M4 4h11v11H4z M9 20h11V9',
+  chevronRight: 'M9.5 6l6 6-6 6',
   folder: 'M3.5 7a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',
 }

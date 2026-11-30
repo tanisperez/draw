@@ -956,6 +956,26 @@ kbd {
 .menu-item[data-highlighted] {
   background: var(--accent-subtle);
 }
+.menu-item.is-danger {
+  color: var(--danger);
+}
+.menu-item.is-danger[data-highlighted] {
+  background: var(--danger-subtle);
+}
+.menu-radio {
+  justify-content: flex-start;
+}
+.menu-check {
+  display: inline-flex;
+  width: 14px;
+  color: var(--accent-text);
+}
+.context-menu {
+  max-width: calc(100vw - 16px);
+}
+.context-submenu {
+  min-width: 160px;
+}
 .menu-item[data-disabled] {
   color: var(--fg-subtle);
 }
@@ -2912,6 +2932,14 @@ kbd {
     display: inline-flex;
     align-items: center;
     height: 32px;
+  }
+  /* The canvas menu opens with a long press: finger-sized rows, no shortcuts. */
+  .context-menu .menu-item {
+    height: 44px;
+    font-size: 13.5px;
+  }
+  .context-menu .keys {
+    display: none;
   }
   .statusbar .segmented {
     padding: 1px;

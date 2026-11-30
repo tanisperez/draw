@@ -27,7 +27,7 @@ export function useShortcuts() {
       }
       if (mod && key === 'k') {
         event.preventDefault()
-        useUi.setState((ui) => ({ paletteOpen: !ui.paletteOpen }))
+        useUi.setState((ui) => ({ paletteOpen: !ui.paletteOpen, paletteAddAt: null }))
         return
       }
       if (mod && event.altKey && event.code === 'KeyH') {
@@ -52,6 +52,11 @@ export function useShortcuts() {
       } else if (mod && key === 'd') {
         event.preventDefault()
         editor.duplicate()
+      } else if (mod && (event.code === 'BracketRight' || event.code === 'BracketLeft')) {
+        // By key position, so it works on keyboards where the brackets need AltGr.
+        event.preventDefault()
+        const up = event.code === 'BracketRight'
+        editor.arrange(event.shiftKey ? (up ? 'front' : 'back') : up ? 'forward' : 'backward')
       } else if (mod && key === 'a') {
         event.preventDefault()
         editor.selectAll()

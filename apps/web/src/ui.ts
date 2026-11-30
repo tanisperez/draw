@@ -46,6 +46,8 @@ interface UiState {
   tool: Tool
   exportOpen: boolean
   paletteOpen: boolean
+  /** Where a component picked in the palette goes (diagram coordinates); null means the center of the view. */
+  paletteAddAt: { x: number; y: number } | null
   /** A draw.io file read and waiting for the user to confirm the import. */
   drawioImport: ImportResult | null
   shareOpen: boolean
@@ -65,7 +67,7 @@ interface UiState {
 }
 
 /** Open dialogs, kept apart from the document state. */
-export const useUi = create<UiState>()(() => ({ editingNode: null, codeOpen: readStored(CODE_KEY) === 'open', libraryWidth: clamp(Number(readStored(LIBRARY_KEY)) || LIBRARY_WIDTH.initial, LIBRARY_WIDTH), inspectorWidth: clamp(Number(readStored(INSPECTOR_KEY)) || INSPECTOR_WIDTH.initial, INSPECTOR_WIDTH), ...readPanels(), sheet: null, inspectorTab: 'properties', author: readAuthor(), tool: 'select', exportOpen: false, paletteOpen: false, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, homeOpen: false, driveOpen: false, driveConflict: null, viewer: false }))
+export const useUi = create<UiState>()(() => ({ editingNode: null, codeOpen: readStored(CODE_KEY) === 'open', libraryWidth: clamp(Number(readStored(LIBRARY_KEY)) || LIBRARY_WIDTH.initial, LIBRARY_WIDTH), inspectorWidth: clamp(Number(readStored(INSPECTOR_KEY)) || INSPECTOR_WIDTH.initial, INSPECTOR_WIDTH), ...readPanels(), sheet: null, inspectorTab: 'properties', author: readAuthor(), tool: 'select', exportOpen: false, paletteOpen: false, paletteAddAt: null, drawioImport: null, shareOpen: false, templatesOpen: false, historyOpen: false, generateOpen: false, presenting: null, homeOpen: false, driveOpen: false, driveConflict: null, viewer: false }))
 
 function readAuthor(): string {
   try {

@@ -3,6 +3,7 @@ import { layoutDiagram } from './layout.ts'
 import {
   addEdge,
   addNode,
+  arrangeNodes,
   extractFragment,
   insertFragment,
   componentInfo,
@@ -25,6 +26,7 @@ import {
   type DiagramEdge,
   type DiagramIssue,
   type DiagramNode,
+  type Arrange,
   type EdgeKind,
   type Point,
   type PresentationStep,
@@ -113,6 +115,8 @@ interface EditorState {
   /** Pastes a Draw YAML fragment; returns false when the text is not one. */
   paste: (text: string) => boolean
   duplicate: () => void
+  /** Moves the selected nodes in the drawing order: to the front, one step, or to the back. */
+  arrange: (where: Arrange) => void
   selectAll: () => void
   /** Moves the selected nodes by the given amount. */
   nudge: (dx: number, dy: number) => void
@@ -387,6 +391,11 @@ export const useEditor = create<EditorState>()((set, get) => {
     duplicate: () => {
       const text = get().copySelection()
       if (text) get().paste(text)
+    },
+
+    arrange: (where) => {
+      const { diagram, selection } = get()
+      commit(arrangeNodes(diagram, selection.nodes, where))
     },
 
     selectAll: () => set({ selection: { nodes: get().diagram.nodes.map((n) => n.id), edges: get().diagram.edges.map((_, i) => i) } }),

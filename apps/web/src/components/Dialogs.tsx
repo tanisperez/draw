@@ -40,7 +40,7 @@ export function Dialogs() {
       )}
       {ui.paletteOpen && (
         <Suspense fallback={null}>
-          <CommandPalette open onOpenChange={(open) => useUi.setState({ paletteOpen: open })} />
+          <CommandPalette open onOpenChange={(open) => useUi.setState(open ? { paletteOpen: true } : { paletteOpen: false, paletteAddAt: null })} />
         </Suspense>
       )}
       <When open={ui.drawioImport !== null} component={ImportDialog} />
