@@ -345,7 +345,8 @@ export const useEditor = create<EditorState>()((set, get) => {
 
     moveNodes: (moves) => {
       let next = get().diagram
-      for (const move of moves) next = updateNode(next, move.id, { x: snap(move.x), y: snap(move.y) })
+      // The drag already placed them on the grid, on a guide, or freely with Ctrl: keep that, to the pixel.
+      for (const move of moves) next = updateNode(next, move.id, { x: Math.round(move.x), y: Math.round(move.y) })
       const moved = withDescendants(next, moves.map((m) => m.id))
       for (const move of moves) {
         const node = next.nodes.find((n) => n.id === move.id)

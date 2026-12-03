@@ -6,6 +6,7 @@ import {
   ConnectionMode,
   ReactFlow,
   useReactFlow,
+  useReactFlowStoreApi,
   type OnConnect,
   type OnReconnect,
   type OnEdgesChange,
@@ -24,6 +25,8 @@ import { ComponentNode } from './ComponentNode.tsx'
 import { ContainerNode } from './ContainerNode.tsx'
 import { EdgeMarkers, DrawEdge } from './DrawEdge.tsx'
 import { CanvasContextMenu } from './CanvasContextMenu.tsx'
+import { GuideLayer } from './GuideLayer.tsx'
+import { clearGuides, dropPositions, snapChanges, useGuides } from './guides.ts'
 import { edgeId, edgeIndex, toFlowEdges, toFlowNodes, type DrawEdge as DrawEdgeType, type DrawNode } from './toFlow.ts'
 
 const nodeTypes = { component: ComponentNode, container: ContainerNode }
@@ -85,11 +88,36 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
     setEdges((current) => current.map((e) => (selectedEdges.has(e.id) === Boolean(e.selected) ? e : { ...e, selected: selectedEdges.has(e.id) })))
   }
 
-  const onNodesChange: OnNodesChange<DrawNode> = (changes) => setNodes((current) => changes.applyTo(current))
+  const flowStore = useReactFlowStoreApi<DrawNode, DrawEdgeType>()
+  // Ctrl (Cmd on a Mac) held means free movement: no guides and no grid.
+  useEffect(() => {
+    if (readOnly) return
+    const track = (event: KeyboardEvent | PointerEvent) => {
+      const held = event.ctrlKey || event.metaKey
+      if (held !== useGuides.getState().free) useGuides.setState({ free: held })
+    }
+    const release = () => useGuides.setState({ free: false })
+    window.addEventListener('keydown', track)
+    window.addEventListener('keyup', track)
+    window.addEventListener('pointermove', track)
+    window.addEventListener('blur', release)
+    return () => {
+      window.removeEventListener('keydown', track)
+      window.removeEventListener('keyup', track)
+      window.removeEventListener('pointermove', track)
+      window.removeEventListener('blur', release)
+    }
+  }, [readOnly])
+
+  const onNodesChange: OnNodesChange<DrawNode> = (changes) => {
+    if (!readOnly) snapChanges(changes, flowStore)
+    setNodes((current) => changes.applyTo(current))
+  }
   const onEdgesChange: OnEdgesChange<DrawEdgeType> = (changes) => setEdges((current) => changes.applyTo(current))
 
   const onNodeDragStop: OnNodeDrag<DrawNode> = (_event, _node, dragged) => {
-    useEditor.getState().moveNodes(dragged.map((n) => ({ id: n.id, x: n.position.x, y: n.position.y })))
+    clearGuides()
+    useEditor.getState().moveNodes(dropPositions(dragged))
   }
   const onSelectionChange: OnSelectionChangeFunc<DrawNode, DrawEdgeType> = ({ nodes: n, edges: e }) => {
     useEditor.getState().select({ nodes: n.map((x) => x.id), edges: e.map((x) => edgeIndex(x.id)) })
@@ -161,8 +189,6 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
           selectionOnDrag={!readOnly && tool === 'select'}
           panOnDrag={readOnly || tool === 'pan' ? true : [1]}
           panOnScroll={!readOnly && tool === 'select'}
-          snapToGrid
-          snapGrid={[8, 8]}
           fitView
           fitViewOptions={focusKey === undefined ? fitOptions : focusFit(focusKey)}
           minZoom={0.2}
@@ -170,6 +196,7 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
           attributionPosition="top-left"
         >
           <Background variant={BackgroundVariant.Dots} gap={24} size={1.6} color="var(--grid-dot)" />
+          <GuideLayer />
         </ReactFlow>
       </CanvasContextMenu>
       <LegendPanel />

@@ -65,9 +65,10 @@ export function useShortcuts() {
         useUi.setState({ editingNode: editor.selection.nodes[0] })
       } else if (event.key === 'Escape') {
         editor.select({ nodes: [], edges: [] })
-      } else if (!mod && event.key.startsWith('Arrow')) {
+      } else if (event.key.startsWith('Arrow') && !event.altKey) {
+        // Ctrl moves pixel by pixel; Shift moves four grid steps.
         event.preventDefault()
-        const step = event.shiftKey ? 32 : 8
+        const step = mod ? 1 : event.shiftKey ? 32 : 8
         const [dx, dy] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key] ?? [0, 0]
         editor.nudge(dx, dy)
       } else if (event.altKey && !mod && (event.code === 'Digit1' || event.code === 'Digit2')) {
