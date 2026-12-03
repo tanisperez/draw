@@ -3,7 +3,7 @@ import { collapsedSummary, edgeEnds, isContainer, isHidden, nodeSize, visibleEdg
 import { VIEWS, type Selection, type ViewId } from '../store.ts'
 
 export type DrawNodeData = { node: DiagramNode; summary?: string }
-export type DrawEdgeData = { edge: DiagramEdge; index: number }
+export type DrawEdgeData = { edge: DiagramEdge; index: number; dimmed: boolean }
 export type DrawNode = Node<DrawNodeData, 'component' | 'container'>
 export type DrawEdge = Edge<DrawEdgeData, 'draw'>
 
@@ -61,6 +61,7 @@ export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId
   return visibleEdges(diagram).map(({ index, from, to }) => {
     // The sides come from core, the same choice the exports make.
     const ends = edgeEnds(diagram, { from, to })
+    const dimmed = Boolean((kinds && !kinds.has(diagram.edges[index].kind ?? 'neutral')) || (focus && !(focus.has(from) && focus.has(to))))
     return {
       id: edgeId(index),
       type: 'draw' as const,
@@ -69,9 +70,9 @@ export function toFlowEdges(diagram: Diagram, selection: Selection, view: ViewId
       sourceHandle: ends?.sourceSide ?? 'right',
       targetHandle: ends?.targetSide ?? 'left',
       selected: selected.has(index),
-      className:
-        (kinds && !kinds.has(diagram.edges[index].kind ?? 'neutral')) || (focus && !(focus.has(from) && focus.has(to))) ? 'is-dimmed' : undefined,
-      data: { edge: diagram.edges[index], index },
+      className: dimmed ? 'is-dimmed' : undefined,
+      // The label lives in another layer, so it needs the flag to fade with its edge.
+      data: { edge: diagram.edges[index], index, dimmed },
     }
   })
 }

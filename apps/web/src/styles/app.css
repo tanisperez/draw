@@ -1080,7 +1080,8 @@ kbd {
 
 /* Views */
 .react-flow__node.is-dimmed,
-.react-flow__edge.is-dimmed {
+.react-flow__edge.is-dimmed,
+.draw-edge-label.is-dimmed {
   opacity: 0.16;
   transition: opacity 150ms;
 }

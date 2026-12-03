@@ -25,7 +25,7 @@ export function DrawEdge(props: EdgeProps<DrawEdgeType>) {
       {edge.anim && edge.anim !== 'none' && <path d={path} className={`draw-edge-anim kind-${kind} anim-${edge.anim}`} />}
       {edge.label && (
         <EdgeLabelRenderer>
-          <div className={`draw-edge-label kind-${kind}`} style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}>
+          <div className={`draw-edge-label kind-${kind}${data!.dimmed ? ' is-dimmed' : ''}`} style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}>
             {edge.label}
           </div>
         </EdgeLabelRenderer>

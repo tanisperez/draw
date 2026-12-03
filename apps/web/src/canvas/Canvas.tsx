@@ -13,6 +13,7 @@ import {
   type OnNodesChange,
   type OnSelectionChangeFunc,
 } from '@xyflow/react'
+import { withDescendants } from '@draw/core'
 import { useEditor } from '../store.ts'
 import { COMPONENT_MIME } from './dnd.ts'
 import { useUi } from '../ui.ts'
@@ -43,7 +44,8 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
   const fitRequest = useEditor((s) => s.fitRequest)
   const view = useEditor((s) => s.view)
   const tool = useUi((s) => s.tool)
-  const focusSet = focus ? new Set(focus) : undefined
+  // A focused container brings along everything nested in it.
+  const focusSet = focus ? withDescendants(diagram, focus) : undefined
   const focusKey = focus?.join('\0')
   useEffect(() => {
     if (documentVersion === 0 && fitRequest === 0) return
