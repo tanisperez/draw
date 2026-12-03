@@ -4,7 +4,7 @@
 
 The design lives in the claude.ai Artifact "Draw": https://claude.ai/artifact/W1stybqUQ48AUnQc5HBvYk
 
-UI changes are designed in that Artifact first; its artboards are grouped into pages, one per area. Read the relevant artboard from the Artifact, never a local copy. Key artboards: `Editor-claro` and `Editor-oscuro` (editor layout), `Editor-movil` (editor on phones), `Menu-contextual`, `Flechas`, `Enrutado-manual` and `Formas-basicas` (0.5.0), `Formas-base`, `Formas-datos` and `Conectores` (shapes and edges), `Enrutado-contenedores` (routing and nesting), `Archivo-exportacion`, `Generar-vistas`, `Importar-compartir`, `Plantillas-presentacion`, `Google-Drive`, `Inicio` and `Aviso-novedades` (features).
+UI changes are designed in that Artifact first; its artboards are grouped into pages, one per area. Read the relevant artboard from the Artifact, never a local copy. Key artboards: `Editor-claro` and `Editor-oscuro` (editor layout), `Editor-movil` (editor on phones), `Menu-contextual`, `Flechas`, `Enrutado-manual` and `Formas-basicas` (0.5.0), `Guias-alineacion` (0.6.0), `Formas-base`, `Formas-datos` and `Conectores` (shapes and edges), `Enrutado-contenedores` (routing and nesting), `Archivo-exportacion`, `Generar-vistas`, `Importar-compartir`, `Plantillas-presentacion`, `Google-Drive`, `Inicio` and `Aviso-novedades` (features).
 
 The visual language comes from the Telaio design system. `apps/web/src/styles/tokens.css` holds its tokens as CSS variables, light and dark, switched with `prefers-color-scheme`.
 
