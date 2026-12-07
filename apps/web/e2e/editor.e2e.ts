@@ -48,8 +48,14 @@ test('shows the version in the status bar', async ({ page }) => {
 })
 
 test('adds a component from the library', async ({ page }) => {
+  const library = page.getByRole('complementary', { name: 'Biblioteca' })
   const before = await nodes(page).count()
-  await page.getByRole('complementary', { name: 'Biblioteca' }).getByRole('button', { name: 'Pod', exact: true }).click()
+  // Esquema starts open; the other categories start collapsed.
+  await expect(library.getByRole('button', { name: /^Esquema/ })).toHaveAttribute('aria-expanded', 'true')
+  const kubernetes = library.getByRole('button', { name: /^Kubernetes y OpenShift/ })
+  await expect(kubernetes).toHaveAttribute('aria-expanded', 'false')
+  await kubernetes.click()
+  await library.getByRole('button', { name: 'Pod', exact: true }).click()
   await expect(nodes(page)).toHaveCount(before + 1)
 })
 
