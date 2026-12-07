@@ -14,7 +14,7 @@ import {
   type OnNodesChange,
   type OnSelectionChangeFunc,
 } from '@xyflow/react'
-import { withDescendants } from '@draw/core'
+import { colorTheme, withDescendants } from '@draw/core'
 import { useEditor } from '../store.ts'
 import { COMPONENT_MIME } from './dnd.ts'
 import { useUi } from '../ui.ts'
@@ -148,7 +148,7 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
   }
 
   return (
-    <div className="canvas-host" data-diagram-theme={diagram.theme} onDragOver={readOnly ? undefined : onDragOver} onDrop={readOnly ? undefined : onDrop}>
+    <div className="canvas-host" data-diagram-theme={colorTheme(diagram.theme)} data-glow={diagram.theme === 'neon' || undefined} onDragOver={readOnly ? undefined : onDragOver} onDrop={readOnly ? undefined : onDrop}>
       <EdgeMarkers />
       {diagram.nodes.length === 0 && !readOnly && (
         <div className="canvas-empty">

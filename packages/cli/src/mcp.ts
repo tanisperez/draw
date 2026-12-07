@@ -3,7 +3,7 @@ import { basename } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
-import { CATEGORIES, Patch, applyPatch, catalog, parseDiagram, serializeDiagram } from '@draw/core'
+import { CATEGORIES, Patch, applyPatch, catalog, colorTheme, parseDiagram, serializeDiagram } from '@draw/core'
 import { check, importFile, render } from './commands.ts'
 
 /**
@@ -34,7 +34,7 @@ export function createServer(): McpServer {
       inputSchema: {
         ...input,
         format: z.enum(['png', 'svg']).default('png'),
-        theme: z.enum(['light', 'dark', 'blueprint', 'print', 'neon']).optional().describe('Defaults to the theme the diagram sets, else light.'),
+        theme: z.enum(['light', 'dark', 'blueprint', 'print']).optional().describe('Defaults to the theme the diagram sets, else light. A diagram with theme: neon glows in any of them.'),
       },
     },
     async (args) => {
@@ -42,7 +42,7 @@ export function createServer(): McpServer {
         const source = await load(args)
         const parsed = parseDiagram(source)
         if (!parsed.ok) return failure(check(source).lines.join('\n'))
-        const out = render(parsed.diagram, source, { format: args.format, theme: args.theme ?? parsed.diagram.theme ?? 'light', scale: 1.5, embed: true })
+        const out = render(parsed.diagram, source, { format: args.format, theme: args.theme ?? colorTheme(parsed.diagram.theme) ?? 'light', scale: 1.5, embed: true })
         if (typeof out === 'string') return text(out)
         return { content: [{ type: 'image' as const, data: Buffer.from(out).toString('base64'), mimeType: 'image/png' }] }
       } catch (error) {

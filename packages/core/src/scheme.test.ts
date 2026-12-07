@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { catalog, diagramThemeCss, lightPaint, neonPaint, parseDiagram, renderSvg, serializeDiagram } from './index.ts'
+import { catalog, darkPaint, diagramThemeCss, lightPaint, parseDiagram, renderSvg, serializeDiagram } from './index.ts'
 
 const source = `draw: 1
 theme: neon
@@ -65,7 +65,7 @@ describe('scheme shapes', () => {
   })
 
   it('render their tabs, titles and details in the tone colors', () => {
-    const svg = renderSvg(diagram(), { paint: lightPaint })
+    const svg = renderSvg({ ...diagram(), theme: undefined }, { paint: lightPaint })
     for (const text of ['almacén', 'shell', 'bash · zsh · fish', 'busca comandos en $PATH', '$ git push', 'tus ficheros', 'rwx', 'instala']) expect(svg).toContain(text)
     // Blue card tab and green value text from the light tones.
     expect(svg).toContain('fill="#1c6fb0"')
@@ -88,11 +88,14 @@ describe('scheme shapes', () => {
 })
 
 describe('Neón theme', () => {
-  it('adds the glow filter to shapes and edges', () => {
-    const svg = renderSvg(diagram(), { paint: neonPaint })
-    expect(svg).toContain('<filter id="draw-glow"')
-    expect(svg).toContain('filter="url(#draw-glow)"')
-    expect(svg).toContain('fill="#11121a"')
+  it('keeps the colors of the given theme and lights up every shape and edge', () => {
+    for (const paint of [lightPaint, darkPaint]) {
+      const svg = renderSvg(diagram(), { paint })
+      expect(svg).toContain('<filter id="draw-glow"')
+      expect(svg.match(/<g filter="url\(#draw-glow\)"/g)).toHaveLength(diagram().nodes.length)
+      expect(svg).toContain('stroke-linecap="round" opacity="0.8" filter="url(#draw-glow)"')
+      expect(svg).toContain(`fill="${paint.bg}"`)
+    }
   })
 
   it('lets each node turn its glow on or off, whatever the theme', () => {
@@ -102,12 +105,12 @@ describe('Neón theme', () => {
     expect(light).toContain('<filter id="draw-glow"')
     expect(light.match(/<g filter="url\(#draw-glow\)"/g)).toHaveLength(1)
     const off = { ...d, nodes: d.nodes.map((node) => ({ ...node, glow: false })) }
-    expect(renderSvg(off, { paint: neonPaint })).not.toMatch(/<g filter="url\(#draw-glow\)"/)
+    expect(renderSvg(off, { paint: darkPaint })).not.toMatch(/<g filter="url\(#draw-glow\)"/)
   })
 
   it('has scoped canvas variables for every theme', () => {
     const css = diagramThemeCss()
-    for (const id of ['light', 'dark', 'blueprint', 'print', 'neon']) expect(css).toContain(`[data-diagram-theme='${id}']`)
-    expect(css).toContain('--tone-blue:#7cc4ff')
+    for (const id of ['light', 'dark', 'blueprint', 'print']) expect(css).toContain(`[data-diagram-theme='${id}']`)
+    expect(css).not.toContain('neon')
   })
 })

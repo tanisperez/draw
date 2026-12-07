@@ -2,7 +2,7 @@
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { parseDiagram, serializeDiagram } from '@draw/core'
+import { colorTheme, parseDiagram, serializeDiagram } from '@draw/core'
 import { check, importFile, layout, render, type RenderOptions } from './commands.ts'
 import { serveStdio } from './mcp.ts'
 
@@ -10,7 +10,7 @@ const HELP = `draw: architecture diagrams as code
 
 Usage:
   draw check <file.draw.yml>
-  draw render <file.draw.yml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print|neon] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
+  draw render <file.draw.yml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
   draw layout <file.draw.yml> [--in <container-id>] [-o <out.draw.yml>]
   draw import <file.drawio|manifests.yaml|docker-compose.yaml|main.tf|folder> [-o <out.draw.yml>]
   draw mcp            MCP server over stdio (render_diagram, validate_diagram, apply_patch, list_components, import_source)
@@ -70,8 +70,8 @@ async function main(argv: string[]): Promise<number> {
         return 2
       }
       const { source, diagram } = await readDiagram(file)
-      // The flag wins, then the theme the diagram picks, then light.
-      const theme = (['light', 'dark', 'blueprint', 'print', 'neon'] as const).find((t) => t === values.theme) ?? diagram.theme ?? 'light'
+      // The flag wins, then the theme the diagram picks, then light. `theme: neon` only adds the glow.
+      const theme = (['light', 'dark', 'blueprint', 'print'] as const).find((t) => t === values.theme) ?? colorTheme(diagram.theme) ?? 'light'
       const legend = values.legend === 'top-right' || values.legend === 'bottom-left' ? values.legend : undefined
       const result = render(diagram, source, { format, theme, scale: Number(values.scale) || 2, embed: !values['no-embed'], legend })
       await writeFile(out, result)

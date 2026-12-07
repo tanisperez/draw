@@ -1,5 +1,5 @@
 import { CATEGORIES, type CategoryId } from './catalog.ts'
-import type { EdgeKind, Tone } from './schema.ts'
+import type { EdgeKind, ThemeName, Tone } from './schema.ts'
 
 /** Colors of a component category: icon strokes, the icon tile and the node border. */
 export interface CategoryPaint {
@@ -45,7 +45,7 @@ export interface Paint {
   edge: Record<EdgeKind, string>
   category: Record<CategoryId, CategoryPaint>
   tone: Record<Tone, TonePaint>
-  /** Draw a soft halo around shapes and edges (the Neón theme). */
+  /** Draw a soft halo around every shape and edge (a diagram with `theme: neon`). */
   glow?: boolean
 }
 
@@ -95,12 +95,6 @@ const tones = (bases: Record<Tone, string>, make: (base: string) => TonePaint) =
 const DARK_TONES = tones(
   { gray: '#a0a3ae', indigo: '#8d93f2', green: '#4fc88f', amber: '#e8b75a', red: '#f27171', teal: '#4fc3cf', blue: '#62b3f0', purple: '#b48ae8' },
   (base) => ({ base, onBase: '#15161a', fill: mix('#15161a', base, 0.14), border: mix('#23252c', base, 0.5), text: mix(base, '#ffffff', 0.4) }),
-)
-
-/** Neón tones: the same hues raised in lightness for a near black ground. */
-const NEON_TONES = tones(
-  { gray: '#b4b8c3', indigo: '#8f95ff', green: '#7ee2a8', amber: '#f5c46b', red: '#ff8a8a', teal: '#6fd9e3', blue: '#7cc4ff', purple: '#c39bff' },
-  (base) => ({ base, onBase: '#11121a', fill: mix('#11121a', base, 0.1), border: base, text: mix(base, '#ffffff', 0.45) }),
 )
 
 const uniformTones = (paint: TonePaint) => Object.fromEntries(TONES.map((t) => [t.id, paint])) as Record<Tone, TonePaint>
@@ -234,40 +228,23 @@ export const printPaint: Paint = {
   tone: uniformTones({ base: '#000000', onBase: '#ffffff', fill: '#ffffff', border: '#5c5c5c', text: '#000000' }),
 }
 
-/** Neon category colors: the base raised towards white, on a faint tinted tile. */
-function neonCategory(base: string): CategoryPaint {
-  const stroke = mix(base, '#ffffff', 0.45)
-  return { stroke, tile: mix('#11121a', stroke, 0.14), border: stroke }
-}
 
-/** "Neón": a near black ground with bright hues that glow. */
-export const neonPaint: Paint = {
-  bg: '#11121a',
-  surface: '#171826',
-  raised: '#1a1b2a',
-  border: '#2a2c40',
-  borderStrong: '#3a3d58',
-  borderHover: '#4b4f70',
-  fg: '#e6e8f5',
-  fgMuted: '#a3a8c3',
-  fgSubtle: '#7a7f9e',
-  accent: '#8f95ff',
-  accentSubtle: '#232648',
-  gridDot: '#23253a',
-  edge: { sync: '#8f95ff', data: '#7ee2a8', event: '#f5c46b', security: '#ff8a8a', observability: '#6fd9e3', network: '#7cc4ff', neutral: '#b4b8c3' },
-  category: categories(neonCategory),
-  tone: NEON_TONES,
-  glow: true,
-}
 
 export const THEMES = {
   light: { label: 'Claro', paint: lightPaint },
   dark: { label: 'Oscuro', paint: darkPaint },
   blueprint: { label: 'Plano', paint: blueprintPaint },
   print: { label: 'Impresión', paint: printPaint },
-  neon: { label: 'Neón', paint: neonPaint },
 } as const
 export type ThemeId = keyof typeof THEMES
+
+/**
+ * Color theme a diagram asks for, if any. Neón is not a color theme: it keeps
+ * the colors of the surrounding theme and only turns the glow on everywhere.
+ */
+export function colorTheme(theme: ThemeName | undefined): ThemeId | undefined {
+  return theme === 'neon' ? undefined : theme
+}
 
 /** Interface colors for a canvas drawn in another theme, so its toolbar and labels stay readable. */
 const SCOPE_UI: Record<ThemeId, { scheme: 'light' | 'dark'; overlay: string; hover: string; accentText: string; accentFg: string }> = {
@@ -275,7 +252,6 @@ const SCOPE_UI: Record<ThemeId, { scheme: 'light' | 'dark'; overlay: string; hov
   dark: { scheme: 'dark', overlay: '#262830', hover: '#ffffff0d', accentText: '#a3a9ff', accentFg: '#ffffff' },
   blueprint: { scheme: 'dark', overlay: '#1b4a7e', hover: '#ffffff14', accentText: '#ffffff', accentFg: '#16406f' },
   print: { scheme: 'light', overlay: '#ffffff', hover: '#00000012', accentText: '#000000', accentFg: '#ffffff' },
-  neon: { scheme: 'dark', overlay: '#1d1e2e', hover: '#ffffff0f', accentText: '#b3b7ff', accentFg: '#11121a' },
 }
 
 /**
@@ -302,6 +278,6 @@ export function diagramThemeCss(): string {
     .join('')
 }
 
-/** SVG filter behind the glow of the Neón theme. Shapes and edges reference it as `url(#draw-glow)`. */
+/** SVG filter behind the glow. Shapes and edges reference it as `url(#draw-glow)`. */
 export const GLOW_FILTER =
   '<filter id="draw-glow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5"/></filter>'

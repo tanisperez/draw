@@ -4,7 +4,7 @@ import { useEditor } from '../store.ts'
 import { download } from '../document.ts'
 import { exportSvg, svgToPng } from '../export.ts'
 import { effectiveTheme } from '../theme.ts'
-import { THEMES, exportDrawio, exportMermaid, type ThemeId } from '@draw/core'
+import { THEMES, colorTheme, exportDrawio, exportMermaid, type ThemeId } from '@draw/core'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
 
@@ -36,7 +36,7 @@ function ExportBody({ onDone }: { onDone: () => void }) {
   const [onlySelection, setOnlySelection] = useState(false)
   const [withLegend, setWithLegend] = useState(diagram.legend !== undefined)
   const [options, setOptions] = useState<{ theme: ThemeId; transparent: boolean; embed: boolean; animations: boolean }>(() => ({
-    theme: diagram.theme ?? effectiveTheme(),
+    theme: colorTheme(diagram.theme) ?? effectiveTheme(),
     transparent: false,
     embed: true,
     animations: true,

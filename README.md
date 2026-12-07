@@ -45,7 +45,7 @@ edges:
 | --- | --- | --- | --- |
 | `draw` | document | `1`, the format version | added |
 | `title` | document | diagram name, also the file name | added |
-| `theme` | document | `light`, `dark`, `blueprint`, `print` or `neon`; the canvas and the exports use it. Absent means the canvas follows the app theme | design |
+| `theme` | document | `light`, `dark`, `blueprint` or `print` draw the canvas and the exports in that theme. Absent, the canvas follows the app theme. `neon` also follows the app theme (or the export theme) and turns the glow on for every node and edge | design |
 | `legend` | document | `bottom-left` or `top-right`; absent means no legend | added |
 | `id` | node | letters, digits, `_` and `-`; unique | design |
 | `type` | node | component id such as `app.microservice` (see the library) | design |
@@ -59,7 +59,7 @@ edges:
 | `tab` | `scheme.panel`, `scheme.card` | text of the title tab | design |
 | `color` | `scheme.*` | `gray`, `indigo` (default), `green`, `amber`, `red`, `teal`, `blue`, `purple` | design |
 | `border` | `scheme.*` | `solid` (default) or `dashed` | design |
-| `glow` | node | `true` draws a soft halo in the node's color; default on in the `neon` theme, off elsewhere | added |
+| `glow` | node | `true` draws a soft halo in the node's color; default on with `theme: neon`, off otherwise | added |
 | `from`, `to` | edge | node ids | design |
 | `kind` | edge | `sync`, `data`, `event`, `security`, `observability`, `network`, `neutral` | design |
 | `both` | edge | `true` puts the end marker at both ends | design |

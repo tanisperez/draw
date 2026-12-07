@@ -3,7 +3,7 @@ import { setPanelOpen, useUi } from '../ui.ts'
 import { CommentsPanel } from './CommentsPanel.tsx'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
-import { THEMES, TONES, nodeGlows, categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind, type ThemeId } from '@draw/core'
+import { THEMES, TONES, categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind, type ThemeId, type ThemeName } from '@draw/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'sync', label: 'Síncrona' },
@@ -135,13 +135,14 @@ function DiagramFields() {
       <TextField label="Nombre" value={diagram.title} onChange={(title) => useEditor.getState().setTitle(title)} />
       <label className="field">
         <span>Tema del diagrama</span>
-        <select value={diagram.theme ?? 'auto'} onChange={(e) => useEditor.getState().setTheme(e.target.value === 'auto' ? undefined : (e.target.value as ThemeId))}>
+        <select value={diagram.theme ?? 'auto'} onChange={(e) => useEditor.getState().setTheme(e.target.value === 'auto' ? undefined : (e.target.value as ThemeName))}>
           <option value="auto">Automático (el de la app)</option>
           {(Object.keys(THEMES) as ThemeId[]).map((id) => (
             <option key={id} value={id}>
               {THEMES[id].label}
             </option>
           ))}
+          <option value="neon">Neón (el de la app, con brillo en todo)</option>
         </select>
       </label>
       <Segmented
@@ -244,8 +245,8 @@ function NodeFields({ node }: { node: DiagramNode }) {
   const scheme = info.category === 'scheme'
   const hasTab = info.container === 'panel' || info.scheme === 'card'
   const theme = useEditor((s) => s.diagram.theme)
-  const themeGlows = theme !== undefined && THEMES[theme].paint.glow === true
-  const glows = nodeGlows(node, THEMES[theme ?? 'light'].paint)
+  const themeGlows = theme === 'neon'
+  const glows = node.glow ?? themeGlows
   return (
     <div className="inspector-body">
       <div className="inspector-head">

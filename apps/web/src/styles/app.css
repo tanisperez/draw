@@ -773,7 +773,7 @@ kbd {
     animation: none;
   }
 }
-/* Neón theme: a blurred copy under each edge, and labels framed in the edge color. */
+/* Neón: a blurred copy under each edge, and labels framed in the edge color. */
 .draw-edge-glow {
   fill: none;
   stroke: var(--edge);
@@ -789,7 +789,7 @@ kbd {
 .draw-edge-glow.style-dotted {
   stroke-dasharray: 0.1 5;
 }
-[data-diagram-theme='neon'] .draw-edge-label {
+.canvas-host[data-glow] .draw-edge-label {
   border-color: var(--edge);
   box-shadow: 0 0 8px color-mix(in srgb, var(--edge) 45%, transparent);
 }

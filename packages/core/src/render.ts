@@ -47,7 +47,7 @@ export function nodeTone(node: DiagramNode, paint: Paint): TonePaint {
   return paint.tone[node.color ?? 'indigo']
 }
 
-/** Whether a node glows: its own `glow` wins, else the theme decides (on in Neón). */
+/** Whether a node glows: its own `glow` wins, else the diagram decides (on with `theme: neon`). */
 export function nodeGlows(node: DiagramNode, paint: Paint): boolean {
   return node.glow ?? paint.glow === true
 }
@@ -429,7 +429,9 @@ const ANIMATION_CSS =
 
 /** Renders the whole diagram as a standalone SVG document. */
 export function renderSvg(diagram: Diagram, options: RenderOptions): string {
-  const { paint, padding = 32, background = true, animations = true, embedSource, legend } = options
+  const { padding = 32, background = true, animations = true, embedSource, legend } = options
+  // `theme: neon` keeps the given colors and lights everything up.
+  const paint = diagram.theme === 'neon' && !options.paint.glow ? { ...options.paint, glow: true } : options.paint
   // A selected container brings its contents along.
   const only = options.only ? withDescendants(diagram, options.only) : undefined
   const view: Diagram = only
