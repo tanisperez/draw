@@ -46,7 +46,7 @@ export function parseDiagram(source: string): ParseResult {
   }
 }
 
-const NODE_KEYS = ['id', 'type', 'label', 'sub', 'in', 'layer', 'link', 'x', 'y', 'w', 'h', 'collapsed', 'tab', 'color', 'border'] as const
+const NODE_KEYS = ['id', 'type', 'label', 'sub', 'in', 'layer', 'link', 'x', 'y', 'w', 'h', 'collapsed', 'tab', 'color', 'border', 'glow'] as const
 const EDGE_KEYS = ['from', 'to', 'kind', 'both', 'start', 'end', 'style', 'anim', 'route', 'label'] as const
 
 /** Copies the given keys in a fixed order, so edits never reshuffle the YAML. */

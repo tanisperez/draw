@@ -1,7 +1,8 @@
 import { ICONS, ICON_NAMES } from './icons.ts'
 
-/** Library categories, in the order of the Iconos boards. The id is the prefix of each component id. */
+/** Library categories: Esquema first, then the order of the Iconos boards. The id is the prefix of each component id. */
 export const CATEGORIES = [
+  { id: 'scheme', name: 'Esquema', color: '#7b3fbf' },
   { id: 'k8s', name: 'Kubernetes y OpenShift', color: '#4f57d8' },
   { id: 'app', name: 'Aplicaciones', color: '#7b3fbf' },
   { id: 'data', name: 'Datos', color: '#1d8657' },
@@ -11,7 +12,6 @@ export const CATEGORIES = [
   { id: 'cloud', name: 'Cloud e infraestructura', color: '#5c606e' },
   { id: 'people', name: 'Personas y clientes', color: '#b02a78' },
   { id: 'ops', name: 'Entrega y observabilidad', color: '#0f7a86' },
-  { id: 'scheme', name: 'Esquema', color: '#7b3fbf' },
 ] as const
 export type CategoryId = (typeof CATEGORIES)[number]['id']
 

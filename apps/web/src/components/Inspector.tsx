@@ -3,7 +3,7 @@ import { setPanelOpen, useUi } from '../ui.ts'
 import { CommentsPanel } from './CommentsPanel.tsx'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
-import { THEMES, TONES, categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind, type ThemeId } from '@draw/core'
+import { THEMES, TONES, nodeGlows, categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind, type ThemeId } from '@draw/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'sync', label: 'Síncrona' },
@@ -243,6 +243,9 @@ function NodeFields({ node }: { node: DiagramNode }) {
   const info = componentInfo(node.type)
   const scheme = info.category === 'scheme'
   const hasTab = info.container === 'panel' || info.scheme === 'card'
+  const theme = useEditor((s) => s.diagram.theme)
+  const themeGlows = theme !== undefined && THEMES[theme].paint.glow === true
+  const glows = nodeGlows(node, THEMES[theme ?? 'light'].paint)
   return (
     <div className="inspector-body">
       <div className="inspector-head">
@@ -274,6 +277,10 @@ function NodeFields({ node }: { node: DiagramNode }) {
           <Segmented label="Borde" options={borders} value={node.border ?? 'solid'} onChange={(border) => update({ border: border === 'solid' ? undefined : border }, 'border')} />
         </>
       )}
+      <label className="check">
+        <input type="checkbox" checked={glows} onChange={(e) => update({ glow: e.target.checked === themeGlows ? undefined : e.target.checked }, 'glow')} />
+        <span>Brillo</span>
+      </label>
       <h3 className="section-title">Posición y tamaño</h3>
       <div className="field-row">
         <NumberField label="X" value={node.x ?? 0} onChange={(x) => update({ x }, 'x')} />

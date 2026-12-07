@@ -95,6 +95,16 @@ describe('Neón theme', () => {
     expect(svg).toContain('fill="#11121a"')
   })
 
+  it('lets each node turn its glow on or off, whatever the theme', () => {
+    const d = diagram()
+    const lit = { ...d, theme: undefined, nodes: d.nodes.map((node) => (node.id === 'tag' ? { ...node, glow: true } : node)) }
+    const light = renderSvg(lit, { paint: lightPaint })
+    expect(light).toContain('<filter id="draw-glow"')
+    expect(light.match(/<g filter="url\(#draw-glow\)"/g)).toHaveLength(1)
+    const off = { ...d, nodes: d.nodes.map((node) => ({ ...node, glow: false })) }
+    expect(renderSvg(off, { paint: neonPaint })).not.toMatch(/<g filter="url\(#draw-glow\)"/)
+  })
+
   it('has scoped canvas variables for every theme', () => {
     const css = diagramThemeCss()
     for (const id of ['light', 'dark', 'blueprint', 'print', 'neon']) expect(css).toContain(`[data-diagram-theme='${id}']`)

@@ -57,7 +57,8 @@ export function LibrarySheetBody() {
 
 export function Library() {
   const [query, setQuery] = useState('')
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  // Esquema starts open; the infrastructure categories start folded.
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(CATEGORIES.filter((c) => c.id !== 'scheme').map((c) => c.id)))
   const add = useAddAtCenter()
   const items = catalog.filter((item) => matches(item, query))
   const searching = query.trim() !== ''

@@ -59,6 +59,7 @@ edges:
 | `tab` | `scheme.panel`, `scheme.card` | text of the title tab | design |
 | `color` | `scheme.*` | `gray`, `indigo` (default), `green`, `amber`, `red`, `teal`, `blue`, `purple` | design |
 | `border` | `scheme.*` | `solid` (default) or `dashed` | design |
+| `glow` | node | `true` draws a soft halo in the node's color; default on in the `neon` theme, off elsewhere | added |
 | `from`, `to` | edge | node ids | design |
 | `kind` | edge | `sync`, `data`, `event`, `security`, `observability`, `network`, `neutral` | design |
 | `both` | edge | `true` puts the end marker at both ends | design |

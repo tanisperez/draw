@@ -14,7 +14,7 @@ import { serializeDiagram } from './yaml.ts'
  */
 
 const TOP_KEYS = ['draw', 'title', 'theme', 'legend', 'nodes', 'edges', 'comments', 'steps']
-const NODE_KEYS = ['id', 'type', 'label', 'sub', 'in', 'layer', 'link', 'x', 'y', 'w', 'h', 'collapsed', 'tab', 'color', 'border']
+const NODE_KEYS = ['id', 'type', 'label', 'sub', 'in', 'layer', 'link', 'x', 'y', 'w', 'h', 'collapsed', 'tab', 'color', 'border', 'glow']
 const EDGE_KEYS = ['from', 'to', 'kind', 'both', 'start', 'end', 'style', 'anim', 'route', 'label']
 
 type Plain = Record<string, unknown>

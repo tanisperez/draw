@@ -52,6 +52,8 @@ export const NodeSchema = z.strictObject({
   color: Tone.optional(),
   /** Border of a scheme shape. Default: solid. */
   border: z.enum(['solid', 'dashed']).optional(),
+  /** Soft halo in the node's color. Default: on in the Neón theme, off elsewhere. */
+  glow: z.boolean().optional(),
 })
 export type DiagramNode = z.infer<typeof NodeSchema>
 
