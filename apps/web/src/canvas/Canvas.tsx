@@ -148,7 +148,7 @@ export function Canvas({ readOnly = false, focus }: { readOnly?: boolean; focus?
   }
 
   return (
-    <div className="canvas-host" onDragOver={readOnly ? undefined : onDragOver} onDrop={readOnly ? undefined : onDrop}>
+    <div className="canvas-host" data-diagram-theme={diagram.theme} onDragOver={readOnly ? undefined : onDragOver} onDrop={readOnly ? undefined : onDrop}>
       <EdgeMarkers />
       {diagram.nodes.length === 0 && !readOnly && (
         <div className="canvas-empty">

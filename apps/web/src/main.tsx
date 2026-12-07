@@ -13,7 +13,7 @@ import { Root } from './Root.tsx'
 import { handleLaunchFiles, restoreDraft, startAutosave } from './document.ts'
 import { startDriveAutosave } from './drive/sync.ts'
 import { driveAvailable, preloadDriveAuth, renewOnInteraction } from './drive/auth.ts'
-import { categoryCss, decodeShareFragment } from '@draw/core'
+import { categoryCss, decodeShareFragment, diagramThemeCss } from '@draw/core'
 import { useEditor } from './store.ts'
 import { useUi } from './ui.ts'
 import { initTheme } from './theme.ts'
@@ -23,7 +23,8 @@ initTheme()
 
 // Category colors come from core, the same values the exports use.
 const categoryStyle = document.createElement('style')
-categoryStyle.textContent = categoryCss()
+// After them, the variables that redraw the canvas in a diagram's own theme.
+categoryStyle.textContent = categoryCss() + diagramThemeCss()
 document.head.append(categoryStyle)
 
 // A share link opens a read-only view and leaves the local draft alone.

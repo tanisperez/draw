@@ -773,6 +773,26 @@ kbd {
     animation: none;
   }
 }
+/* Neón theme: a blurred copy under each edge, and labels framed in the edge color. */
+.draw-edge-glow {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.8;
+  filter: url(#draw-glow);
+  pointer-events: none;
+}
+.draw-edge-glow.style-dashed {
+  stroke-dasharray: 7 5;
+}
+.draw-edge-glow.style-dotted {
+  stroke-dasharray: 0.1 5;
+}
+[data-diagram-theme='neon'] .draw-edge-label {
+  border-color: var(--edge);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--edge) 45%, transparent);
+}
 .react-flow__edgelabel-renderer {
   /* Labels go above nodes so containers do not hide them. */
   z-index: 1100;
@@ -788,6 +808,62 @@ kbd {
   color: var(--edge);
   pointer-events: none;
   white-space: nowrap;
+}
+
+/* Tone swatches of the scheme shapes */
+.tone-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tone-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  background: var(--swatch-fill);
+  border: 1px solid var(--swatch-border);
+  cursor: pointer;
+}
+.tone-swatch[aria-checked='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.tone-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.tone-gray {
+  --swatch-fill: var(--tone-gray-fill);
+  --swatch-border: var(--tone-gray-border);
+}
+.tone-indigo {
+  --swatch-fill: var(--tone-indigo-fill);
+  --swatch-border: var(--tone-indigo-border);
+}
+.tone-green {
+  --swatch-fill: var(--tone-green-fill);
+  --swatch-border: var(--tone-green-border);
+}
+.tone-amber {
+  --swatch-fill: var(--tone-amber-fill);
+  --swatch-border: var(--tone-amber-border);
+}
+.tone-red {
+  --swatch-fill: var(--tone-red-fill);
+  --swatch-border: var(--tone-red-border);
+}
+.tone-teal {
+  --swatch-fill: var(--tone-teal-fill);
+  --swatch-border: var(--tone-teal-border);
+}
+.tone-blue {
+  --swatch-fill: var(--tone-blue-fill);
+  --swatch-border: var(--tone-blue-border);
+}
+.tone-purple {
+  --swatch-fill: var(--tone-purple-fill);
+  --swatch-border: var(--tone-purple-border);
 }
 
 /* Inspector controls */
@@ -898,6 +974,11 @@ kbd {
 .canvas-host {
   position: absolute;
   inset: 0;
+}
+/* A diagram with its own theme paints its ground; the rest of the canvas reads the scoped variables. */
+.canvas-host[data-diagram-theme] {
+  background: var(--bg);
+  color: var(--fg);
 }
 .canvas-empty {
   position: absolute;
@@ -2987,5 +3068,9 @@ kbd {
   }
   .statusbar .segmented {
     padding: 1px;
+  }
+  .tone-swatch {
+    width: 32px;
+    height: 32px;
   }
 }

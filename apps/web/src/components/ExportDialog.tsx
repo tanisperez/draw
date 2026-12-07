@@ -36,7 +36,7 @@ function ExportBody({ onDone }: { onDone: () => void }) {
   const [onlySelection, setOnlySelection] = useState(false)
   const [withLegend, setWithLegend] = useState(diagram.legend !== undefined)
   const [options, setOptions] = useState<{ theme: ThemeId; transparent: boolean; embed: boolean; animations: boolean }>(() => ({
-    theme: effectiveTheme(),
+    theme: diagram.theme ?? effectiveTheme(),
     transparent: false,
     embed: true,
     animations: true,

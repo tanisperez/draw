@@ -20,6 +20,14 @@ export type EdgeEnd = z.infer<typeof EdgeEnd>
 export const Route = z.enum(['straight', 'orthogonal', 'curve'])
 export type Route = z.infer<typeof Route>
 
+/** Color tones of the scheme shapes, the soft fills of the Telaio palette. */
+export const Tone = z.enum(['gray', 'indigo', 'green', 'amber', 'red', 'teal', 'blue', 'purple'])
+export type Tone = z.infer<typeof Tone>
+
+/** Diagram themes. Without one, the canvas follows the app theme. */
+export const ThemeName = z.enum(['light', 'dark', 'blueprint', 'print', 'neon'])
+export type ThemeName = z.infer<typeof ThemeName>
+
 const Id = z.string().regex(/^[A-Za-z0-9_-]+$/, 'ids may only use letters, digits, "_" and "-"')
 
 export const NodeSchema = z.strictObject({
@@ -38,6 +46,12 @@ export const NodeSchema = z.strictObject({
   h: z.number().positive().optional(),
   /** A collapsed container shows as a summary card; its contents stay in the file. */
   collapsed: z.boolean().optional(),
+  /** Title tab of a scheme panel or card. */
+  tab: z.string().optional(),
+  /** Color tone of a scheme shape. */
+  color: Tone.optional(),
+  /** Border of a scheme shape. Default: solid. */
+  border: z.enum(['solid', 'dashed']).optional(),
 })
 export type DiagramNode = z.infer<typeof NodeSchema>
 
@@ -88,6 +102,8 @@ export const DiagramSchema = z
   .strictObject({
     draw: z.literal(1),
     title: z.string().optional(),
+    /** Theme the diagram is drawn with, on the canvas and in exports. */
+    theme: ThemeName.optional(),
     /** Where the automatic legend of connection meanings shows; absent means no legend. */
     legend: z.enum(['bottom-left', 'top-right']).optional(),
     nodes: z.array(NodeSchema).default([]),

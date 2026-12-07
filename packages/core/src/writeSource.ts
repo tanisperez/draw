@@ -13,8 +13,8 @@ import { serializeDiagram } from './yaml.ts'
  * created; items that no longer exist are dropped.
  */
 
-const TOP_KEYS = ['draw', 'title', 'legend', 'nodes', 'edges', 'comments', 'steps']
-const NODE_KEYS = ['id', 'type', 'label', 'sub', 'in', 'layer', 'link', 'x', 'y', 'w', 'h', 'collapsed']
+const TOP_KEYS = ['draw', 'title', 'theme', 'legend', 'nodes', 'edges', 'comments', 'steps']
+const NODE_KEYS = ['id', 'type', 'label', 'sub', 'in', 'layer', 'link', 'x', 'y', 'w', 'h', 'collapsed', 'tab', 'color', 'border']
 const EDGE_KEYS = ['from', 'to', 'kind', 'both', 'start', 'end', 'style', 'anim', 'route', 'label']
 
 type Plain = Record<string, unknown>

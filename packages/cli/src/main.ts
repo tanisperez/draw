@@ -10,7 +10,7 @@ const HELP = `draw: architecture diagrams as code
 
 Usage:
   draw check <file.draw.yml>
-  draw render <file.draw.yml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
+  draw render <file.draw.yml> -o <out.svg|out.png|out.drawio|out.mmd> [--theme light|dark|blueprint|print|neon] [--scale 2] [--no-embed] [--legend bottom-left|top-right]
   draw layout <file.draw.yml> [--in <container-id>] [-o <out.draw.yml>]
   draw import <file.drawio|manifests.yaml|docker-compose.yaml|main.tf|folder> [-o <out.draw.yml>]
   draw mcp            MCP server over stdio (render_diagram, validate_diagram, apply_patch, list_components, import_source)
@@ -34,7 +34,7 @@ async function main(argv: string[]): Promise<number> {
     allowPositionals: true,
     options: {
       output: { type: 'string', short: 'o' },
-      theme: { type: 'string', default: 'light' },
+      theme: { type: 'string' },
       scale: { type: 'string', default: '2' },
       'no-embed': { type: 'boolean', default: false },
       legend: { type: 'string' },
@@ -70,7 +70,8 @@ async function main(argv: string[]): Promise<number> {
         return 2
       }
       const { source, diagram } = await readDiagram(file)
-      const theme = (['light', 'dark', 'blueprint', 'print'] as const).find((t) => t === values.theme) ?? 'light'
+      // The flag wins, then the theme the diagram picks, then light.
+      const theme = (['light', 'dark', 'blueprint', 'print', 'neon'] as const).find((t) => t === values.theme) ?? diagram.theme ?? 'light'
       const legend = values.legend === 'top-right' || values.legend === 'bottom-left' ? values.legend : undefined
       const result = render(diagram, source, { format, theme, scale: Number(values.scale) || 2, embed: !values['no-embed'], legend })
       await writeFile(out, result)

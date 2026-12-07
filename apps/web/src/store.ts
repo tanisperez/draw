@@ -83,6 +83,7 @@ interface EditorState {
   load: (source: string) => void
   setTitle: (title: string | undefined) => void
   setLegend: (legend: Diagram['legend']) => void
+  setTheme: (theme: Diagram['theme']) => void
   /** Starts a comment thread on a node. */
   addComment: (on: string, author: string, text: string) => void
   reply: (threadId: string, author: string, text: string) => void
@@ -260,6 +261,11 @@ export const useEditor = create<EditorState>()((set, get) => {
     setLegend: (legend) => {
       const { legend: _old, ...rest } = get().diagram
       commit(legend ? { ...rest, legend } : rest)
+    },
+
+    setTheme: (theme) => {
+      const { theme: _old, ...rest } = get().diagram
+      commit(theme ? { ...rest, theme } : rest)
     },
 
     setTitle: (title) => {

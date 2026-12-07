@@ -3,7 +3,7 @@ import { setPanelOpen, useUi } from '../ui.ts'
 import { CommentsPanel } from './CommentsPanel.tsx'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
-import { categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind } from '@draw/core'
+import { THEMES, TONES, categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind, type ThemeId } from '@draw/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'sync', label: 'Síncrona' },
@@ -33,6 +33,10 @@ const ends = [
   { value: 'dot', label: 'Punto' },
   { value: 'diamond', label: 'Rombo' },
   { value: 'none', label: 'Ninguno' },
+] as const
+const borders = [
+  { value: 'solid', label: 'Continuo' },
+  { value: 'dashed', label: 'Discontinuo' },
 ] as const
 const routes = [
   { value: 'straight', label: 'Recta' },
@@ -129,6 +133,17 @@ function DiagramFields() {
         </code>
       </div>
       <TextField label="Nombre" value={diagram.title} onChange={(title) => useEditor.getState().setTitle(title)} />
+      <label className="field">
+        <span>Tema del diagrama</span>
+        <select value={diagram.theme ?? 'auto'} onChange={(e) => useEditor.getState().setTheme(e.target.value === 'auto' ? undefined : (e.target.value as ThemeId))}>
+          <option value="auto">Automático (el de la app)</option>
+          {(Object.keys(THEMES) as ThemeId[]).map((id) => (
+            <option key={id} value={id}>
+              {THEMES[id].label}
+            </option>
+          ))}
+        </select>
+      </label>
       <Segmented
         label="Leyenda automática"
         options={legendPositions}
@@ -225,6 +240,9 @@ function AddStepButton() {
 function NodeFields({ node }: { node: DiagramNode }) {
   const update = (patch: Partial<DiagramNode>, key: string) => useEditor.getState().updateNode(node.id, patch, `${node.id}:${key}`)
   const size = nodeSize(node)
+  const info = componentInfo(node.type)
+  const scheme = info.category === 'scheme'
+  const hasTab = info.container === 'panel' || info.scheme === 'card'
   return (
     <div className="inspector-body">
       <div className="inspector-head">
@@ -232,7 +250,30 @@ function NodeFields({ node }: { node: DiagramNode }) {
         <code>{node.type}</code>
       </div>
       <TextField label="Etiqueta" value={node.label} onChange={(label) => update({ label }, 'label')} />
-      <TextField label="Subtítulo" value={node.sub} onChange={(sub) => update({ sub }, 'sub')} />
+      <TextField label={scheme ? 'Detalle' : 'Subtítulo'} value={node.sub} onChange={(sub) => update({ sub }, 'sub')} />
+      {hasTab && <TextField label="Pestaña" value={node.tab} onChange={(tab) => update({ tab }, 'tab')} />}
+      {scheme && (
+        <>
+          <div className="field" role="radiogroup" aria-label="Color">
+            <span>Color</span>
+            <span className="tone-swatches">
+              {TONES.map((tone) => (
+                <button
+                  key={tone.id}
+                  type="button"
+                  role="radio"
+                  className={`tone-swatch tone-${tone.id}`}
+                  aria-checked={(node.color ?? 'indigo') === tone.id}
+                  aria-label={tone.label}
+                  title={tone.label}
+                  onClick={() => update({ color: tone.id === 'indigo' ? undefined : tone.id }, 'color')}
+                />
+              ))}
+            </span>
+          </div>
+          <Segmented label="Borde" options={borders} value={node.border ?? 'solid'} onChange={(border) => update({ border: border === 'solid' ? undefined : border }, 'border')} />
+        </>
+      )}
       <h3 className="section-title">Posición y tamaño</h3>
       <div className="field-row">
         <NumberField label="X" value={node.x ?? 0} onChange={(x) => update({ x }, 'x')} />

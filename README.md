@@ -45,6 +45,7 @@ edges:
 | --- | --- | --- | --- |
 | `draw` | document | `1`, the format version | added |
 | `title` | document | diagram name, also the file name | added |
+| `theme` | document | `light`, `dark`, `blueprint`, `print` or `neon`; the canvas and the exports use it. Absent means the canvas follows the app theme | design |
 | `legend` | document | `bottom-left` or `top-right`; absent means no legend | added |
 | `id` | node | letters, digits, `_` and `-`; unique | design |
 | `type` | node | component id such as `app.microservice` (see the library) | design |
@@ -55,6 +56,9 @@ edges:
 | `x`, `y` | node | position in px, relative to the container when `in` is set | added |
 | `w`, `h` | node | size in px; defaults depend on the type | added |
 | `collapsed` | container | `true` shows a summary card | added |
+| `tab` | `scheme.panel`, `scheme.card` | text of the title tab | design |
+| `color` | `scheme.*` | `gray`, `indigo` (default), `green`, `amber`, `red`, `teal`, `blue`, `purple` | design |
+| `border` | `scheme.*` | `solid` (default) or `dashed` | design |
 | `from`, `to` | edge | node ids | design |
 | `kind` | edge | `sync`, `data`, `event`, `security`, `observability`, `network`, `neutral` | design |
 | `both` | edge | `true` puts the end marker at both ends | design |

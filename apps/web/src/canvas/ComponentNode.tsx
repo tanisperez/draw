@@ -1,6 +1,7 @@
 import type { NodeProps } from '@xyflow/react'
 import { Handles } from './Handles.tsx'
-import { componentInfo, cssPaint, nodeMarkup } from '@draw/core'
+import { componentInfo, nodeMarkup } from '@draw/core'
+import { useCanvasPaint } from './paint.ts'
 import type { DrawNode } from './toFlow.ts'
 import { Resizer } from './Resizer.tsx'
 import { CommentBadge } from './CommentBadge.tsx'
@@ -13,6 +14,7 @@ import { useUi } from '../ui.ts'
  */
 export function ComponentNode({ id, data, width = 192, height = 64, selected }: NodeProps<DrawNode>) {
   const editing = useUi((s) => s.editingNode === id)
+  const paint = useCanvasPaint()
   const { node } = data
   const label = node.label ?? componentInfo(node.type).name
   return (
@@ -20,7 +22,7 @@ export function ComponentNode({ id, data, width = 192, height = 64, selected }: 
       <Resizer id={id} visible={selected} />
       <Handles />
       <svg className="draw-node" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
-        <g dangerouslySetInnerHTML={{ __html: nodeMarkup(node, cssPaint, { w: width, h: height }) }} />
+        <g dangerouslySetInnerHTML={{ __html: nodeMarkup(node, paint, { w: width, h: height }) }} />
       </svg>
       {editing && <LabelEditor node={node} />}
       <CommentBadge id={id} />

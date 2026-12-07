@@ -1,9 +1,9 @@
-import { componentInfo, iconFor, isContainer } from './catalog.ts'
+import { componentInfo, iconFor, isContainer, type SchemeKind } from './catalog.ts'
 import { outline } from './shapes.ts'
 import { withDescendants } from './ops.ts'
 import { legendEntries, legendMarkup, legendSize } from './legend.ts'
 import { SIDE_DIRECTION, absoluteBox, chooseSides, isHidden, nodeSize, sidePoint, visibleEdges, withinContainer, type Box, type Point, type Side } from './geometry.ts'
-import type { Paint } from './paint.ts'
+import { GLOW_FILTER, type Paint, type TonePaint } from './paint.ts'
 import type { Diagram, DiagramEdge, DiagramNode, EdgeEnd, EdgeKind, Route } from './schema.ts'
 
 /**
@@ -42,10 +42,106 @@ export function iconMarkup(type: string, paint: Paint, x: number, y: number, siz
   )
 }
 
+/** Tone of a scheme shape; indigo, the accent, unless the node picks one. */
+export function nodeTone(node: DiagramNode, paint: Paint): TonePaint {
+  return paint.tone[node.color ?? 'indigo']
+}
+
+/** A blurred copy of `markup` behind a shape, when the paint glows. */
+function glow(paint: Paint, markup: string): string {
+  return paint.glow ? `<g filter="url(#draw-glow)" opacity="0.7">${markup}</g>` : ''
+}
+
+const MONO = escapeXml(FONT_MONO)
+
+function monoText(x: number, y: number, text: string, size: number, fill: string, extra = ''): string {
+  return `<text x="${n(x)}" y="${n(y)}" font-family="${MONO}" font-size="${size}" fill="${fill}"${extra}>${escapeXml(text)}</text>`
+}
+
+/** Title tab on the top edge of a scheme card or panel: a solid tone pill. */
+function tabMarkup(tone: TonePaint, x: number, maxW: number, tab: string, height: number, size: number, sub?: string): { markup: string; glow: string } {
+  const label = fitText(tab, maxW - 18, size, true)
+  const subText = sub ? fitText(sub, Math.max(0, maxW - estimateTextWidth(label, size) - 28), 11, true) : ''
+  const width = Math.min(maxW, estimateTextWidth(label, size) + 18 + (subText ? estimateTextWidth(subText, 11) + 10 : 0))
+  const baseline = height / 2 + size * 0.36
+  const rect = `<rect x="${n(x)}" y="0" width="${n(width)}" height="${height}" rx="5" fill="${tone.base}"/>`
+  return {
+    markup:
+      rect +
+      monoText(x + 9, baseline, label, size, tone.onBase, ' font-weight="600"') +
+      (subText ? monoText(x + 19 + estimateTextWidth(label, size), baseline, subText, 11, tone.onBase, ' fill-opacity="0.75"') : ''),
+    glow: rect,
+  }
+}
+
+/** Title and optional detail line of a scheme shape, centered vertically in [top, bottom]. */
+function titleLines(paint: Paint, tone: TonePaint, node: DiagramNode, title: string, x: number, top: number, bottom: number, width: number, size: number, anchor = ''): string {
+  const mid = (top + bottom) / 2
+  const label = fitText(title, width, size, true)
+  if (!node.sub) return monoText(x, mid + size * 0.36, label, size, tone.text, ` font-weight="600"${anchor}`)
+  return (
+    monoText(x, mid - 2, label, size, tone.text, ` font-weight="600"${anchor}`) +
+    monoText(x, mid + 14, fitText(node.sub, width, 11, true), 11, paint.fgMuted, anchor)
+  )
+}
+
+/** Inner markup of a scheme shape: card, block, command, value or tag, with no icon. */
+export function schemeMarkup(node: DiagramNode, kind: SchemeKind, paint: Paint, size: { w: number; h: number }): string {
+  const { w, h } = size
+  const tone = nodeTone(node, paint)
+  const title = node.label ?? componentInfo(node.type).name
+  const dash = node.border === 'dashed' ? ' stroke-dasharray="5 4"' : ''
+  const frame = (y: number, rx: number, fill: string, stroke = tone.border, width = 1.5) =>
+    `<rect x="0.75" y="${n(y + 0.75)}" width="${n(w - 1.5)}" height="${n(h - y - 1.5)}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"${dash}/>`
+  const halo = (y: number, rx: number) => `<rect x="0.75" y="${n(y + 0.75)}" width="${n(w - 1.5)}" height="${n(h - y - 1.5)}" rx="${rx}" fill="none" stroke="${tone.base}" stroke-width="3"/>`
+  const center = ' text-anchor="middle"'
+  switch (kind) {
+    case 'card': {
+      if (!node.tab) return glow(paint, halo(0, 10)) + frame(0, 10, tone.fill) + titleLines(paint, tone, node, title, 16, 0, h, w - 32, 15)
+      const tab = tabMarkup(tone, 12, w - 24, node.tab, 22, 12)
+      return glow(paint, halo(11, 10) + tab.glow) + frame(11, 10, tone.fill) + tab.markup + titleLines(paint, tone, node, title, 16, 24, h, w - 32, 15)
+    }
+    case 'block':
+      return glow(paint, halo(0, 8)) + frame(0, 8, tone.fill) + titleLines(paint, tone, node, title, w / 2, 0, h, w - 20, 14, center)
+    case 'command': {
+      const prompt = title.startsWith('$')
+      const x = prompt ? 14 : 28
+      const label = fitText(title, w - x - (prompt ? 26 : 14), 14, true)
+      const mid = node.sub ? h / 2 - 2 : h / 2 + 5
+      const cursorX = x + estimateTextWidth(label, 14) + 4
+      return (
+        glow(paint, halo(0, 8)) +
+        frame(0, 8, paint.raised) +
+        (prompt ? '' : `<circle cx="16" cy="${n(mid - 5)}" r="3.5" fill="${paint.fgSubtle}"/>`) +
+        monoText(x, mid, label, 14, tone.text, ' font-weight="600"') +
+        (prompt ? `<rect x="${n(cursorX)}" y="${n(mid - 13)}" width="8" height="16" fill="${tone.base}"/>` : '') +
+        (node.sub ? monoText(x, mid + 16, fitText(node.sub, w - x - 14, 11, true), 11, paint.fgMuted) : '')
+      )
+    }
+    case 'value': {
+      const big = Math.max(14, Math.min(28, h * 0.32, (w - 16) / Math.max(1, title.length) / 0.6))
+      const mid = node.sub ? h / 2 - 4 : h / 2 + big * 0.36
+      return (
+        glow(paint, halo(0, 8)) +
+        frame(0, 8, tone.fill) +
+        monoText(w / 2, mid + (node.sub ? big * 0.36 - 2 : 0), fitText(title, w - 12, big, true), Math.round(big), tone.text, ` font-weight="600"${center}`) +
+        (node.sub ? monoText(w / 2, mid + big * 0.36 + 16, fitText(node.sub, w - 12, 11, true), 11, paint.fgMuted, center) : '')
+      )
+    }
+    case 'tag':
+      return (
+        glow(paint, halo(0, 5)) +
+        frame(0, 5, tone.fill, tone.border, 1) +
+        monoText(w / 2, h / 2 + 4.1, fitText(title, w - 12, 11.5, true), 11.5, tone.text, center)
+      )
+  }
+}
+
 /** Inner markup of a component node, in a box at (0, 0) of the given size. */
 export function nodeMarkup(node: DiagramNode, paint: Paint, size = nodeSize(node)): string {
   const { w, h } = size
   const info = componentInfo(node.type)
+  if (info.scheme) return schemeMarkup(node, info.scheme, paint, size)
   const cat = paint.category[info.category]
   const shape = outline(info.shape, w, h, { fill: paint.raised, stroke: cat.border, tint: cat.tile, mark: cat.stroke })
   const { left, right, top, bottom } = shape.inset
@@ -76,6 +172,17 @@ export function containerMarkup(node: DiagramNode, paint: Paint, size = nodeSize
     const markup = nodeMarkup(card, paint, size)
     // A second outline hints at the stacked contents.
     return `<rect x="4.5" y="4.5" width="${n(w - 1)}" height="${n(h - 1)}" rx="12" fill="${paint.surface}" stroke="${paint.borderStrong}"/>` + markup
+  }
+  if (info.container === 'panel') {
+    const tone = nodeTone(node, paint)
+    const dash = node.border === 'dashed' ? ' stroke-dasharray="6 5"' : ''
+    const box = `x="0.75" y="12.75" width="${n(w - 1.5)}" height="${n(h - 13.5)}" rx="12"`
+    const tab = tabMarkup(tone, 14, w - 28, node.tab ?? node.label ?? node.id, 26, 13, node.tab ? node.label : node.sub)
+    return (
+      glow(paint, `<rect ${box} fill="none" stroke="${tone.base}" stroke-width="3"/>` + tab.glow) +
+      `<rect ${box} fill="${tone.fill}" fill-opacity="0.6" stroke="${tone.border}" stroke-width="1.5"${dash}/>` +
+      tab.markup
+    )
   }
   const label = fitText(node.label ?? node.id, w - 52, 11.5, true)
   const frame = {
@@ -349,7 +456,7 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
     const cdata = embedSource.replace(/]]>/g, ']]]]><![CDATA[>')
     parts.push(`<metadata id="draw-source" data-format="draw-yaml"><![CDATA[${cdata}]]></metadata>`)
   }
-  parts.push(`<defs>${markers}</defs>`)
+  parts.push(`<defs>${markers}${paint.glow ? GLOW_FILTER : ''}</defs>`)
   if (animations && view.edges.some((e) => e.anim && e.anim !== 'none')) parts.push(`<style>${ANIMATION_CSS}</style>`)
   if (background) parts.push(`<rect width="100%" height="100%" fill="${paint.bg}"/>`)
   parts.push(`<g transform="translate(${n(ox)} ${n(oy)})">`)
@@ -399,6 +506,7 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
   const heads = edgeMarkers(edge)
   const markerAttr = (attr: string, shape: EdgeEnd) => (shape === 'none' ? '' : ` ${attr}="url(#draw-${shape}-${kind})"`)
   const out = [
+    paint.glow ? `<path d="${path}" fill="none" stroke="${color}" stroke-width="${STROKE_WIDTH[style] + 2}" stroke-linecap="round" opacity="0.8" filter="url(#draw-glow)"/>` : '',
     `<path d="${path}" fill="none" stroke="${color}" stroke-width="${STROKE_WIDTH[style]}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}${markerAttr('marker-start', heads.start)}${markerAttr('marker-end', heads.end)}/>`,
   ]
   if (edge.anim && edge.anim !== 'none') {
@@ -412,7 +520,7 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
   if (edge.label) {
     const w = estimateTextWidth(edge.label, 11) + 12
     out.push(
-      `<g transform="translate(${n(label.x)} ${n(label.y)})"><rect x="${n(-w / 2)}" y="-9.5" width="${n(w)}" height="19" rx="4" fill="${paint.bg}" stroke="${paint.border}"/>` +
+      `<g transform="translate(${n(label.x)} ${n(label.y)})"><rect x="${n(-w / 2)}" y="-9.5" width="${n(w)}" height="19" rx="4" fill="${paint.bg}" stroke="${paint.glow ? color : paint.border}"/>` +
         `<text y="3.8" text-anchor="middle" font-family="${escapeXml(FONT_MONO)}" font-size="11" fill="${color}">${escapeXml(edge.label)}</text></g>`,
     )
   }

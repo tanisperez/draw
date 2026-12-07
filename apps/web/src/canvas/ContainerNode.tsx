@@ -1,6 +1,7 @@
 import type { NodeProps } from '@xyflow/react'
 import { Handles } from './Handles.tsx'
-import { componentInfo, containerMarkup, cssPaint } from '@draw/core'
+import { componentInfo, containerMarkup } from '@draw/core'
+import { useCanvasPaint } from './paint.ts'
 import { useEditor } from '../store.ts'
 import { Icon } from '../components/Icon.tsx'
 import { icons } from '../components/icons.ts'
@@ -13,6 +14,7 @@ import { useUi } from '../ui.ts'
 /** A container such as a namespace, drawn by the core renderer. Collapsed, it shows a summary card. */
 export function ContainerNode({ id, data, width = 480, height = 340, selected }: NodeProps<DrawNode>) {
   const editing = useUi((s) => s.editingNode === id)
+  const paint = useCanvasPaint()
   const { node, summary } = data
   const label = node.label ?? node.id
   const collapsed = node.collapsed === true
@@ -28,7 +30,7 @@ export function ContainerNode({ id, data, width = 480, height = 340, selected }:
         role="img"
         aria-label={`${componentInfo(node.type).name} ${label}`}
       >
-        <g dangerouslySetInnerHTML={{ __html: containerMarkup(node, cssPaint, { w: width, h: height }, summary) }} />
+        <g dangerouslySetInnerHTML={{ __html: containerMarkup(node, paint, { w: width, h: height }, summary) }} />
         {selected && !collapsed && <rect className="draw-container-selection" x={1} y={1} width={width - 2} height={height - 2} rx={12} />}
       </svg>
       <button

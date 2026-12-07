@@ -71,6 +71,12 @@ export const ICONS: Record<string, string> = {
   'ops.alerts': '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2H5z" fill="{c}" fill-opacity="0.2"/><path d="M10 21h4 M12 3.5v2" fill="none"/>',
   'ops.dashboard': '<path d="M4 17a8 8 0 0 1 16 0z" fill="{c}" fill-opacity="0.2"/><path d="M12 17l4-5" fill="none"/><circle cx="12" cy="17" r="1.4" fill="{c}" stroke="none"/>',
   'ops.iac': '<path d="M12 3.5l9 4.5-9 4.5L3 8z" fill="{c}" fill-opacity="0.2"/><path d="M3 12l9 4.5 9-4.5 M3 16l9 4.5 9-4.5" fill="none"/>',
+  'scheme.panel': '<rect x="3" y="6.5" width="18" height="14" rx="3" fill="{c}" fill-opacity="0.2"/><rect x="5.5" y="3.5" width="8" height="5" rx="1.5" fill="{bg}"/>',
+  'scheme.card': '<rect x="3" y="7.5" width="18" height="12" rx="3" fill="{c}" fill-opacity="0.2"/><rect x="5.5" y="5" width="7" height="4.5" rx="1.5" fill="{c}" stroke="none"/><path d="M7 13.5h9 M7 16.5h5" fill="none"/>',
+  'scheme.block': '<rect x="3.5" y="6" width="17" height="12" rx="3" fill="{c}" fill-opacity="0.2"/><path d="M8.5 11h7 M10 14h4" fill="none"/>',
+  'scheme.command': '<rect x="3" y="5" width="18" height="14" rx="3" fill="{c}" fill-opacity="0.2"/><path d="M7 10l2.5 2L7 14 M12 14.5h4.5" fill="none"/>',
+  'scheme.value': '<rect x="4" y="4" width="16" height="16" rx="3" fill="{c}" fill-opacity="0.2"/><path d="M8 13.5V9.5l1.5-1 M12 9h3l-2.2 4.5 M9 16.5h6" fill="none"/>',
+  'scheme.tag': '<rect x="3" y="8" width="18" height="8" rx="3" fill="{c}" fill-opacity="0.2"/><path d="M7 12h10" fill="none"/>',
 }
 
 /** Display names from the design, by component id. */

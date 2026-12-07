@@ -11,6 +11,7 @@ export const CATEGORIES = [
   { id: 'cloud', name: 'Cloud e infraestructura', color: '#5c606e' },
   { id: 'people', name: 'Personas y clientes', color: '#b02a78' },
   { id: 'ops', name: 'Entrega y observabilidad', color: '#0f7a86' },
+  { id: 'scheme', name: 'Esquema', color: '#7b3fbf' },
 ] as const
 export type CategoryId = (typeof CATEGORIES)[number]['id']
 
@@ -31,7 +32,10 @@ export type ShapeId =
   | 'topic'
 
 /** Container looks, from the "Enrutado y contenedores" board. */
-export type ContainerStyle = 'namespace' | 'cluster' | 'zone' | 'group'
+export type ContainerStyle = 'namespace' | 'cluster' | 'zone' | 'group' | 'panel'
+
+/** Generic shapes of the "Esquema" category, from the "Formas de esquema" board. */
+export type SchemeKind = 'card' | 'block' | 'command' | 'value' | 'tag'
 
 export interface ComponentInfo {
   id: string
@@ -39,6 +43,8 @@ export interface ComponentInfo {
   category: CategoryId
   shape: ShapeId
   container?: ContainerStyle
+  /** Set on the scheme shapes, which draw without an icon. */
+  scheme?: SchemeKind
   /** Default size, in px. */
   size: { w: number; h: number }
   /** Product names and synonyms that find this component in search. */
@@ -134,9 +140,25 @@ function build(id: string, name: string): ComponentInfo {
   return { id, name, category, shape, size, keywords: KEYWORDS[id] ?? [], ...(container ? { container } : {}) }
 }
 
+const scheme = (kind: SchemeKind, name: string, size: { w: number; h: number }, keywords: string[]): ComponentInfo => ({
+  id: `scheme.${kind}`,
+  name,
+  category: 'scheme',
+  shape: 'box',
+  scheme: kind,
+  size,
+  keywords,
+})
+
 export const catalog: ComponentInfo[] = [
   ...Object.entries(ICON_NAMES).map(([id, name]) => build(id, name)),
   { id: 'group', name: 'Grupo', category: 'cloud', shape: 'box', container: 'group', size: CONTAINER_SIZE, keywords: ['agrupar'] },
+  { id: 'scheme.panel', name: 'Panel', category: 'scheme', shape: 'box', container: 'panel', size: CONTAINER_SIZE, keywords: ['pestaña', 'contenedor', 'agrupar'] },
+  scheme('card', 'Tarjeta', { w: 240, h: 92 }, ['pestaña', 'título']),
+  scheme('block', 'Bloque', { w: 144, h: 64 }, ['caja', 'título']),
+  scheme('command', 'Comando', { w: 240, h: 64 }, ['terminal', 'shell', 'código']),
+  scheme('value', 'Valor', { w: 112, h: 88 }, ['dato', 'cifra', 'métrica']),
+  scheme('tag', 'Etiqueta', { w: 96, h: 24 }, ['chip', 'pastilla']),
 ]
 
 const byId = new Map(catalog.map((c) => [c.id, c]))
