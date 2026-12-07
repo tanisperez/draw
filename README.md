@@ -63,8 +63,13 @@ edges:
 | `from`, `to` | edge | node ids | design |
 | `kind` | edge | `sync`, `data`, `event`, `security`, `observability`, `network`, `neutral` | design |
 | `both` | edge | `true` puts the end marker at both ends | design |
-| `start`, `end` | edge | `filled`, `open`, `dot`, `diamond`, `none` | added |
-| `style` | edge | `solid`, `dashed`, `dotted`, `thick`, `thin` | design |
+| `start`, `end` | edge | `filled` (default end), `open`, `block`, `dot`, `circle`, `diamond`, `diamond-open`, `one`, `many`, `none` | added |
+| `width` | edge | line width in px, default 2; the head measures 8 + 3 × width | added |
+| `dash` | edge | `solid` (default), `dashed`, `dotted` | added |
+| `head` | edge | `small`, `auto` (default), `large` | added |
+| `color` | edge | one of the 8 tones; without it the line takes the color of its `kind` | added |
+| `glow` | edge | `true` lights the line, its heads and its label; default on with `theme: neon` | added |
+| `style` | edge | older field, still read: `dashed` and `dotted` set the dash, `thick` is width 3.5, `thin` is 1.25 | design |
 | `anim` | edge | `none`, `flow`, `packets`, `pulse` | design |
 | `route` | edge | `orthogonal` (default), `straight`, `curve` | added |
 | `label` | edge | text on the line | design |

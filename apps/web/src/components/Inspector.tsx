@@ -3,7 +3,26 @@ import { setPanelOpen, useUi } from '../ui.ts'
 import { CommentsPanel } from './CommentsPanel.tsx'
 import { Icon } from './Icon.tsx'
 import { icons } from './icons.ts'
-import { THEMES, TONES, categoryName, componentInfo, edgeMarkers, isContainer, nodeSize, type DiagramEdge, type DiagramNode, type EdgeKind, type ThemeId, type ThemeName } from '@draw/core'
+import { DropdownMenu } from 'radix-ui'
+import {
+  THEMES,
+  TONES,
+  categoryName,
+  componentInfo,
+  cssPaint,
+  edgeMarkers,
+  edgeStroke,
+  headPreview,
+  isContainer,
+  nodeSize,
+  type DiagramEdge,
+  type DiagramNode,
+  type EdgeDash,
+  type EdgeEnd,
+  type EdgeKind,
+  type ThemeId,
+  type ThemeName,
+} from '@draw/core'
 
 const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'sync', label: 'Síncrona' },
@@ -14,12 +33,17 @@ const kinds: { value: EdgeKind; label: string }[] = [
   { value: 'network', label: 'Red' },
   { value: 'neutral', label: 'Neutra' },
 ]
-const strokes = [
+const dashes = [
   { value: 'solid', label: 'Continuo' },
-  { value: 'dashed', label: 'Rayas' },
-  { value: 'dotted', label: 'Puntos' },
-  { value: 'thick', label: 'Grueso' },
-  { value: 'thin', label: 'Fino' },
+  { value: 'dashed', label: 'Discontinuo' },
+  { value: 'dotted', label: 'Punteado' },
+] as const
+/** Widths the − and + buttons step through; 1.25 and 3.5 are the older thin and thick. */
+const widths = [1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12]
+const headSizes = [
+  { value: 'small', label: 'Pequeña' },
+  { value: 'auto', label: 'Auto' },
+  { value: 'large', label: 'Grande' },
 ] as const
 const animations = [
   { value: 'none', label: 'Ninguna' },
@@ -27,13 +51,18 @@ const animations = [
   { value: 'packets', label: 'Paquetes' },
   { value: 'pulse', label: 'Pulso' },
 ] as const
-const ends = [
+const ends: { value: EdgeEnd; label: string }[] = [
   { value: 'filled', label: 'Relleno' },
-  { value: 'open', label: 'Abierto' },
+  { value: 'open', label: 'Abierta' },
+  { value: 'block', label: 'Bloque' },
   { value: 'dot', label: 'Punto' },
+  { value: 'circle', label: 'Círculo' },
   { value: 'diamond', label: 'Rombo' },
-  { value: 'none', label: 'Ninguno' },
-] as const
+  { value: 'diamond-open', label: 'Rombo vacío' },
+  { value: 'one', label: 'Uno' },
+  { value: 'many', label: 'Muchos' },
+  { value: 'none', label: 'Ninguna' },
+]
 const borders = [
   { value: 'solid', label: 'Continuo' },
   { value: 'dashed', label: 'Discontinuo' },
@@ -315,6 +344,17 @@ function EdgeFields({ edge, index }: { edge: DiagramEdge; index: number }) {
   const update = (patch: Partial<DiagramEdge>, key: string) => useEditor.getState().updateEdge(index, patch, `edge:${index}:${key}`)
   const name = (id: string) => diagram.nodes.find((n) => n.id === id)?.label ?? id
   const heads = edgeMarkers(edge)
+  const { width, dash } = edgeStroke(edge)
+  // Editing the stroke writes width and dash apart and drops the older combined `style`; defaults stay out of the YAML.
+  const setStroke = (next: { width?: number; dash?: EdgeDash }, key: string) => {
+    const w = next.width ?? width
+    const d = next.dash ?? dash
+    update({ style: undefined, width: w === 2 ? undefined : w, dash: d === 'solid' ? undefined : d }, key)
+  }
+  const wider = widths.find((w) => w > width)
+  const thinner = [...widths].reverse().find((w) => w < width)
+  const themeGlows = diagram.theme === 'neon'
+  const glows = edge.glow ?? themeGlows
   return (
     <div className="inspector-body">
       <div className="inspector-head">
@@ -335,11 +375,57 @@ function EdgeFields({ edge, index }: { edge: DiagramEdge; index: number }) {
           </select>
         </span>
       </label>
-      <Segmented label="Trazo" options={strokes} value={edge.style ?? 'solid'} onChange={(style) => update({ style: style === 'solid' ? undefined : style }, 'style')} />
+      <Segmented label="Trazo" options={dashes} value={dash} onChange={(d) => setStroke({ dash: d }, 'dash')} />
+      <div className="field" role="group" aria-label="Grosor">
+        <span>Grosor</span>
+        <span className="stepper">
+          <button type="button" aria-label="Menos grosor" disabled={thinner === undefined} onClick={() => thinner !== undefined && setStroke({ width: thinner }, 'width')}>
+            −
+          </button>
+          <output aria-live="polite">
+            {String(width).replace('.', ',')}
+            <small>px</small>
+          </output>
+          <button type="button" aria-label="Más grosor" disabled={wider === undefined} onClick={() => wider !== undefined && setStroke({ width: wider }, 'width')}>
+            +
+          </button>
+        </span>
+      </div>
+      <div className="field-row">
+        <HeadPicker label="Origen" value={heads.start} onChange={(start) => update({ both: undefined, start: start === 'none' ? undefined : start }, 'start')} />
+        <HeadPicker
+          label="Destino"
+          value={heads.end}
+          onChange={(end) => update({ both: undefined, start: heads.start === 'none' ? undefined : heads.start, end: end === 'filled' ? undefined : end }, 'end')}
+        />
+      </div>
+      <Segmented label="Tamaño de cabeza" options={headSizes} value={edge.head ?? 'auto'} onChange={(head) => update({ head: head === 'auto' ? undefined : head }, 'head')} />
+      <div className="field" role="radiogroup" aria-label="Color">
+        <span>Color</span>
+        <span className="tone-swatches">
+          <button type="button" role="radio" className="tone-chip" aria-checked={edge.color === undefined} aria-label="Según su significado" onClick={() => update({ color: undefined }, 'color')}>
+            Significado
+          </button>
+          {TONES.map((tone) => (
+            <button
+              key={tone.id}
+              type="button"
+              role="radio"
+              className={`tone-swatch tone-${tone.id}`}
+              aria-checked={edge.color === tone.id}
+              aria-label={tone.label}
+              title={tone.label}
+              onClick={() => update({ color: tone.id }, 'color')}
+            />
+          ))}
+        </span>
+      </div>
+      <label className="check">
+        <input type="checkbox" checked={glows} onChange={(e) => update({ glow: e.target.checked === themeGlows ? undefined : e.target.checked }, 'glow')} />
+        <span>Brillo</span>
+      </label>
       <Segmented label="Animación" options={animations} value={edge.anim ?? 'none'} onChange={(anim) => update({ anim: anim === 'none' ? undefined : anim }, 'anim')} />
       <Segmented label="Ruta" options={routes} value={edge.route ?? 'orthogonal'} onChange={(route) => update({ route: route === 'orthogonal' ? undefined : route }, 'route')} />
-      <Segmented label="Origen" options={ends} value={heads.start} onChange={(start) => update({ both: undefined, start: start === 'none' ? undefined : start }, 'start')} />
-      <Segmented label="Destino" options={ends} value={heads.end} onChange={(end) => update({ both: undefined, start: heads.start === 'none' ? undefined : heads.start, end: end === 'filled' ? undefined : end }, 'end')} />
       <label className="check">
         <input
           type="checkbox"
@@ -349,6 +435,40 @@ function EdgeFields({ edge, index }: { edge: DiagramEdge; index: number }) {
         <span>Doble sentido</span>
       </label>
       <TextField label="Etiqueta" value={edge.label} onChange={(label) => update({ label }, 'label')} />
+    </div>
+  )
+}
+
+const preview = (shape: EdgeEnd, color: string) => (
+  <svg aria-hidden="true" width="36" height="14" viewBox="0 0 36 14" dangerouslySetInnerHTML={{ __html: headPreview(shape, color, cssPaint.raised) }} />
+)
+
+/** Head of one end: a button with its preview that opens the ten heads in a grid. */
+function HeadPicker({ label, value, onChange }: { label: string; value: EdgeEnd; onChange: (value: EdgeEnd) => void }) {
+  const current = ends.find((e) => e.value === value)!
+  return (
+    <div className="field">
+      <span>{label}</span>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <button type="button" className="head-trigger" aria-label={`Cabeza de ${label.toLowerCase()}: ${current.label}`}>
+            {preview(value, cssPaint.fgMuted)}
+            <span>{current.label}</span>
+            <Icon d={icons.chevronDown} size={12} />
+          </button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content className="menu head-menu" align="start" sideOffset={4} collisionPadding={8} aria-label={`Cabeza de ${label.toLowerCase()}`}>
+            <DropdownMenu.RadioGroup value={value} onValueChange={(v) => onChange(v as EdgeEnd)}>
+              {ends.map((end) => (
+                <DropdownMenu.RadioItem key={end.value} value={end.value} className="head-option" aria-label={end.label} title={end.label}>
+                  {preview(end.value, end.value === value ? cssPaint.accent : cssPaint.fgMuted)}
+                </DropdownMenu.RadioItem>
+              ))}
+            </DropdownMenu.RadioGroup>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
     </div>
   )
 }

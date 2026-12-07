@@ -38,7 +38,7 @@ describe('importDrawio', () => {
     expect(diagram.edges).toEqual([
       { from: 'api-gateway', to: 'orders', kind: 'sync' },
       { from: 'orders', to: 'db', kind: 'data', both: true, label: 'SQL' },
-      { from: 'orders', to: 'pod', kind: 'event', style: 'dashed', label: 'pedido.creado' },
+      { from: 'orders', to: 'pod', kind: 'event', dash: 'dashed', label: 'pedido.creado' },
     ])
     expect(report).toMatchObject({ pages: 2, converted: 5, containers: 1, images: 1, skippedEdges: 1, unmapped: 0 })
     expect(parseDiagram(serializeDiagram(diagram)).ok).toBe(true)

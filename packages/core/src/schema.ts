@@ -7,14 +7,22 @@ import { z } from 'zod'
 export const EdgeKind = z.enum(['sync', 'data', 'event', 'security', 'observability', 'network', 'neutral'])
 export type EdgeKind = z.infer<typeof EdgeKind>
 
+/** Older combined stroke field. Still read: `thick` and `thin` are widths, `dashed` and `dotted` are dashes. */
 export const EdgeStyle = z.enum(['solid', 'dashed', 'dotted', 'thick', 'thin'])
 export type EdgeStyle = z.infer<typeof EdgeStyle>
+
+export const EdgeDash = z.enum(['solid', 'dashed', 'dotted'])
+export type EdgeDash = z.infer<typeof EdgeDash>
+
+/** Arrowhead size against the automatic one, which grows with the stroke width. */
+export const HeadSize = z.enum(['small', 'auto', 'large'])
+export type HeadSize = z.infer<typeof HeadSize>
 
 export const EdgeAnimation = z.enum(['none', 'flow', 'packets', 'pulse'])
 export type EdgeAnimation = z.infer<typeof EdgeAnimation>
 
-/** Arrowhead shapes, from the Conectores board. */
-export const EdgeEnd = z.enum(['filled', 'open', 'dot', 'diamond', 'none'])
+/** Arrowhead shapes, from the Flechas board. */
+export const EdgeEnd = z.enum(['filled', 'open', 'block', 'dot', 'circle', 'diamond', 'diamond-open', 'one', 'many', 'none'])
 export type EdgeEnd = z.infer<typeof EdgeEnd>
 
 export const Route = z.enum(['straight', 'orthogonal', 'curve'])
@@ -68,6 +76,14 @@ export const EdgeSchema = z.strictObject({
   /** Marker at the target end. Default: filled. */
   end: EdgeEnd.optional(),
   style: EdgeStyle.optional(),
+  /** Stroke width in px. Default: 2. */
+  width: z.number().positive().max(12).optional(),
+  dash: EdgeDash.optional(),
+  head: HeadSize.optional(),
+  /** One of the scheme tones, in place of the color of its kind. */
+  color: Tone.optional(),
+  /** Soft halo on the line, its heads and its label. Default: on with `theme: neon`. */
+  glow: z.boolean().optional(),
   anim: EdgeAnimation.optional(),
   route: Route.optional(),
   label: z.string().optional(),

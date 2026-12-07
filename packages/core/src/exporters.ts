@@ -1,6 +1,6 @@
 import { componentInfo, isContainer, type ShapeId } from './catalog.ts'
 import { nodeSize } from './geometry.ts'
-import { edgeMarkers } from './render.ts'
+import { edgeColor, edgeMarkers, edgeStroke } from './arrows.ts'
 import { lightPaint } from './paint.ts'
 import type { Diagram, DiagramNode, EdgeEnd } from './schema.ts'
 
@@ -26,8 +26,13 @@ const DRAWIO_SHAPES: Partial<Record<ShapeId, string>> = {
 const DRAWIO_ARROWS: Record<EdgeEnd, string> = {
   filled: 'block;endFill=1',
   open: 'open;endFill=0',
+  block: 'block;endFill=0',
   dot: 'oval;endFill=1',
+  circle: 'oval;endFill=0',
   diamond: 'diamond;endFill=1',
+  'diamond-open': 'diamond;endFill=0',
+  one: 'ERmandOne;endFill=0',
+  many: 'ERmany;endFill=0',
   none: 'none',
 }
 
@@ -61,10 +66,11 @@ export function exportDrawio(diagram: Diagram): string {
     )
   }
   diagram.edges.forEach((edge, i) => {
-    const color = lightPaint.edge[edge.kind ?? 'neutral']
+    const color = edgeColor(edge, lightPaint)
     const { start, end } = edgeMarkers(edge)
-    const dash = edge.style === 'dashed' ? 'dashed=1;' : edge.style === 'dotted' ? 'dashed=1;dashPattern=1 4;' : ''
-    const width = edge.style === 'thick' ? 'strokeWidth=3;' : edge.style === 'thin' ? 'strokeWidth=1;' : 'strokeWidth=2;'
+    const stroke = edgeStroke(edge)
+    const dash = stroke.dash === 'dashed' ? 'dashed=1;' : stroke.dash === 'dotted' ? 'dashed=1;dashPattern=1 4;' : ''
+    const width = `strokeWidth=${stroke.width};`
     const route = edge.route === 'straight' ? 'edgeStyle=none;' : edge.route === 'curve' ? 'curved=1;' : 'edgeStyle=orthogonalEdgeStyle;rounded=1;'
     const style = `${route}html=1;strokeColor=${color};${width}${dash}${drawioArrow('start', start)}${drawioArrow('end', end)}fontColor=${color};`
     cells.push(
@@ -114,16 +120,17 @@ export function exportMermaid(diagram: Diagram): string {
     }
   }
   emit(undefined, '  ')
-  const kinds: string[] = []
+  const colors: string[] = []
   diagram.edges.forEach((edge) => {
     const { start } = edgeMarkers(edge)
     const both = start !== 'none'
-    const arrow = edge.style === 'dashed' || edge.style === 'dotted' ? (both ? '<-.->' : '-.->') : edge.style === 'thick' ? (both ? '<==>' : '==>') : both ? '<-->' : '-->'
+    const stroke = edgeStroke(edge)
+    const arrow = stroke.dash !== 'solid' ? (both ? '<-.->' : '-.->') : stroke.width >= 3 ? (both ? '<==>' : '==>') : both ? '<-->' : '-->'
     const label = edge.label ? `|${mermaidText(edge.label)}|` : ''
     lines.push(`  ${mermaidId(edge.from)} ${arrow}${label} ${mermaidId(edge.to)}`)
-    kinds.push(edge.kind ?? 'neutral')
+    colors.push(edgeColor(edge, lightPaint))
   })
-  // Edge colors by meaning, in the order the links were written.
-  kinds.forEach((kind, i) => lines.push(`  linkStyle ${i} stroke:${lightPaint.edge[kind as keyof typeof lightPaint.edge]},stroke-width:2px`))
+  // Edge colors (tone or meaning), in the order the links were written.
+  colors.forEach((color, i) => lines.push(`  linkStyle ${i} stroke:${color},stroke-width:2px`))
   return lines.join('\n') + '\n'
 }

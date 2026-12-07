@@ -16,7 +16,7 @@ describe('exportDrawio', () => {
     expect(diagram.nodes.find((n) => n.label?.startsWith('PostgreSQL'))?.type).toBe('data.database')
     expect(diagram.edges).toHaveLength(4)
     expect(diagram.edges.find((e) => e.label === 'SQL')).toMatchObject({ both: true })
-    expect(diagram.edges.find((e) => e.label === 'pedido.creado')).toMatchObject({ style: 'dashed' })
+    expect(diagram.edges.find((e) => e.label === 'pedido.creado')).toMatchObject({ dash: 'dashed' })
   })
 })
 

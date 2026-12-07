@@ -89,7 +89,7 @@ describe('edge sides', () => {
 
   it('draws a top-to-bottom diagram with vertical edges in the export', () => {
     const d = { draw: 1 as const, nodes: [{ id: 'a', type: 'app.api', x: 0, y: 0 }, { id: 'b', type: 'data.database', x: 0, y: 200 }], edges: [{ from: 'a', to: 'b' }] }
-    // a's bottom centre is (96, 64); b's top centre is (96, 200).
-    expect(renderSvg(d, { paint: lightPaint, padding: 0 })).toContain('d="M 96 64 L 96 200"')
+    // a's bottom centre is (96, 64); b's top centre is (96, 200), less the 14 px head.
+    expect(renderSvg(d, { paint: lightPaint, padding: 0 })).toContain('d="M 96 64 L 96 186"')
   })
 })

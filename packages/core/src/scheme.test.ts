@@ -92,7 +92,8 @@ describe('Neón theme', () => {
     for (const paint of [lightPaint, darkPaint]) {
       const svg = renderSvg(diagram(), { paint })
       expect(svg).toContain('<filter id="draw-glow"')
-      expect(svg.match(/<g filter="url\(#draw-glow\)"/g)).toHaveLength(diagram().nodes.length)
+      // Every node, plus the label of the one edge.
+      expect(svg.match(/<g filter="url\(#draw-glow\)"/g)).toHaveLength(diagram().nodes.length + 1)
       expect(svg).toContain('stroke-linecap="round" opacity="0.8" filter="url(#draw-glow)"')
       expect(svg).toContain(`fill="${paint.bg}"`)
     }
@@ -104,7 +105,7 @@ describe('Neón theme', () => {
     const light = renderSvg(lit, { paint: lightPaint })
     expect(light).toContain('<filter id="draw-glow"')
     expect(light.match(/<g filter="url\(#draw-glow\)"/g)).toHaveLength(1)
-    const off = { ...d, nodes: d.nodes.map((node) => ({ ...node, glow: false })) }
+    const off = { ...d, nodes: d.nodes.map((node) => ({ ...node, glow: false })), edges: d.edges.map((edge) => ({ ...edge, glow: false })) }
     expect(renderSvg(off, { paint: darkPaint })).not.toMatch(/<g filter="url\(#draw-glow\)"/)
   })
 

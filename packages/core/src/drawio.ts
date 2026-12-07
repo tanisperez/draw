@@ -1,5 +1,5 @@
 import { uniqueId } from './ops.ts'
-import type { Diagram, DiagramEdge, DiagramNode, EdgeKind } from './schema.ts'
+import type { Diagram, DiagramEdge, DiagramNode, EdgeEnd, EdgeKind } from './schema.ts'
 
 /**
  * Importer for draw.io files (.drawio, .xml), without a DOM so it also runs in
@@ -180,6 +180,38 @@ function edgeKind(style: Record<string, string>): { kind: EdgeKind; both: boolea
   return { kind, both, dashed }
 }
 
+/** Head of a draw.io arrow end, when Draw has one like it. */
+function drawioEnd(arrow: string | undefined, fill: string | undefined): EdgeEnd | undefined {
+  const hollow = fill === '0'
+  switch (arrow) {
+    case undefined:
+    case 'classic':
+    case 'classicThin':
+    case 'block':
+    case 'blockThin':
+      return hollow ? 'block' : undefined
+    case 'open':
+    case 'openThin':
+      return 'open'
+    case 'oval':
+      return hollow ? 'circle' : 'dot'
+    case 'diamond':
+    case 'diamondThin':
+      return hollow ? 'diamond-open' : 'diamond'
+    case 'ERmandOne':
+    case 'ERone':
+      return 'one'
+    case 'ERmany':
+    case 'ERoneToMany':
+    case 'ERzeroToMany':
+      return 'many'
+    case 'none':
+      return 'none'
+    default:
+      return undefined
+  }
+}
+
 export async function importDrawio(source: string, fileName = 'diagram.drawio'): Promise<ImportResult> {
   const doc = parseXml(source)
   const file = doc.children.find((c) => c.name === 'mxfile')
@@ -304,13 +336,18 @@ export async function importDrawio(source: string, fileName = 'diagram.drawio'):
       continue
     }
     const { kind, both, dashed } = edgeKind(c.style)
+    const width = Number(c.style.strokeWidth)
+    const end = drawioEnd(c.style.endArrow, c.style.endFill)
+    const start = both ? drawioEnd(c.style.startArrow, c.style.startFill) : undefined
     const label = labelText(c.value) || edgeLabels.get(c.id) || ''
     const edge: DiagramEdge = {
       from,
       to,
       kind,
-      ...(both ? { both: true } : {}),
-      ...(dashed ? { style: 'dashed' as const } : {}),
+      ...(both ? (start && start !== (end ?? 'filled') ? { start } : { both: true }) : {}),
+      ...(end && end !== 'filled' ? { end } : {}),
+      ...(dashed ? { dash: c.style.dashPattern?.startsWith('1 ') ? ('dotted' as const) : ('dashed' as const) } : {}),
+      ...(width > 0 && width <= 12 && width !== 2 ? { width } : {}),
       ...(c.style.edgeStyle === 'none' || c.style.curved === '1' ? { route: c.style.curved === '1' ? ('curve' as const) : ('straight' as const) } : {}),
       ...(label ? { label } : {}),
     }

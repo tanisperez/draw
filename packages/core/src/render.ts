@@ -4,7 +4,8 @@ import { withDescendants } from './ops.ts'
 import { legendEntries, legendMarkup, legendSize } from './legend.ts'
 import { SIDE_DIRECTION, absoluteBox, chooseSides, isHidden, nodeSize, sidePoint, visibleEdges, withinContainer, type Box, type Point, type Side } from './geometry.ts'
 import { GLOW_FILTER, type Paint, type TonePaint } from './paint.ts'
-import type { Diagram, DiagramEdge, DiagramNode, EdgeEnd, EdgeKind, Route } from './schema.ts'
+import { dashArray, edgeColor, edgeGlows, edgeMarkers, edgeStroke, headId, headMarker, trimEnds } from './arrows.ts'
+import type { Diagram, DiagramEdge, DiagramNode, EdgeEnd, Route } from './schema.ts'
 
 /**
  * SVG rendering shared by the canvas and the exports. Everything here returns
@@ -327,39 +328,6 @@ export function edgeGeometry(route: Route, source: Point, target: Point, sourceS
   return { path: roundedPolyline(points, 10), label: midpoint(points) }
 }
 
-export const STROKE_WIDTH: Record<NonNullable<DiagramEdge['style']>, number> = {
-  solid: 2,
-  dashed: 2,
-  dotted: 2,
-  thick: 3.5,
-  thin: 1.25,
-}
-export const STROKE_DASH: Partial<Record<NonNullable<DiagramEdge['style']>, string>> = {
-  dashed: '7 5',
-  dotted: '0.1 5',
-}
-
-/** The markers an edge shows at each end, resolving the defaults and `both`. */
-export function edgeMarkers(edge: DiagramEdge): { start: EdgeEnd; end: EdgeEnd } {
-  const end = edge.end ?? 'filled'
-  return { start: edge.start ?? (edge.both ? end : 'none'), end }
-}
-
-export const MARKER_ENDS: EdgeEnd[] = ['filled', 'open', 'dot', 'diamond']
-
-/** SVG `<marker>` for an end shape, in the given color. Ids look like `draw-filled-sync`. */
-export function markerMarkup(shape: EdgeEnd, kind: EdgeKind, color: string): string {
-  const art = {
-    filled: `<path d="M1 1 L9 5 L1 9 Z" fill="${color}"/>`,
-    open: `<path d="M1.5 1.5 L8.5 5 L1.5 8.5" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
-    dot: `<circle cx="5" cy="5" r="3" fill="${color}"/>`,
-    diamond: `<path d="M1 5 L5 1.6 L9 5 L5 8.4 Z" fill="${color}"/>`,
-    none: '',
-  }[shape]
-  const refX = shape === 'dot' || shape === 'diamond' ? 5 : 8
-  return `<marker id="draw-${shape}-${kind}" viewBox="0 0 10 10" refX="${refX}" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">${art}</marker>`
-}
-
 /** Rough text width, enough to size an edge label background without a DOM. */
 export function estimateTextWidth(text: string, fontSize: number, mono = true): number {
   return text.length * fontSize * (mono ? 0.6 : 0.55)
@@ -448,19 +416,18 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
   // A top-right legend sits above the diagram, a bottom-left one below it.
   const oy = padding - bounds.y + (legend === 'top-right' ? legendGap : 0)
 
-  // Only the markers the diagram uses.
-  const used = new Set<string>()
+  // Only the heads the diagram uses, one marker per look.
+  const heads = new Map<string, string>()
   for (const edge of view.edges) {
-    const kind = edge.kind ?? 'neutral'
+    const color = edgeColor(edge, paint)
     const { start, end } = edgeMarkers(edge)
-    for (const shape of [start, end]) if (shape !== 'none') used.add(`${shape}|${kind}`)
+    for (const [shape, at] of [[start, 'start'], [end, 'end']] as const) {
+      const id = headId(shape, edge, color, at)
+      if (id && !heads.has(id)) heads.set(id, headMarker(id, shape, edge, color, paint.bg, at))
+    }
   }
-  const markers = [...used]
-    .map((key) => {
-      const [shape, kind] = key.split('|') as [EdgeEnd, EdgeKind]
-      return markerMarkup(shape, kind, paint.edge[kind])
-    })
-    .join('')
+  const markers = [...heads.values()].join('')
+  const glows = paint.glow || view.nodes.some((node) => node.glow) || view.edges.some((edge) => edge.glow)
 
   const parts: string[] = []
   parts.push(
@@ -472,7 +439,7 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
     const cdata = embedSource.replace(/]]>/g, ']]]]><![CDATA[>')
     parts.push(`<metadata id="draw-source" data-format="draw-yaml"><![CDATA[${cdata}]]></metadata>`)
   }
-  parts.push(`<defs>${markers}${paint.glow || view.nodes.some((node) => node.glow) ? GLOW_FILTER : ''}</defs>`)
+  parts.push(`<defs>${markers}${glows ? GLOW_FILTER : ''}</defs>`)
   if (animations && view.edges.some((e) => e.anim && e.anim !== 'none')) parts.push(`<style>${ANIMATION_CSS}</style>`)
   if (background) parts.push(`<rect width="100%" height="100%" fill="${paint.bg}"/>`)
   parts.push(`<g transform="translate(${n(ox)} ${n(oy)})">`)
@@ -514,16 +481,22 @@ export function renderSvg(diagram: Diagram, options: RenderOptions): string {
 function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string; to: string }, paint: Paint, animations: boolean): string {
   const ends = edgeEnds(diagram, between)
   if (!ends) return ''
-  const kind = edge.kind ?? 'neutral'
-  const style = edge.style ?? 'solid'
-  const color = paint.edge[kind]
-  const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', ends.source, ends.target, ends.sourceSide, ends.targetSide)
-  const dash = STROKE_DASH[style]
+  const color = edgeColor(edge, paint)
+  const trimmed = trimEnds(edge, ends.source, ends.target, ends.sourceSide, ends.targetSide)
+  const { path, label } = edgeGeometry(edge.route ?? 'orthogonal', trimmed.source, trimmed.target, ends.sourceSide, ends.targetSide)
+  const { width, dash } = edgeStroke(edge)
+  const dashes = dashArray(dash, width)
   const heads = edgeMarkers(edge)
-  const markerAttr = (attr: string, shape: EdgeEnd) => (shape === 'none' ? '' : ` ${attr}="url(#draw-${shape}-${kind})"`)
+  const markerAttr = (shape: EdgeEnd, at: 'start' | 'end') => {
+    const id = headId(shape, edge, color, at)
+    return id ? ` marker-${at}="url(#${id})"` : ''
+  }
+  const markers = `${markerAttr(heads.start, 'start')}${markerAttr(heads.end, 'end')}`
+  const glows = edgeGlows(edge, paint)
   const out = [
-    paint.glow ? `<path d="${path}" fill="none" stroke="${color}" stroke-width="${STROKE_WIDTH[style] + 2}" stroke-linecap="round" opacity="0.8" filter="url(#draw-glow)"/>` : '',
-    `<path d="${path}" fill="none" stroke="${color}" stroke-width="${STROKE_WIDTH[style]}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}${markerAttr('marker-start', heads.start)}${markerAttr('marker-end', heads.end)}/>`,
+    // The blurred copy carries the heads too, so they glow with the line.
+    glows ? `<path d="${path}" fill="none" stroke="${color}" stroke-width="${n(width + 2)}" stroke-linecap="round" opacity="0.8" filter="url(#draw-glow)"${markers}/>` : '',
+    `<path d="${path}" fill="none" stroke="${color}" stroke-width="${n(width)}" stroke-linecap="round" stroke-linejoin="round"${dashes ? ` stroke-dasharray="${dashes}"` : ''}${markers}/>`,
   ]
   if (edge.anim && edge.anim !== 'none') {
     const anim = {
@@ -533,14 +506,23 @@ function edgeMarkup(diagram: Diagram, edge: DiagramEdge, between: { from: string
     }[edge.anim]
     out.push(`<path d="${path}" fill="none" stroke="${color}" stroke-linecap="round" ${anim}${animations ? ` class="draw-anim-${edge.anim}"` : ''}/>`)
   }
-  if (edge.label) {
-    const w = estimateTextWidth(edge.label, 11) + 12
-    out.push(
-      `<g transform="translate(${n(label.x)} ${n(label.y)})"><rect x="${n(-w / 2)}" y="-9.5" width="${n(w)}" height="19" rx="4" fill="${paint.bg}" stroke="${paint.glow ? color : paint.border}"/>` +
-        `<text y="3.8" text-anchor="middle" font-family="${escapeXml(FONT_MONO)}" font-size="11" fill="${color}">${escapeXml(edge.label)}</text></g>`,
-    )
-  }
+  if (edge.label) out.push(`<g transform="translate(${n(label.x)} ${n(label.y)})">${labelPill(edge, edge.label, color, paint, glows)}</g>`)
   return out.join('')
+}
+
+/**
+ * Label of an edge as a pill centred on 0 0: border and text in the color of
+ * the edge, on the soft fill of its tone, or on the canvas when it has none.
+ */
+export function labelPill(edge: DiagramEdge, text: string, color: string, paint: Paint, glows: boolean): string {
+  const w = estimateTextWidth(text, 11.5) + 16
+  const tone = edge.color ? paint.tone[edge.color] : undefined
+  const rect = (attrs: string) => `<rect x="${n(-w / 2)}" y="-11" width="${n(w)}" height="22" rx="5" ${attrs}/>`
+  return (
+    (glows ? `<g filter="url(#draw-glow)" opacity="0.7">${rect(`fill="none" stroke="${color}" stroke-width="3"`)}</g>` : '') +
+    rect(`fill="${tone?.fill ?? paint.bg}" stroke="${color}"`) +
+    `<text y="4" text-anchor="middle" font-family="${escapeXml(FONT_MONO)}" font-size="11.5" fill="${tone?.text ?? color}">${escapeXml(text)}</text>`
+  )
 }
 
 /** Reads the diagram source embedded by `renderSvg`, if the SVG has one. */
